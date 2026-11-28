@@ -260,10 +260,10 @@
     <link rel="preload" href="/music/lobby.mp3" as="fetch" crossorigin>
     <link rel="preload" href="/css/style.css?v=1795770003" as="style">
     <link rel="preload" href="/css/lobby.css?v=1794380007" as="style">
-    <link rel="preload" href="/css/play.css?v=1795770025" as="style">
+    <link rel="preload" href="/css/play.css?v=1795770026" as="style">
     <link rel="stylesheet" href="/css/style.css?v=1795770003" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1794380007" onerror="_handleStyleRetry(this)">
-    <link rel="stylesheet" href="/css/play.css?v=1795770025" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/play.css?v=1795770026" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795700000" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/forum.css?v=1795770020" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/donate.css?v=1791060000" onerror="_handleStyleRetry(this)">
@@ -4986,13 +4986,13 @@
 
                         <!-- Subtab Pane 3: Dynamic Word Lookup & Tally Divisions -->
                         <div id="subtab-pane-wc-lookup" class="word-chart-subtab-pane" style="display: none;">
-                            <div class="word-chart-search-bar" style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: nowrap; align-items: center; width: 100%; box-sizing: border-box;">
-                                <input type="search" id="wc-word-input" name="wc-word-query" placeholder="Enter any word (e.g. OPALITE, PLANT, QUIZZES)..." autocomplete="one-time-code" autocorrect="off" autocapitalize="characters" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="search" style="flex: 1 1 auto; min-width: 0; width: 0; height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(var(--text-primary-rgb), 0.2); background: rgba(var(--text-primary-rgb), 0.04); color: var(--text-primary); font-size: 0.9rem; text-transform: uppercase; box-sizing: border-box;">
-                                <button type="button" id="wc-word-search-btn" onclick="window.lookupWordChartWord()" style="flex: 0 0 auto; white-space: nowrap; height: 38px; padding: 0 18px; border-radius: 8px; background: var(--accent-color, #38bdf8); color: #fff; font-weight: 600; font-size: 0.85rem; border: none; cursor: pointer; box-sizing: border-box;">Check Point Value</button>
-                            </div>
-
                             <div class="wc-lookup-scroll-wrapper list-scroll-area-wrapper" id="wc-lookup-scroll-wrapper">
                                 <div class="wc-lookup-scroll-area" id="wc-lookup-scroll-area">
+                                    <div class="word-chart-search-bar" style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: nowrap; align-items: center; width: 100%; box-sizing: border-box;">
+                                        <input type="search" id="wc-word-input" name="wc-word-query" placeholder="Enter any word (e.g. OPALITE, PLANT, QUIZZES)..." autocomplete="one-time-code" autocorrect="off" autocapitalize="characters" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="search" style="flex: 1 1 auto; min-width: 0; width: 0; height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(var(--text-primary-rgb), 0.2); background: rgba(var(--text-primary-rgb), 0.04); color: var(--text-primary); font-size: 0.9rem; text-transform: uppercase; box-sizing: border-box;">
+                                        <button type="button" id="wc-word-search-btn" onclick="window.lookupWordChartWord()" style="flex: 0 0 auto; white-space: nowrap; height: 38px; padding: 0 18px; border-radius: 8px; background: var(--accent-color, #38bdf8); color: #fff; font-weight: 600; font-size: 0.85rem; border: none; cursor: pointer; box-sizing: border-box;">Check Point Value</button>
+                                    </div>
+
                                     <!-- Live Lookup Result Card -->
                                     <div id="wc-word-result-card" style="display: none; background: rgba(var(--text-primary-rgb), 0.03); border: 1px solid rgba(var(--text-primary-rgb), 0.12); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px;">
                                         <!-- Injected dynamically via JavaScript -->

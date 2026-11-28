@@ -29971,12 +29971,36 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         flex-direction: column !important;
         overflow-y: hidden !important;
         overflow-x: hidden !important;
-        padding: 4px 8px 1px 8px !important;
+        padding: 4px 8px 6px 8px !important;
         height: 100% !important;
         max-height: 100% !important;
         flex: 1 1 0px !important;
         min-height: 0 !important;
         box-sizing: border-box !important;
+    }
+
+    #page-mods .tools-content:has(#mod-tab-tally-divisions.active),
+    #page-mods .tools-content.has-tally-divisions-active,
+    body.is-mobile #page-mods .tools-content:has(#mod-tab-tally-divisions.active),
+    body.is-mobile #page-mods .tools-content.has-tally-divisions-active {
+        padding: 4px 10px 6px 10px !important;
+        box-sizing: border-box !important;
+    }
+
+    #page-mods #mod-tab-tally-divisions,
+    body.is-mobile #page-mods #mod-tab-tally-divisions,
+    body.is-mobile #mod-tab-tally-divisions {
+        padding-bottom: 0 !important;
+    }
+
+    #mod-tab-tally-divisions #tally-examples-container {
+        padding-bottom: 0 !important;
+        margin-bottom: 0 !important;
+    }
+
+    #mod-tab-tally-divisions .mod-action-card:last-of-type {
+        margin-bottom: 0 !important;
+        padding-bottom: 4px !important;
     }
 
     #page-tools #tool-word-chart.tool-pane.active,
@@ -30035,7 +30059,7 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         bottom: 0 !important;
         width: 100% !important;
         margin: 0 !important;
-        padding: 2px 0 1px 0 !important;
+        padding: 2px 0 2px 0 !important;
         z-index: 20 !important;
         box-sizing: border-box !important;
     }
@@ -30201,7 +30225,7 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         right: 0 !important;
         width: 100% !important;
         z-index: 20 !important;
-        padding: 2px 0 1px 0 !important;
+        padding: 2px 0 2px 0 !important;
         margin: 0 !important;
         border-radius: 12px !important;
         border-bottom-left-radius: 12px !important;

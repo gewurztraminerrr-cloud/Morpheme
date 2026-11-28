@@ -1624,6 +1624,7 @@ window.showModTab = function(tabId) {
         }
     });
     content.classList.toggle('has-notice-active', tabId === 'notice');
+    content.classList.toggle('has-tally-divisions-active', tabId === 'tally-divisions');
 
     if (tabId === 'ban') {
         if (!window._bannedIpsLoaded) loadIpBans();
