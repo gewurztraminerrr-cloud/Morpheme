@@ -344,6 +344,8 @@ function getTopHeaderHeight() {
 }
 
 window.scrollGameRoomToBottomDesktop = function(immediate = true) {
+    const isMobileDevice = (window.innerWidth <= 992) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isMobileDevice) return;
     const playPage = document.getElementById('page-play');
     if (!playPage || !playPage.classList.contains('active')) return;
     const topBar = document.getElementById('top-menu-bar') || document.querySelector('.header');
@@ -3320,6 +3322,11 @@ async function _doUpdateGameState(incomingState = null) {
         const isNewRound = (state.state === 'active' && (lastStateStr !== 'active' || roomChanged || (previousState && state.current_round !== previousState.current_round)));
         if (lastStateStr !== state.state || isNewRound) {
             if (isNewRound) {
+                const isMobileDeviceStart = (window.innerWidth <= 992) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+                if (!isMobileDeviceStart && typeof window.scrollGameRoomToBottomDesktop === 'function') {
+                    window.scrollGameRoomToBottomDesktop(true);
+                    requestAnimationFrame(() => window.scrollGameRoomToBottomDesktop(true));
+                }
                 window.subanagramsCustomBoard = null;
                 window.subanagramsBoardKey = null;
                 wrongGuessesOnBoardCount = 0;
@@ -3461,9 +3468,18 @@ async function _doUpdateGameState(incomingState = null) {
                         wordInput.value = '';
                     }
 
-                    const isMobile = window.innerWidth <= 992;
+                    const isMobile = (window.innerWidth <= 992) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
                     if (!isMobile) {
-                        if (wordInput) wordInput.focus();
+                        if (wordInput) {
+                            try { wordInput.focus({ preventScroll: true }); } catch (e) { wordInput.focus(); }
+                        }
+                        if (typeof window.scrollGameRoomToBottomDesktop === 'function') {
+                            window.scrollGameRoomToBottomDesktop(true);
+                            requestAnimationFrame(() => window.scrollGameRoomToBottomDesktop(true));
+                            setTimeout(() => window.scrollGameRoomToBottomDesktop(true), 60);
+                            setTimeout(() => window.scrollGameRoomToBottomDesktop(true), 200);
+                            setTimeout(() => window.scrollGameRoomToBottomDesktop(true), 400);
+                        }
                     } else {
                         // Mobile Device: Do NOT auto-focus the textbox (prevents keyboard from popping up).
                         // Slide the user to the Board window and slide the top menu up and out of view if visible.
@@ -4647,11 +4663,21 @@ async function _doUpdateGameState(incomingState = null) {
         }
         const isRetryingInitialJoin = (!window.lastGameState && joinAttemptCount > 0 && joinAttemptCount < 5);
         if (didRenderRoomView && !isRetryingInitialJoin) {
+            const wasEnteringRoom = Boolean(window._isEnteringRoom || window._isCreatingRoom || window._isStartingSoloMatch);
             window._isEnteringRoom = false;
             window._isCreatingRoom = false;
             window._isStartingSoloMatch = false;
             if (typeof window.hideLoadingOverlay === 'function') {
                 window.hideLoadingOverlay(true);
+            }
+            if (wasEnteringRoom) {
+                const isMobileDevice = (window.innerWidth <= 992) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+                if (!isMobileDevice && typeof window.scrollGameRoomToBottomDesktop === 'function') {
+                    window.scrollGameRoomToBottomDesktop(true);
+                    requestAnimationFrame(() => window.scrollGameRoomToBottomDesktop(true));
+                    setTimeout(() => window.scrollGameRoomToBottomDesktop(true), 60);
+                    setTimeout(() => window.scrollGameRoomToBottomDesktop(true), 200);
+                }
             }
         }
     }

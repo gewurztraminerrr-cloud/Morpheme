@@ -2395,7 +2395,7 @@ window.showPage = showPage;
         targetPage.style.opacity = '1';
         targetPage.style.visibility = 'visible';
         targetPage.scrollTop = 0;
-        if (!(pageId === 'page-play' && window._navigatingViaDefPopup)) {
+        if (pageId !== 'page-play') {
             window.scrollTo(0, 0);
         }
         if (typeof updateTopMenuHeight === 'function') {
@@ -2460,9 +2460,8 @@ window.showPage = showPage;
             setTimeout(hideHeaderOnMobile, 50);
             setTimeout(hideHeaderOnMobile, 150);
             setTimeout(hideHeaderOnMobile, 300);
-        } else if (window._navigatingViaDefPopup) {
-            // Returning to game room from FC/CC via Back button on desktop/laptop:
-            // Make top menu out of sight and scroll down to the bottom automatically.
+        } else {
+            // On desktops and laptops, default entry to a game room scrolled down to the very bottom
             const scrollBottomDesktop = () => {
                 if (typeof window.scrollGameRoomToBottomDesktop === 'function') {
                     window.scrollGameRoomToBottomDesktop(true);
@@ -2486,10 +2485,7 @@ window.showPage = showPage;
             setTimeout(scrollBottomDesktop, 50);
             setTimeout(scrollBottomDesktop, 150);
             setTimeout(scrollBottomDesktop, 300);
-        } else {
-            window.scrollTo(0, 0);
-            document.documentElement.scrollTop = 0;
-            document.body.scrollTop = 0;
+            setTimeout(scrollBottomDesktop, 600);
         }
     } else {
         window.scrollTo(0, 0);
