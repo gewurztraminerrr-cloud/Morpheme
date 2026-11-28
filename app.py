@@ -14828,20 +14828,11 @@ def tools_random_word():
             
     load_definitions() # Ensure definitions are loaded to prevent slow API fallbacks
     filtered_words = dictionary['words']
-    print(f"[RandomWord] target_len: {target_len}, contains: {contains_char}, total words in dict: {len(filtered_words)}")
     if target_len:
         filtered_words = [w for w in filtered_words if len(w) == target_len]
-        print(f"[RandomWord] filtered words count: {len(filtered_words)}")
-    else:
-        if dict_name in ['added_words', 'AW', 'csw_only', 'uniqueNWL', 'new_nwl', 'new_csw', 'new_added', 'all_new']:
-            filtered_words = list(filtered_words)
-        else:
-            filtered_words = [w for w in filtered_words if w in DEFINITIONS_CACHE]
-        print(f"[RandomWord] filtered words count (with definitions check): {len(filtered_words)}")
 
     if contains_char:
         filtered_words = [w for w in filtered_words if contains_char in w.upper()]
-        print(f"[RandomWord] filtered words count after contains '{contains_char}': {len(filtered_words)}")
         
     if not filtered_words:
         msg = 'No words found for the specified criteria'
@@ -14850,7 +14841,15 @@ def tools_random_word():
         return jsonify({'error': msg}), 404
         
     import random
-    random_word = random.choice(filtered_words)
+    random_word = None
+    # Sample up to 35 random candidates to pick a word with an existing definition
+    for _ in range(35):
+        cand = random.choice(filtered_words)
+        if cand in DEFINITIONS_CACHE:
+            random_word = cand
+            break
+    if not random_word:
+        random_word = random.choice(filtered_words)
     
     # Get definition and pronunciation
     definition, pronunciation = lookup_word_definition_and_pronunciation(random_word)
