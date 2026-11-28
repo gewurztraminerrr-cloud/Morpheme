@@ -5726,7 +5726,7 @@ body.theme-white #page-settings .mobile-bottom-nav {
     }
     #tool-change-account .tool-header {
         flex-shrink: 0;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
     }
     #tool-change-account #account-guest-banner {
         flex-shrink: 0;
@@ -10596,7 +10596,7 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
         box-shadow: none !important;
         padding: 2px 12px 4px 12px !important;
         margin-top: 0 !important;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
         border-radius: 0 !important;
         height: auto !important;
         width: 100% !important;
@@ -10655,7 +10655,7 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
         display: block !important;
         font-size: 0.705rem !important;
         margin-top: 0 !important;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
     }
     .play-header .timer-display,
     .board-panel .timer-display {
@@ -11634,7 +11634,7 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
         gap: 12px !important;
     }
     .unscramble-game-area:focus-within #unscramble-jumbled {
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
     }
     .unscramble-game-area:focus-within .input-dashboard {
         margin-top: 8px !important;
@@ -11844,7 +11844,7 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
         align-items: center !important;
         gap: 8px !important;
         margin-top: 8px !important;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
     }
     #tool-timer #timer-preview-sound-btn,
     body.is-mobile #tool-timer #timer-preview-sound-btn {
@@ -12874,7 +12874,7 @@ body.theme-white .m-scroller-thumb.dragging {
     .board-panel .validation-status,
     .board-panel.full-bleed-mobile .validation-status {
         margin-top: 0 !important;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
         min-height: 16px !important;
         line-height: 1.1 !important;
     }
@@ -14044,13 +14044,13 @@ body[class*="theme-light-"] #store-scrollbar-thumb,
     #page-tools .tools-content.has-reverse-dictionary-active,
     #page-tools .tools-content:has(#tool-word-chart.active),
     #page-tools .tools-content.has-word-chart-active {
-        padding: 12px !important;
+        padding: 16px !important;
         overflow-y: hidden !important;
     }
 
     #page-tools .tools-content:has(#tool-good-at.active),
     #page-tools .tools-content.has-good-at-active {
-        padding: 12px !important;
+        padding: 16px !important;
         overflow-y: hidden !important;
     }
 
@@ -14284,7 +14284,7 @@ body[class*="theme-light-"] #store-scrollbar-thumb,
     .list-column-header {
         padding: 2px 4px !important;
         font-size: 0.85rem !important;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
     }
 
     .list-word-item {
@@ -14410,7 +14410,7 @@ body[class*="theme-light-"] #store-scrollbar-thumb,
 
     #tool-unscramble #unscramble-jumbled {
         line-height: 1.2 !important;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
         overflow-wrap: normal !important;
@@ -14733,7 +14733,7 @@ body[class*="theme-light-"] #store-scrollbar-thumb,
 
     #tool-subanagrams #sub-letters-display {
         line-height: 1.2 !important;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
         overflow-wrap: normal !important;
@@ -15651,7 +15651,7 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     #page-tools #tool-sequence .tool-header,
     #page-tools #tool-good-at .tool-header {
         flex: 0 0 auto !important;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
         padding: 0 !important;
     }
 
@@ -15778,7 +15778,7 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     #page-tools #tool-random .tool-header,
     body.is-mobile #page-tools #tool-random .tool-header {
         flex: 0 0 auto !important;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
         padding: 0 !important;
     }
 
@@ -15844,7 +15844,7 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     #page-tools #tool-random .random-word-container,
     body.is-mobile #page-tools #tool-random .random-word-container {
         margin-top: 0 !important;
-        margin-bottom: 4px !important;
+        margin-bottom: 0 !important;
         padding: 8px 10px !important;
         min-height: auto !important;
         border-radius: 8px !important;
@@ -15860,7 +15860,7 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     #page-tools #tool-random #random-word-badges,
     body.is-mobile #page-tools #tool-random #random-word-badges {
         margin-top: 4px !important;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
         padding: 0 4px !important;
     }
 
@@ -15875,7 +15875,7 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     #page-tools #tool-random .definition-division-row,
     body.is-mobile #page-tools #tool-random .definition-division-row {
         margin-top: 4px !important;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
     }
 
     #page-tools #tool-random .definition-wiki-row,
@@ -16516,7 +16516,7 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     #page-tools #tool-good-at #good-at-pagination,
     body.is-mobile #page-tools #tool-good-at #good-at-pagination {
         flex: 0 0 auto !important;
-        padding: 4px 2px 2px 2px !important;
+        padding: 4px 0 0 0 !important;
         margin: 4px 0 0 0 !important;
         font-size: 0.78rem !important;
         display: flex !important;
@@ -17273,7 +17273,7 @@ body.theme-white .find-count-division-badge,
     #tool-subanagrams .subanagrams-game-area {
         padding: 10px 12px !important;
         gap: 6px !important;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
         border-radius: 12px !important;
         box-sizing: border-box !important;
         width: 100% !important;
@@ -17673,7 +17673,7 @@ body.theme-white .find-count-division-badge,
         align-items: flex-start !important;
         gap: 2px !important;
         width: 100% !important;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
         touch-action: pan-y !important;
     }
     #tool-store .store-item-header h3 {
@@ -18179,7 +18179,7 @@ body.theme-white .find-count-division-badge,
     body.is-desktop #page-tools #tool-good-at #good-at-pagination {
         flex: 0 0 auto !important;
         padding: 0 !important;
-        margin: 0 0 4px 0 !important;
+        margin: 0 !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
@@ -18297,7 +18297,7 @@ body.theme-white .find-count-division-badge,
         overflow: hidden !important;
         margin: 0 !important;
         padding: 0 !important;
-        padding-bottom: 10px !important;
+        padding-bottom: 0 !important;
         box-sizing: border-box !important;
         border-radius: 12px !important;
     }
@@ -21077,7 +21077,7 @@ body.is-desktop .left-panel-container #game-color-bar {
 @media (min-width: 901px) {
     body:not(.is-mobile) .left-panel-container #game-color-bar {
         margin-top: 0 !important;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
     }
 }
 
@@ -21207,7 +21207,7 @@ body.is-desktop .left-panel-container .chat-panel {
 
 @media (min-width: 901px) {
     body:not(.is-mobile) .left-panel-container .chat-panel {
-        padding-bottom: 10px !important;
+        padding-bottom: 0 !important;
     }
 }
 
@@ -29640,7 +29640,7 @@ body[class*="theme-light-"] #page-tools #tool-reverse-dictionary .reverse-dict-s
     #page-tools #tool-reverse-dictionary .tool-header,
     body.is-mobile #page-tools #tool-reverse-dictionary .tool-header {
         flex: 0 0 auto !important;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
         padding: 0 !important;
     }
 
@@ -30000,7 +30000,6 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
 
     #mod-tab-tally-divisions .mod-action-card:last-of-type {
         margin-bottom: 0 !important;
-        padding-bottom: 4px !important;
     }
 
     #page-tools #tool-word-chart.tool-pane.active,
@@ -30451,14 +30450,41 @@ body.is-mobile #page-settings .setting-subpage-content {
 }
 
 #page-tools .player-stats-card,
-#page-tools .tool-action-card {
+#page-tools .tool-action-card,
+#page-tools .account-card,
+#page-tools .valid-results-container,
+#page-tools #valid-results-container,
+#page-tools .random-word-container,
+#page-tools .wotd-container {
     padding: 16px !important;
 }
 
 body.is-mobile #page-tools .player-stats-card,
-body.is-mobile #page-tools .tool-action-card {
+body.is-mobile #page-tools .tool-action-card,
+body.is-mobile #page-tools .account-card,
+body.is-mobile #page-tools .valid-results-container,
+body.is-mobile #page-tools #valid-results-container,
+body.is-mobile #page-tools .random-word-container,
+body.is-mobile #page-tools .wotd-container {
     padding: 14px !important;
 }
+
+/* Ensure no bottom element pushes extra margin or padding at the bottom */
+#page-tools .tool-pane > *:last-child,
+#page-mods .tool-pane > *:last-child,
+#page-settings .tool-pane > *:last-child,
+#page-tools .lists-container,
+#page-tools .combo-scroll-container,
+#page-tools .seq-results-container,
+#page-tools .subanagrams-container,
+#page-tools .unscramble-container,
+#page-tools .work-on-table-card,
+#page-tools .reverse-dict-table-card,
+#page-tools #good-at-pagination,
+#page-tools .timer-demo-row {
+    margin-bottom: 0 !important;
+}
+
 
 
 

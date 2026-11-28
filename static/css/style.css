@@ -13483,7 +13483,7 @@ body[class*="theme-light-"] .play-header:not(.low-time-warning) {
         flex-direction: column !important;
         overflow-y: hidden !important;
         overflow-x: hidden !important;
-        padding: 6px 10px 4px 10px !important;
+        padding: 12px !important;
         height: 100% !important;
         max-height: 100% !important;
         flex: 1 1 0px !important;
