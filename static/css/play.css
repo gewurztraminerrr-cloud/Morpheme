@@ -5149,7 +5149,7 @@ body.theme-white #page-settings .mobile-bottom-nav {
         max-width: 100% !important;
         background: rgba(0, 0, 0, 0.25) !important;
         border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
-        padding: 8px 12px !important;
+        padding: 16px !important;
         box-sizing: border-box !important;
         overflow-x: hidden !important;
         overflow-y: auto !important;
@@ -11269,7 +11269,7 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
     #page-tools .tools-content,
     #page-mods .tools-content,
     #page-settings .tools-content {
-        padding: 12px 10px !important;
+        padding: 12px !important;
         box-sizing: border-box !important;
         height: auto !important;
         min-height: 0 !important;
@@ -14044,13 +14044,13 @@ body[class*="theme-light-"] #store-scrollbar-thumb,
     #page-tools .tools-content.has-reverse-dictionary-active,
     #page-tools .tools-content:has(#tool-word-chart.active),
     #page-tools .tools-content.has-word-chart-active {
-        padding: 12px 14px !important;
+        padding: 12px !important;
         overflow-y: hidden !important;
     }
 
     #page-tools .tools-content:has(#tool-good-at.active),
     #page-tools .tools-content.has-good-at-active {
-        padding: 14px !important;
+        padding: 12px !important;
         overflow-y: hidden !important;
     }
 
@@ -15475,7 +15475,7 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
         flex-direction: column !important;
         overflow-y: hidden !important;
         overflow-x: hidden !important;
-        padding: 6px 8px 2px 8px !important;
+        padding: 12px !important;
         height: 100% !important;
         max-height: 100% !important;
         flex: 1 1 0px !important;
@@ -15622,7 +15622,7 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
         flex-direction: column !important;
         overflow-y: hidden !important;
         overflow-x: hidden !important;
-        padding: 8px 10px 4px 10px !important;
+        padding: 12px !important;
         height: 100% !important;
         max-height: 100% !important;
         flex: 1 1 0px !important;
@@ -17250,7 +17250,7 @@ body.theme-white .find-count-division-badge,
         overflow-x: hidden !important;
         overflow-y: auto !important;
         -webkit-overflow-scrolling: touch !important;
-        padding: 12px 10px !important;
+        padding: 12px !important;
         margin: 0 !important;
         box-sizing: border-box !important;
     }
@@ -17824,7 +17824,7 @@ body.theme-white .find-count-division-badge,
     max-width: 100% !important;
     box-sizing: border-box !important;
     overflow: visible !important;
-    padding: 12px 14px !important;
+    padding: 14px !important;
 }
 
 #setting-tab-appearance #synesthesia-letters-grid {
@@ -18718,7 +18718,7 @@ body.theme-white .find-count-division-badge,
         flex-direction: column !important;
         overflow: hidden !important;
         height: 100% !important;
-        padding-bottom: 6px !important;
+        padding: 12px !important;
     }
 
     #mod-tab-notice.active {
@@ -19028,7 +19028,7 @@ body.theme-white .find-count-division-badge,
         width: 100% !important;
         max-width: 100% !important;
         min-width: 0 !important;
-        padding: 12px 10px !important;
+        padding: 12px !important;
         box-sizing: border-box !important;
         overflow-x: hidden !important;
         overflow-y: auto !important;
@@ -19329,7 +19329,7 @@ body.is-mobile #page-mods .tools-content.has-notice-active {
     flex-direction: column !important;
     overflow: hidden !important;
     height: 100% !important;
-    padding-bottom: 6px !important;
+    padding: 12px !important;
 }
 
 body.is-mobile #mod-tab-notice.active {
@@ -20409,7 +20409,7 @@ body.is-mobile #page-settings .tools-content {
     min-width: 0 !important;
     height: auto !important;
     min-height: 0 !important;
-    padding: 12px 10px !important;
+    padding: 12px !important;
     box-sizing: border-box !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
@@ -20480,7 +20480,7 @@ body.is-mobile #page-settings .tool-pane {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
-    padding: 0 0 20px 0 !important;
+    padding: 0 !important;
     box-sizing: border-box !important;
 }
 body.is-mobile #page-settings .settings-tab-grid {
@@ -25454,7 +25454,7 @@ body[class*="theme-light-"] #description-info-modal .desc-modal-footer,
         flex-direction: column !important;
         overflow-y: hidden !important;
         overflow-x: hidden !important;
-        padding: 4px 6px 2px 6px !important;
+        padding: 12px !important;
         height: 100% !important;
         max-height: 100% !important;
         flex: 1 1 0px !important;
@@ -27526,7 +27526,7 @@ body[class*="theme-light-"] .preview-hitbox-tile,
         flex-direction: column !important;
         overflow-y: hidden !important;
         overflow-x: hidden !important;
-        padding: 4px 8px 4px 8px !important;
+        padding: 12px !important;
         height: 100% !important;
         max-height: 100% !important;
         flex: 1 1 0px !important;
@@ -29971,7 +29971,7 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         flex-direction: column !important;
         overflow-y: hidden !important;
         overflow-x: hidden !important;
-        padding: 4px 8px 6px 8px !important;
+        padding: 12px !important;
         height: 100% !important;
         max-height: 100% !important;
         flex: 1 1 0px !important;
@@ -29983,7 +29983,7 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
     #page-mods .tools-content.has-tally-divisions-active,
     body.is-mobile #page-mods .tools-content:has(#mod-tab-tally-divisions.active),
     body.is-mobile #page-mods .tools-content.has-tally-divisions-active {
-        padding: 4px 10px 6px 10px !important;
+        padding: 12px !important;
         box-sizing: border-box !important;
     }
 
@@ -30202,10 +30202,8 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
 
     #mod-tab-tally-divisions .mod-action-card:last-of-type {
         margin-bottom: 0 !important;
-        padding-bottom: 6px !important;
     }
 
-    #page-mods .tools-content,
     #mod-tab-tally-divisions {
         padding-bottom: 0 !important;
     }
@@ -30385,5 +30383,82 @@ body.is-mobile #mod-tab-tally-divisions .mod-action-card:first-of-type .toggle-s
     margin-left: auto !important;
     flex-shrink: 0 !important;
 }
+
+/* ==========================================================================
+   Unified Equal Padding Across All Content Panels in Mods, Tools, and Settings
+   ========================================================================== */
+#page-mods .tools-content,
+#page-tools .tools-content,
+#page-settings .tools-content,
+.tools-content,
+.tools-content-column > .tools-content {
+    padding: 16px !important;
+}
+
+body.is-mobile #page-mods .tools-content,
+body.is-mobile #page-tools .tools-content,
+body.is-mobile #page-settings .tools-content,
+body.is-mobile .tools-content {
+    padding: 12px !important;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+    #page-mods .tools-content,
+    #page-tools .tools-content,
+    #page-settings .tools-content,
+    .tools-content {
+        padding: 12px !important;
+    }
+}
+
+#page-mods .tool-pane,
+#page-tools .tool-pane,
+#page-settings .tool-pane,
+body.is-mobile #page-mods .tool-pane,
+body.is-mobile #page-tools .tool-pane,
+body.is-mobile #page-settings .tool-pane,
+.tool-pane {
+    padding: 0 !important;
+}
+
+/* Equal padding on all sides for inner content cards & panels */
+#page-mods .mod-action-card,
+#page-mods .mod-section,
+#page-mods .mod-add-section,
+#page-mods .def-entry-card,
+#page-mods .def-guidelines-card {
+    padding: 16px !important;
+}
+
+body.is-mobile #page-mods .mod-action-card,
+body.is-mobile #page-mods .mod-section,
+body.is-mobile #page-mods .mod-add-section,
+body.is-mobile #page-mods .def-entry-card,
+body.is-mobile #page-mods .def-guidelines-card {
+    padding: 14px !important;
+}
+
+#page-settings .setting-card,
+#page-settings .setting-panel,
+#page-settings .setting-subpage-content {
+    padding: 16px !important;
+}
+
+body.is-mobile #page-settings .setting-card,
+body.is-mobile #page-settings .setting-panel,
+body.is-mobile #page-settings .setting-subpage-content {
+    padding: 14px !important;
+}
+
+#page-tools .player-stats-card,
+#page-tools .tool-action-card {
+    padding: 16px !important;
+}
+
+body.is-mobile #page-tools .player-stats-card,
+body.is-mobile #page-tools .tool-action-card {
+    padding: 14px !important;
+}
+
 
 
