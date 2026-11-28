@@ -30067,7 +30067,7 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         right: 0 !important;
         width: 100% !important;
         z-index: 20 !important;
-        padding: 8px 0 !important;
+        padding: 3px 0 0 0 !important;
         margin: 0 !important;
         background: #181926 !important;
         border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -30133,6 +30133,11 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
     #wc-examples-container,
     #tally-examples-container {
         padding-bottom: 24px !important;
+    }
+
+    #page-mods .tools-content,
+    #mod-tab-tally-divisions {
+        padding-bottom: 0 !important;
     }
 }
 
