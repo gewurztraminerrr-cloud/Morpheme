@@ -30067,10 +30067,11 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         right: 0 !important;
         width: 100% !important;
         z-index: 20 !important;
-        padding: 3px 0 0 0 !important;
+        padding: 0 !important;
         margin: 0 !important;
         background: #181926 !important;
         border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+        border-radius: 12px 12px 0 0 !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
         box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.25) !important;
@@ -30131,8 +30132,15 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
     }
 
     #wc-examples-container,
+    #subtab-pane-wc-lookup #wc-examples-container,
     #tally-examples-container {
-        padding-bottom: 24px !important;
+        padding-bottom: 0 !important;
+        margin-bottom: 0 !important;
+    }
+
+    #mod-tab-tally-divisions .mod-action-card:last-of-type {
+        margin-bottom: 0 !important;
+        padding-bottom: 6px !important;
     }
 
     #page-mods .tools-content,
@@ -30210,7 +30218,7 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
     padding: 0 16px !important;
     font-size: 0.88rem !important;
     font-weight: 700 !important;
-    border-radius: 8px !important;
+    border-radius: 12px !important;
     background: rgba(59, 130, 246, 0.14) !important;
     border: 1px solid rgba(59, 130, 246, 0.38) !important;
     color: #3b82f6 !important;
@@ -30238,7 +30246,7 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
     padding: 0 16px !important;
     font-size: 0.88rem !important;
     font-weight: 700 !important;
-    border-radius: 8px !important;
+    border-radius: 12px !important;
     background: rgba(56, 189, 248, 0.14) !important;
     border: 1px solid rgba(56, 189, 248, 0.38) !important;
     color: #38bdf8 !important;
