@@ -30362,3 +30362,28 @@ body.theme-white #wc-refresh-tally-btn,
     color: #0284c7 !important;
 }
 
+/* Tally Divisions Difficulty Mode Toggle Switch Alignment */
+#mod-tab-tally-divisions .mod-action-card:first-of-type label,
+body.is-mobile #mod-tab-tally-divisions .mod-action-card:first-of-type label {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 8px !important;
+}
+
+#mod-tab-tally-divisions .mod-action-card:first-of-type label > div:first-child,
+body.is-mobile #mod-tab-tally-divisions .mod-action-card:first-of-type label > div:first-child {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100% !important;
+    gap: 12px !important;
+}
+
+#mod-tab-tally-divisions .mod-action-card:first-of-type .toggle-switch,
+body.is-mobile #mod-tab-tally-divisions .mod-action-card:first-of-type .toggle-switch {
+    margin-left: auto !important;
+    flex-shrink: 0 !important;
+}
+
+
