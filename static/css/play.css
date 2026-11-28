@@ -5268,6 +5268,12 @@ body.theme-white #page-settings .mobile-bottom-nav {
     }
 
     /* Dynamic Store Top Banner, Cards, Filters & Badges */
+    #tool-store .tool-header {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        flex-shrink: 0 !important;
+    }
     #tool-store .store-top-banner {
         display: flex !important;
         flex-direction: column !important;
@@ -5652,15 +5658,12 @@ body.theme-white #page-settings .mobile-bottom-nav {
         box-sizing: border-box !important;
     }
 
-    #page-tools .tool-pane .tool-header,
-    #page-settings .tool-pane .tool-header,
-    #page-mods .tool-pane .tool-header,
-    #page-tools .tool-header,
-    #page-settings .tool-header,
-    #page-mods .tool-header,
     #page-tools .tool-pane .tool-header h2,
     #page-settings .tool-pane .tool-header h2,
     #page-mods .tool-pane .tool-header h2,
+    #page-tools .tool-header h2,
+    #page-settings .tool-header h2,
+    #page-mods .tool-header h2,
     .setting-subpage-title {
         display: none !important;
     }
@@ -12421,15 +12424,12 @@ body.theme-white .m-scroller-thumb.dragging {
         box-sizing: border-box !important;
     }
 
-    #page-tools .tool-pane .tool-header,
-    #page-settings .tool-pane .tool-header,
-    #page-mods .tool-pane .tool-header,
-    #page-tools .tool-header,
-    #page-settings .tool-header,
-    #page-mods .tool-header,
     #page-tools .tool-pane .tool-header h2,
     #page-settings .tool-pane .tool-header h2,
     #page-mods .tool-pane .tool-header h2,
+    #page-tools .tool-header h2,
+    #page-settings .tool-header h2,
+    #page-mods .tool-header h2,
     .setting-subpage-title {
         display: none !important;
     }
@@ -17430,6 +17430,10 @@ body.theme-white .find-count-division-badge,
         touch-action: pan-y !important;
     }
     #tool-store .tool-header {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        flex-shrink: 0 !important;
         margin-bottom: 6px !important;
         padding: 0 4px !important;
         touch-action: pan-y !important;

@@ -393,6 +393,9 @@ window.showTool = function(toolId) {
         }
         if (toolId === 'store') {
             content.classList.add('has-store-active');
+            if (typeof window.renderMorphemeStore === 'function') {
+                window.renderMorphemeStore();
+            }
             if (typeof initCustomScrollbarForElement === 'function') {
                 initCustomScrollbarForElement('store-scroll-container', 'store-scrollbar-track', 'store-scrollbar-thumb');
             }
