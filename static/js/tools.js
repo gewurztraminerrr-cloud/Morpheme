@@ -5860,7 +5860,11 @@ function renderRoomAchievementsData(data, reqSeq, card, previousScroll, isOpenin
                 ? Number(data.global_stats.win_rate).toFixed(1)
                 : (games > 0 ? (wins / games * 100).toFixed(1) : '0.0');
             document.getElementById('ach-win-rate').textContent = gwr + '%';
-            document.getElementById('ach-total-words').textContent = data.global_stats.total_words;
+            document.getElementById('ach-total-words').textContent = (data.global_stats.total_words ?? 0).toLocaleString();
+            const achPtSumEl = document.getElementById('ach-pt-sum');
+            if (achPtSumEl) {
+                achPtSumEl.textContent = (data.global_stats.total_score ?? 0).toLocaleString();
+            }
 
         }
 
