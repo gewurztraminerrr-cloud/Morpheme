@@ -7598,7 +7598,7 @@ def get_room_achievements(username, game_type, board_dimensions, time_limit):
     if not filtered_best:
         filtered_best = unique_word_list
 
-    best_words = sorted(filtered_best, key=lambda x: (x['points'], len(x['word']), x['timestamp']), reverse=True)[:200]
+    best_words = sorted(filtered_best, key=lambda x: (x['points'], x['timestamp'], len(x['word'])), reverse=True)[:200]
 
     # Collect round objects for best_words
     best_word_game_ids = {w['game_id'] for w in best_words if w.get('game_id')}
