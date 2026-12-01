@@ -2477,7 +2477,8 @@ window.showMiniProfile = async function (username) {
         // Render Joined Date with Duration
         const joinedEl = document.getElementById('mini-profile-joined');
         if (joinedEl && data.created_at) {
-            const joinedDate = new Date(data.created_at);
+            const rawJoined = String(data.created_at).trim();
+            const joinedDate = new Date((rawJoined.endsWith('Z') || rawJoined.includes('+')) ? rawJoined : rawJoined.replace(' ', 'T') + 'Z');
             const now = new Date();
             const years = now.getFullYear() - joinedDate.getFullYear();
             const months = (now.getMonth() + 1) - (joinedDate.getMonth() + 1) + (years * 12);
@@ -3666,7 +3667,8 @@ async function renderProfile(user) {
     // Registration Date
     const joinedValEl = document.getElementById('profile-joined-val');
     if (joinedValEl && user.created_at) {
-        const joinedDate = new Date(user.created_at);
+        const rawJoined = String(user.created_at).trim();
+        const joinedDate = new Date((rawJoined.endsWith('Z') || rawJoined.includes('+')) ? rawJoined : rawJoined.replace(' ', 'T') + 'Z');
         const now = new Date();
         const years = now.getFullYear() - joinedDate.getFullYear();
         const months = (now.getMonth() + 1) - (joinedDate.getMonth() + 1) + (years * 12);
