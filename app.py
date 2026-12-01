@@ -7026,14 +7026,6 @@ def get_public_profile(username):
     pt_sum_period = sum(p['total_score'] for p in multiplayer_rounds)
     wins_period = sum(1 for p in multiplayer_rounds if p['all_players'] and p['total_score'] >= p['all_players'][0]['score'])
 
-    if period == 'all':
-        u_games = user[3] or 0
-        u_wins = user[13] or 0
-        u_pts = user[20] or 0
-        games_played_period = max(games_played_period, u_games)
-        wins_period = max(wins_period, u_wins)
-        pt_sum_period = max(pt_sum_period, u_pts)
-
     # WORDS: Total count of words the user got regardless of what room they are in
     cursor_all_words = conn.execute(f'''
         SELECT words_json FROM round_history
