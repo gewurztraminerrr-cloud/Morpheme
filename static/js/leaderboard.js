@@ -594,6 +594,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    const LB_TABLE_DESCRIPTIONS = {
+        "Highest Single Round Scores": "Ranks the highest raw point totals ever achieved in a single round by any player across all competitive non-24h rooms matching the selected filters (Timeframe, Game Mode, Dimensions, and Round Time). Also displays the date the score was set and the board difficulty.",
+        "Highest Average Score (Min 7 Rounds)": "Ranks players by their highest mean (average) score per round across all qualifying competitive rounds played within the selected filters. A minimum of 7 completed rounds is required to qualify so that single lucky boards do not skew long-term averages.",
+        "Best Words Played": "Showcases the highest-scoring individual words ever found and submitted by players in competitive play. Point values reflect the word's length, letter/division value (or dynamic tally division), and any applicable Bonus Word or Format premiums.",
+        "Highest Efficiency (PE)": "Ranks the most efficient single rounds based on Point Efficiency (PE) percentage—your points scored divided by the total points available on that board (or Actual Score vs. Expected Score ratio). Higher PE indicates extracting a larger share of the board's total scoring potential.",
+        "Highest Percentage of Words Found": "Ranks single-round performances where players uncovered the highest percentage of all valid words available on that grid (Words Found / Total Words on Board).",
+        "Highest Avg Percentage of Words Found": "Measures long-term board-clearing consistency by ranking players with the highest average percentage of available words found per round across multiple competitive games matching the selected filters.",
+        "Highest number of Hard words found": "Tracks the all-time single-round records for uncovering the greatest total number of Hard-difficulty (obscure/rare vocabulary) words on a single board.",
+        "Peak Ratings Achieved": "Chronicles the highest Glicko-2 skill rating ever reached at any point in a player's competitive history for the selected game mode, board dimensions, and round duration.",
+        "Most Games Played": "Recognizes the most active and dedicated competitors by total number of completed competitive rounds within the chosen timeframe and game configuration.",
+        "Current Top Rated Active Players": "The live competitive ladder ranking the highest-rated active players currently holding a rating in the selected game mode, board dimensions, and round duration."
+    };
+
     function createTableCard(container, title, rows, rowRenderer, customClass = '') {
         if (!rows || rows.length === 0) return;
 
@@ -607,9 +620,14 @@ document.addEventListener('DOMContentLoaded', () => {
             </tr>`;
         }).join('');
 
+        const desc = (LB_TABLE_DESCRIPTIONS[title] || '').replace(/"/g, '&quot;');
+        const helpBtnHtml = desc
+            ? ` <button class="title-help-btn" type="button" data-title="${title.replace(/"/g, '&quot;')}" data-desc="${desc}" title="About ${title.replace(/"/g, '&quot;')}" aria-label="About ${title.replace(/"/g, '&quot;')}" style="margin-left: 6px; vertical-align: middle;">?</button>`
+            : '';
+
         card.innerHTML = `
             <div class="lb-card-header" style="display: flex; justify-content: space-between; align-items: center;">
-                <div class="lb-card-header-text">${title}</div>
+                <div class="lb-card-header-text">${title}${helpBtnHtml}</div>
             </div>
             <div class="lb-table-wrapper">
                 <table class="lb-table">

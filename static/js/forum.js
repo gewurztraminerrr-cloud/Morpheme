@@ -1794,13 +1794,20 @@ const Forum = {
             window.checkForumActivity();
         }
 
-        const isSuggestions = Boolean(category && category.name && (
-            category.name.toLowerCase().includes('suggestion') ||
+        const catNameLower = (category && category.name) ? category.name.toLowerCase() : '';
+        const isSuggestions = Boolean(category && (
+            catNameLower.includes('suggestion') ||
             category.id === 6 ||
             category.id === 31680
         ));
+        const isGeneral = Boolean(catNameLower === 'general');
+        const isScreenshots = Boolean(catNameLower.includes('screenshot') || catNameLower.includes('recording'));
         const longSuggestionsDesc = "Share your ideas for improving Morpheme! You can like 👍 or dislike 👎 suggestions and replies to show how favorable an idea is. A decision of the mods will be made based on the level of its popularity, and favorable features may be added in the future.";
-        const catDesc = isSuggestions ? longSuggestionsDesc : ((category && (category.header_description || category.description)) || '');
+        const generalDesc = "General discussion about Morpheme or anything, really.";
+        const screenshotsDesc = "Show off your high scores and cool boards. You can link your proofs/plays from Youtube here! You are also able to screencap the results page(s) of rounds you played and display those here also!";
+        const catDesc = isSuggestions
+            ? longSuggestionsDesc
+            : (isGeneral ? generalDesc : (isScreenshots ? screenshotsDesc : ((category && (category.header_description || category.description)) || '')));
         const catTitle = (category && category.name) || 'Community Board';
 
         const titleEl = document.getElementById('forum-category-title');
@@ -3819,7 +3826,7 @@ const Forum = {
 
         // Reset category header titles
         const defaultTitle = 'Community Board';
-        const defaultDesc = 'Connect with other players.';
+        const defaultDesc = (window.TITLE_HELP_DESCRIPTIONS && window.TITLE_HELP_DESCRIPTIONS['Community Board']) || "The Morpheme Forum is an integrated, real-time discussion hub built for competitive word analysis, community dialogue, strategy guides, bug reports, and feedback.";
         const titleEl = document.getElementById('forum-category-title');
         if (titleEl) {
             titleEl.classList.add('page-title-header');

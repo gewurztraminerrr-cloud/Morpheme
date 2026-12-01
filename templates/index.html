@@ -1407,7 +1407,7 @@
         
         window.TITLE_HELP_DESCRIPTIONS = {
             'Tools': "Browse Morpheme's word study, validation, and analytics tools.",
-            'Tools - Combo Checker': "Find connected words via MP (Microprocedures) and LIC (Letters In Common), and explore connections using the MP Word Explorer.\n\nWhat is a Microprocedure (MP)?\nMicroprocedures measure the exact number of small editing steps needed to turn one word into another (from 0MP to 3MP). The MP words shown in these tables are associations among existing words:\n• 0MP (Overlap/Extension): Words that align or extend directly (e.g., FERTILE → LITRE).\n• 1MP (Insertion, Deletion, or Relocation): Adding, removing, or shifting a letter (e.g., BONITO → BONIATO, CARPET → CAPET, or WASTRIE → ASTRIDE where W is dropped and D is inserted).\n• 2MP (Switch/Substitution): Replacing one letter with another (e.g., ATAXIES → ATAXIAS).\n\nMaking Up Sequences to Find Words:\nAnother way to help you is to make up sequences of letters to facilitate finding other sequences — sometimes the extremities of a word don't matter. For example, start with a made-up sequence like LIVEE (LIVE + E), then append the W at the end and reverse it to make the word WEEVIL. If making up LIVEE helps you arrive at WEEVIL, then do it! You can make up any sequence that works for you!\n\nLIC (Letters In Common): The letters are there, but are they arranged in such a way so as to have both be present?",
+            'Tools - Combo Checker': "Find connected words via MP (Microprocedures) and LIC (Letters In Common) in the Manual tab, or browse word associations across a dictionary in MP Explorer.\n\n1. Manual Tab & Microprocedures (MP):\nMicroprocedures measure the exact number of small editing steps needed to turn one word into another (from 0MP to 3MP):\n• 0MP (Overlap/Extension): Direct alignment or extension with no internal changes (e.g., FERTILE → LITRE).\n• 1MP (Insertion, Deletion, or Relocation): Adding, removing, or shifting a letter (e.g., BONITO → BONIATO, CARPET → CAPET, or WASTRIE → ASTRIDE where W is dropped and D is inserted).\n• 2MP (Switch/Substitution): Replacing one letter with another (1 deletion + 1 insertion, e.g., ATAXIES → ATAXIAS switching E to A).\n\nMaking Up Sequences to Find Words:\nAnother way to help you is to make up sequences of letters to facilitate finding other sequences — sometimes the extremities of a word don't matter. For example, start with a made-up sequence like LIVEE (LIVE + E), then append the W at the end and reverse it to make the word WEEVIL. If making up LIVEE helps you arrive at WEEVIL, then do it! You can make up any sequence that works for you!\n\nLIC (Letters In Common): The letters are there, but are they arranged in such a way so as to have both be present?\n\n2. MP Explorer Dropdown Menus:\n• Difference (All, 0, 1, 2, 3): Filters pairs by the difference in letter length between the starting word and the connected combo word. For example, Difference 0 pairs same-length words (SUBRACE ↔ RUBACE at 6L/7L or TONES ↔ STONE at 5L); Difference 1 pairs words differing by 1 letter (BONITO [6L] → BONIATO [7L]); Difference 2 pairs words differing by 2 letters (FERTILE [7L] → LITRE [5L]).\n• MP Value (0 MP, 1 MP, 2 MP, 3 MP, All): Filters by the exact Microprocedure editing distance. 0 MP finds pure extensions/overlaps (LIVE → LIVED); 1 MP finds single insertions/deletions/relocations (BONITO → BONIATO, WASTRIE → ASTRIDE); 2 MP finds two-step changes like letter switches (ATAXIES → ATAXIAS); 3 MP finds three-step transformations.\n• Direction (Both, Forwards, Backwards): Controls whether the letter sequence is matched reading forwards, backwards (reversed), or both. Forwards matches standard order (BONITO → BONIATO); Backwards matches reversed order (LIVE + E → LIVEE reversed with W → WEEVIL, or STAR ↔ RATS); Both displays all forward and reversed associations together.",
             'Tools - Word Validator': "Check if a word exists in the official dictionaries and see their definitions.",
             'Tools - Is Valid': "Check word validity and definition.",
             'Tools - Lists': "Browse official word lists.",
@@ -1452,7 +1452,7 @@
             'Mods - Tally Divisions Board Hardness': "Toggle board difficulty evaluation between static unique files and dynamic find-count divisions.",
             'Mods - Forum Thread Maintenance': "Manage forum discussion capacity across all categories.",
             'Forums': "Connect with other players, discuss gameplay, and share feedback.",
-            'Community Board': "Connect with other players.",
+            'Community Board': "The Morpheme Forum is an integrated, real-time discussion hub built for competitive word analysis, community dialogue, strategy guides, bug reports, and feedback.\n\n• Access & Permissions: Guests can browse all categories, read threads, view author profiles, and open image attachments in the Lightbox. Registered members can create threads, reply, use @mentions, upload multiple images (with automatic client-side compression), edit/delete posts, and save synchronized bookmarks.\n• Navigation & Features: Posts are numbered sequentially (#1, #2, etc.) with interactive #NUM reply citations, desktop hover previews, mobile 'Take Me There' modals, responder tags, instant search, live active viewer counts, and fast Jump to Bookmark / Scroll to Bottom navigation.",
             'Suggestions/Ideas': "Share your ideas for improving Morpheme! You can like 👍 or dislike 👎 suggestions and replies to show how favorable an idea is. A decision of the mods will be made based on the level of its popularity, and favorable features may be added in the future.",
             'Suggestions': "Share your ideas for improving Morpheme! You can like 👍 or dislike 👎 suggestions and replies to show how favorable an idea is. A decision of the mods will be made based on the level of its popularity, and favorable features may be added in the future."
         };
@@ -5354,18 +5354,23 @@
                         <div id="combo-scroll-container" class="combo-scroll-container">
                             <div class="tool-header">
                                 <h2>Combo Checker</h2>
-                                <p>Find connected words via MP (Microprocedures) and LIC (Letters In Common), and explore connections using the MP Word Explorer.
+                                <p>Find connected words via MP (Microprocedures) and LIC (Letters In Common) in the Manual tab, or browse word associations across a dictionary in MP Explorer.
 
-What is a Microprocedure (MP)?
-Microprocedures measure the exact number of small editing steps needed to turn one word into another (from 0MP to 3MP). The MP words shown in these tables are associations among existing words:
-• 0MP (Overlap/Extension): Words that align or extend directly (e.g., FERTILE → LITRE).
+1. Manual Tab &amp; Microprocedures (MP):
+Microprocedures measure the exact number of small editing steps needed to turn one word into another (from 0MP to 3MP):
+• 0MP (Overlap/Extension): Direct alignment or extension with no internal changes (e.g., FERTILE → LITRE).
 • 1MP (Insertion, Deletion, or Relocation): Adding, removing, or shifting a letter (e.g., BONITO → BONIATO, CARPET → CAPET, or WASTRIE → ASTRIDE where W is dropped and D is inserted).
-• 2MP (Switch/Substitution): Replacing one letter with another (e.g., ATAXIES → ATAXIAS).
+• 2MP (Switch/Substitution): Replacing one letter with another (1 deletion + 1 insertion, e.g., ATAXIES → ATAXIAS switching E to A).
 
 Making Up Sequences to Find Words:
 Another way to help you is to make up sequences of letters to facilitate finding other sequences — sometimes the extremities of a word don't matter. For example, start with a made-up sequence like LIVEE (LIVE + E), then append the W at the end and reverse it to make the word WEEVIL. If making up LIVEE helps you to arrive at WEEVIL, then do it! You can make up any sequence that works for you!
 
-LIC (Letters In Common): The letters are there, but are they arranged in such a way so as to have both be present?</p>
+LIC (Letters In Common): The letters are there, but are they arranged in such a way so as to have both be present?
+
+2. MP Explorer Dropdown Menus:
+• Difference (All, 0, 1, 2, 3): Filters pairs by the difference in letter length between the starting word and the connected combo word. For example, Difference 0 pairs same-length words (SUBRACE ↔ RUBACE or TONES ↔ STONE); Difference 1 pairs words differing by 1 letter (BONITO [6L] → BONIATO [7L]); Difference 2 pairs words differing by 2 letters (FERTILE [7L] → LITRE [5L]).
+• MP Value (0 MP, 1 MP, 2 MP, 3 MP, All): Filters by the exact Microprocedure editing distance. 0 MP finds pure extensions/overlaps (LIVE → LIVED); 1 MP finds single insertions/deletions/relocations (BONITO → BONIATO, WASTRIE → ASTRIDE); 2 MP finds two-step changes like letter switches (ATAXIES → ATAXIAS); 3 MP finds three-step transformations.
+• Direction (Both, Forwards, Backwards): Controls whether the letter sequence is matched reading forwards, backwards (reversed), or both. Forwards matches standard order (BONITO → BONIATO); Backwards matches reversed order (LIVE + E → LIVEE reversed with W → WEEVIL, or STAR ↔ RATS); Both displays all forward and reversed associations together.</p>
                             </div>
 
                             <!-- Main Combo Tabs: Manual vs MP Explorer -->
@@ -8349,7 +8354,7 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                     <div class="faq-item" id="faq-user-profile">
                         <div class="faq-question">Is there a faster way to view a user’s profile?</div>
                         <div class="faq-answer">
-                            <p>Yes! Clicking or tapping either a player’s <strong>username</strong> or the <strong>colored rating square</strong> next to it—whether in the Lobby's Active Rooms, in-game Players list, Chat, Leaderboards, or the Forum—immediately opens their <strong>Mini Profile</strong> with a quick snapshot of their stats and rating. From there, clicking <strong>Full Profile</strong> takes you directly to their complete profile page (where you can also add them as a friend, send a message, or browse their full history).</p>
+                            <p>Yes! Clicking or tapping directly on a player’s <strong>username</strong>—whether in the Lobby's Active Rooms, in-game Players list, Chat, Leaderboards, or the Forum—immediately opens their <strong>Mini Profile</strong> with a quick snapshot of their stats and rating. From there, clicking <strong>Full Profile</strong> takes you directly to their complete profile page (where you can also add them as a friend, send a message, or browse their full history).</p>
                         </div>
                     </div>
 
@@ -9962,7 +9967,17 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                 <div class="achievement-icon-outer">
                     <div class="achievement-icon-inner">🏆</div>
                 </div>
-                <h2 id="achievement-title">Achievements</h2>
+                <h2 id="achievement-title" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px;"><span id="achievement-title-text">Achievements</span><button id="achievement-help-btn" class="title-help-btn" type="button" data-title="Achievements" data-desc="Achievements (Personal Records) tracks your individual player records and statistics in the current room/game format across five selectable timeframes: Day, Week, Month, Year, and All-Time.
+
+Achievements Tables (Top to Bottom):
+1. Exceptional Performances: Records your rounds with the highest Point Efficiency (PE) percentages alongside your running average point efficiency and word discovery rate.
+2. Winning Rounds: Displays your first-place game victories, total wins, and your overall win rate percentage.
+3. Games Played: A chronological log of your completed games, tracking total volume and recent competitive activity.
+4. Best Scores: (Same metric as Highest Single Round Scores on Leaderboards) Ranks your personal highest single-round point totals, including the board dimensions, difficulty level, and your running average score.
+5. Best Word Counts: Highlights the rounds where you discovered the greatest total number of valid words on a single board.
+6. Highest Percentage of Words Found: (Same metric as on Leaderboards) Ranks rounds where you found the highest percentage of the total words available on the grid.
+7. Highest Number of Hard Words Found: (Same metric as on Leaderboards) Tracks rounds where you successfully uncovered the most Hard-difficulty (obscure vocabulary) words.
+8. Best Individual Words Played: (Same metric as Best Words Played on Leaderboards) Details the highest point-value individual words you have ever formed, including word length, point value, and date played." title="About Achievements" aria-label="About Achievements">?</button></h2>
                 <p id="achievement-subtitle">Room Configuration</p>
 
                 <div class="achievement-rating-badge"
@@ -11076,14 +11091,14 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
     </div>
     <!-- Core Scripts -->
     <script src="/js/settings.js?v=1795700000"></script>
-    <script src="/js/forum.js?v=1795770020"></script>
+    <script src="/js/forum.js?v=1795770021"></script>
     <script src="/js/app.js?v=1795770002"></script>
     <script src="/js/lobby.js?v=1795390032"></script>
     <script src="/js/play.js?v=1795686001"></script>
     <script src="/js/tournaments.js?v=1795770011"></script>
-    <script src="/js/leaderboard.js?v=1793464000"></script>
+    <script src="/js/leaderboard.js?v=1793464001"></script>
     <script src="/js/mobile_scroller.js?v=1794073000"></script>
-    <script src="/js/tools.js?v=1795770017"></script>
+    <script src="/js/tools.js?v=1795770018"></script>
     <script src="/js/store.js?v=1794019000"></script>
     <script src="/js/mouse_selection.js?v=33806"></script>
     <script src="/js/mods.js?v=1795700005"></script>

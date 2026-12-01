@@ -5688,9 +5688,11 @@ function resetAchievementsModal(username = '', mode = '', board = '', time = '')
         }
     }
 
+    const titleTextEl = document.getElementById('achievement-title-text');
     const titleEl = document.getElementById('achievement-title');
     const subtitleEl = document.getElementById('achievement-subtitle');
-    if (titleEl) titleEl.textContent = username ? `${username}'s Achievements` : 'Achievements';
+    if (titleTextEl) titleTextEl.textContent = username ? `${username}'s Achievements` : 'Achievements';
+    else if (titleEl) titleEl.textContent = username ? `${username}'s Achievements` : 'Achievements';
     if (subtitleEl) {
         if (mode && board && time) {
             subtitleEl.textContent = `${mode.charAt(0).toUpperCase() + mode.slice(1)} ${board} | ${time < 300 ? time + 's' : (time / 60) + 'm'}`;
@@ -5812,9 +5814,11 @@ function renderRoomAchievementsData(data, reqSeq, card, previousScroll, isOpenin
     if (reqSeq && reqSeq !== _currentAchRequestSeq) return;
 
     // Set titles (null-guarded)
+    const titleTextEl = document.getElementById('achievement-title-text');
     const titleEl = document.getElementById('achievement-title');
     const subtitleEl = document.getElementById('achievement-subtitle');
-    if (titleEl) titleEl.textContent = `${username}'s Achievements`;
+    if (titleTextEl) titleTextEl.textContent = `${username}'s Achievements`;
+    else if (titleEl) titleEl.textContent = `${username}'s Achievements`;
     if (subtitleEl) subtitleEl.textContent =
         `${mode.charAt(0).toUpperCase() + mode.slice(1)} ${board} | ${time < 300 ? time + 's' : (time / 60) + 'm'}`;
 
