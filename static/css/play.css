@@ -31159,20 +31159,20 @@ body[class*="theme-light-"] #tally-examples-dict,
     color: #0f172a !important;
 }
 
-/* MP Explorer Maneuver Row (Desktop, Laptop & Mobile) */
+/* MP Explorer Maneuver Row (Desktop/Laptop: side-by-side; Mobile: Explore on its own row below) */
 #combo-explorer-section .combo-explorer-maneuver-row {
     display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 6px !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
     flex: 1 1 100% !important;
     width: 100% !important;
     margin-top: 2px !important;
 }
 
 #combo-explorer-section .combo-explorer-maneuver-label {
-    flex: 0 0 auto !important;
-    width: 100% !important;
+    flex: 1 1 0 !important;
+    width: auto !important;
     min-width: 0 !important;
 }
 
@@ -31182,7 +31182,7 @@ body.is-mobile #combo-explorer-explore-btn {
     align-items: center !important;
     justify-content: center !important;
     flex: 0 0 auto !important;
-    width: 100% !important;
+    width: auto !important;
     height: 32px !important;
     min-height: 32px !important;
     padding: 0 18px !important;
@@ -31218,10 +31218,17 @@ body.is-mobile #combo-explorer-explore-btn {
 
 @media (max-width: 900px), (pointer: coarse) {
     #combo-explorer-section .combo-explorer-maneuver-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
         gap: 6px !important;
+    }
+    #combo-explorer-section .combo-explorer-maneuver-label {
+        flex: 0 0 auto !important;
+        width: 100% !important;
     }
     #combo-explorer-explore-btn,
     body.is-mobile #combo-explorer-explore-btn {
+        width: 100% !important;
         height: 34px !important;
         min-height: 34px !important;
     }
