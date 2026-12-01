@@ -17470,7 +17470,7 @@ def get_leaderboard_data():
             WHERE {base_where}
             GROUP BY u.id
             HAVING games >= 7
-            ORDER BY avg_score DESC LIMIT 50
+            ORDER BY avg_score DESC, last_active DESC LIMIT 50
         """, params).fetchall()
 
         # 7. Obscure words (capped — high-scoring rounds are most likely candidates)
@@ -17511,7 +17511,7 @@ def get_leaderboard_data():
         # 8. Avg Pct Found (capped)
         cursor_avg_pct = conn.execute(f"""
             SELECT rh.total_score, COALESCE(u.rating, 1200) as user_rating, u.username, u.country_flag, u.avatar_url,
-                   rh.total_words_avail, rh.words_json
+                   rh.total_words_avail, rh.words_json, rh.timestamp
             FROM round_history rh
             JOIN users u ON rh.user_id = u.id
             WHERE {base_where} AND rh.total_words_avail > 0
@@ -17527,9 +17527,9 @@ def get_leaderboard_data():
                 words_list = json.loads(d.get('words_json', '[]'))
                 twa = d.get('total_words_avail', 0)
                 pct = len(words_list) / twa if twa > 0 else 0
-                user_pcts.setdefault(user, {'pcts': [], 'last': d})
+                if user not in user_pcts:
+                    user_pcts[user] = {'pcts': [], 'last': d}
                 user_pcts[user]['pcts'].append(pct)
-                user_pcts[user]['last'] = d
             except:
                 pass
 
@@ -17543,9 +17543,10 @@ def get_leaderboard_data():
                 'avatar_url': d['avatar_url'],
                 'user_rating': d.get('user_rating', 1200),
                 'avg_pct': round(sum(pcts) / len(pcts) * 100, 1),
-                'games': len(pcts)
+                'games': len(pcts),
+                'last_active': d.get('timestamp') or ''
             })
-        best_avg_pcts = sorted(avg_pcts, key=lambda x: x['avg_pct'], reverse=True)[:50]
+        best_avg_pcts = sorted(avg_pcts, key=lambda x: (x['avg_pct'], x['last_active']), reverse=True)[:50]
 
         # 9. Most Games Played
         if game_type != 'all':
@@ -17560,7 +17561,7 @@ def get_leaderboard_data():
                                COALESCE(u.rating, 1200) as user_rating,
                                rh.game_type, rh.board_dimensions, rh.round_duration
                         FROM round_history rh JOIN users u ON rh.user_id = u.id
-                        WHERE {base_where} GROUP BY u.id ORDER BY game_count DESC LIMIT 50"""
+                        WHERE {base_where} GROUP BY u.id ORDER BY game_count DESC, last_active DESC LIMIT 50"""
             m_params = [rating_pattern] + params if not is_24h_filter else params
         else:
             m_sql = f"""SELECT u.username, u.country_flag, u.avatar_url, MAX(rh.timestamp) as last_active,
@@ -17574,7 +17575,7 @@ def get_leaderboard_data():
                                COALESCE(u.rating, 1200) as user_rating,
                                rh.game_type, rh.board_dimensions, rh.round_duration
                         FROM round_history rh JOIN users u ON rh.user_id = u.id
-                        WHERE {base_where} GROUP BY u.id ORDER BY game_count DESC LIMIT 50"""
+                        WHERE {base_where} GROUP BY u.id ORDER BY game_count DESC, last_active DESC LIMIT 50"""
             m_params = params
         most_games = conn.execute(m_sql, m_params).fetchall()
 
