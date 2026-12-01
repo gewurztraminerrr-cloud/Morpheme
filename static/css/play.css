@@ -7312,10 +7312,10 @@ body[class*="theme-white"] #mod-tab-ban #timeout-hours-input {
         flex: 0 0 auto !important;
         display: flex !important;
         flex-direction: row !important;
-        flex-wrap: nowrap !important;
+        flex-wrap: wrap !important;
         align-items: center !important;
         justify-content: flex-start !important;
-        gap: 8px !important;
+        gap: 6px 8px !important;
         width: 100% !important;
         margin-bottom: 8px !important;
         box-sizing: border-box !important;
@@ -24881,10 +24881,10 @@ body[class*="theme-light-"] #description-info-modal .desc-modal-footer,
         flex: 0 0 auto !important;
         display: flex !important;
         flex-direction: row !important;
-        flex-wrap: nowrap !important;
+        flex-wrap: wrap !important;
         align-items: center !important;
         justify-content: flex-start !important;
-        gap: 8px !important;
+        gap: 6px 8px !important;
         width: 100% !important;
         margin-bottom: 8px !important;
         box-sizing: border-box !important;
@@ -31161,8 +31161,10 @@ body[class*="theme-light-"] #tally-examples-dict,
 
 /* MP Explorer Maneuver Row (Desktop, Laptop & Mobile) */
 #combo-explorer-section .combo-explorer-maneuver-row {
-    width: 100%;
-    margin-top: 2px;
+    display: flex !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    margin-top: 2px !important;
 }
 
 #combo-explorer-section .combo-explorer-maneuver-label {
