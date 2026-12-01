@@ -1604,6 +1604,13 @@ def add_added_word_api():
         # Guarantee definition resolution and disk write immediately to all AW definition files (wikdefs.txt, wikdefs_duplicate.txt, Definitions.txt & DB)
         ensure_aw_definitions_for_words(valid_to_add)
 
+        # Revalidate pre-generated +AW boards in background so stale Spinner Sets are removed
+        try:
+            from board_generator import revalidate_pregenerated_boards_bg
+            revalidate_pregenerated_boards_bg(only_aw=True)
+        except Exception as _reval_err:
+            print(f"[AddedWords] Error triggering pregenerated board revalidation: {_reval_err}")
+
         msg = f'New word "{valid_to_add[0]}" added to Added Words list successfully.' if len(valid_to_add) == 1 else f'{len(valid_to_add)} words added to Added Words list successfully.'
         skipped_info = []
         if official_words:
@@ -1859,6 +1866,13 @@ def submit_dictionary_words():
         TOOLS_DICT_CACHE.clear()
         COMBO_QUERY_CACHE.clear()
         _WORD_DICTS_CACHE.clear()
+
+        if to_add:
+            try:
+                from board_generator import revalidate_pregenerated_boards_bg
+                revalidate_pregenerated_boards_bg(only_aw=False)
+            except Exception as _reval_err:
+                print(f"[Admin] Error triggering pregenerated board revalidation: {_reval_err}")
 
         return jsonify({
             'success': True,

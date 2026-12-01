@@ -7291,6 +7291,123 @@ def solve_board(board, dictionary="NWL", min_word_length=3):
     return list(results.keys()) if results else []
 
 
+def revalidate_pregenerated_boards(only_aw=False):
+    """
+    Cycle through all rows in pregenerated_boards, re-solve each board against the
+    current dictionaries, and verify its Spinner Set parameters still hold.
+    Any board that no longer satisfies its Spinner Set is deleted from pregenerated_boards.
+    """
+    removed = 0
+    checked = 0
+    updated = 0
+    try:
+        import word_validator as wv_mod
+        wv = getattr(wv_mod, 'word_validator', None)
+        if wv and hasattr(wv, 'ensure_csw_loaded'):
+            wv.ensure_csw_loaded()
+
+        bg = BoardGenerator()
+        conn = get_db_connection(timeout=60.0, row_factory=sqlite3.Row)
+        cursor = conn.cursor()
+        rows = cursor.execute("SELECT id, param_key, board_json FROM pregenerated_boards ORDER BY id ASC;").fetchall()
+
+        for row in rows:
+            row_id = row['id']
+            try:
+                params = json.loads(row['param_key'])
+                data = json.loads(row['board_json'])
+            except Exception:
+                cursor.execute("DELETE FROM pregenerated_boards WHERE id = ?;", (row_id,))
+                removed += 1
+                continue
+
+            board_is_aw = bool(params.get('use_added_words', False))
+            if only_aw and not board_is_aw:
+                continue
+
+            checked += 1
+            board = data.get('board')
+            if not board:
+                cursor.execute("DELETE FROM pregenerated_boards WHERE id = ?;", (row_id,))
+                removed += 1
+                continue
+
+            board_norm_dict = str(params.get('dictionary', 'NWL')).upper().replace('+ AW', '').replace('+AW', '').strip()
+            if board_norm_dict not in ('NWL', 'CSW'):
+                board_norm_dict = 'NWL'
+            min_l_int = int(params.get('min_word_length', 3) or 3)
+            word_count_range = params.get('word_count_range')
+            norm_diff = _normalize_difficulty_base(params.get('difficulty')) if params.get('difficulty') else None
+            board_format_ret = data.get('board_format_ret', data.get('board_format', params.get('board_format', 'Normal')))
+            dimensions = str(params.get('dimensions') or params.get('board_dimensions') or '4x4').lower()
+
+            dims_p = dimensions.split('x')
+            d_cnt = int(dims_p[0]) if len(dims_p) == 3 else 1
+            r_cnt = int(dims_p[1] if len(dims_p) == 3 else dims_p[0]) if len(dims_p) >= 2 else 4
+            c_cnt = int(dims_p[2] if len(dims_p) == 3 else dims_p[1]) if len(dims_p) >= 2 else 4
+            is_3d = (d_cnt > 1)
+            max_d = 54 if is_3d else 25
+
+            solve_dict = f"{board_norm_dict} + AW" if board_is_aw else board_norm_dict
+            solved = bg._solve_board(board, solve_dict, min_word_length=min_l_int, max_depth=max_d, store_paths=True) or {}
+            playable_words = [w for w in solved.keys() if len(w) >= min_l_int]
+
+            invalid = False
+            if not cached_mania_board_is_valid(board, board_format_ret):
+                invalid = True
+
+            if not invalid and board_norm_dict == 'CSW' and wv:
+                if sum(1 for w in playable_words if wv.is_csw_only(w)) == 0:
+                    invalid = True
+
+            if not invalid and board_is_aw and wv:
+                if sum(1 for w in playable_words if wv.is_added_word(w)) == 0:
+                    invalid = True
+
+            actual_count = len(playable_words)
+            if not invalid and board_is_aw and actual_count < 300:
+                invalid = True
+
+            if not invalid and word_count_range and not is_board_count_valid(actual_count, word_count_range):
+                invalid = True
+
+            if not invalid and sum(1 for w in playable_words if len(w) == min_l_int) < 1:
+                invalid = True
+
+            ratio = bg.get_uniqueness_ratio(board, playable_words, rows=r_cnt, cols=c_cnt, dictionary=board_norm_dict, depth=d_cnt)
+            if not invalid and norm_diff:
+                achieved_diff = bg.get_difficulty_label(ratio, r_cnt, c_cnt, board_norm_dict, depth=d_cnt, min_word_length=min_l_int)
+                if _normalize_difficulty_base(achieved_diff) != norm_diff:
+                    invalid = True
+
+            if invalid:
+                cursor.execute("DELETE FROM pregenerated_boards WHERE id = ?;", (row_id,))
+                removed += 1
+            else:
+                # Keep board_json synchronized with the updated solved words and ratio
+                old_words = set(data.get('all_words', []))
+                if set(playable_words) != old_words or abs(float(data.get('ratio', 0.0)) - float(ratio)) > 1e-6:
+                    data['all_words'] = playable_words
+                    data['all_words_dict'] = {w: [list(coord) for coord in path] for w, path in solved.items() if len(w) >= min_l_int}
+                    data['ratio'] = ratio
+                    cursor.execute("UPDATE pregenerated_boards SET board_json = ? WHERE id = ?;", (json.dumps(data), row_id))
+                    updated += 1
+
+        conn.commit()
+        conn.close()
+        print(f"[BoardGen] Revalidated {checked} pregenerated boards (only_aw={only_aw}): removed={removed}, updated={updated}")
+    except Exception as e:
+        print(f"[BoardGen] Error revalidating pregenerated boards: {e}")
+    return {'checked': checked, 'removed': removed, 'updated': updated}
+
+
+def revalidate_pregenerated_boards_bg(only_aw=False):
+    """Run revalidate_pregenerated_boards in a background daemon thread."""
+    t = threading.Thread(target=revalidate_pregenerated_boards, args=(only_aw,), daemon=True)
+    t.start()
+    return t
+
+
 if __name__ == "__main__":
     gen = BoardGenerator()
     board, words, bonus_cell = gen.generate_board("4x4", "BACKWARD", (50, 150), "NWL", "Normal", 3, "Normal")
