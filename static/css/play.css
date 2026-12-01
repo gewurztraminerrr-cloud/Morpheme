@@ -30251,8 +30251,8 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         box-sizing: border-box !important;
     }
 
-    #page-tools #tool-combo:has(#combo-main-pane-manual.active) .combo-scroll-container,
-    body.is-mobile #tool-combo:has(#combo-main-pane-manual.active) .combo-scroll-container {
+    #page-tools #tool-combo .combo-scroll-container,
+    body.is-mobile #tool-combo .combo-scroll-container {
         display: flex !important;
         flex-direction: column !important;
         flex: 1 1 0px !important;
@@ -30263,10 +30263,10 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         padding: 6px 6px 4px 6px !important;
     }
 
-    #page-tools #tool-combo:has(#combo-main-pane-manual.active) #combo-scrollbar-track,
-    #page-tools #tool-combo:has(#combo-main-pane-manual.active) #combo-scrollbar-thumb,
-    body.is-mobile #tool-combo:has(#combo-main-pane-manual.active) #combo-scrollbar-track,
-    body.is-mobile #tool-combo:has(#combo-main-pane-manual.active) #combo-scrollbar-thumb {
+    #page-tools #tool-combo #combo-scrollbar-track,
+    #page-tools #tool-combo #combo-scrollbar-thumb,
+    body.is-mobile #tool-combo #combo-scrollbar-track,
+    body.is-mobile #tool-combo #combo-scrollbar-thumb {
         display: none !important;
     }
 
@@ -30370,6 +30370,35 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         overflow-x: auto !important;
         overflow-y: hidden !important;
         margin-bottom: 0 !important;
+    }
+
+    #page-tools #tool-combo .group-column,
+    body.is-mobile #tool-combo .group-column {
+        display: flex !important;
+        flex-direction: column !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
+    }
+
+    #page-tools #tool-combo .group-column .list-scroll-area-wrapper,
+    body.is-mobile #tool-combo .group-column .list-scroll-area-wrapper {
+        flex: 1 1 0px !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
+        position: relative !important;
+    }
+
+    #page-tools #tool-combo .group-table-container,
+    body.is-mobile #tool-combo .group-table-container {
+        height: 100% !important;
+        min-height: 0 !important;
+        max-height: 100% !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
     }
 
     /* Mobile: Extend horizontal length of Unscramble history entries */
