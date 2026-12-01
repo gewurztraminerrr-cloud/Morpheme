@@ -11507,7 +11507,7 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
         max-height: none !important;
         overflow: visible !important;
         box-sizing: border-box !important;
-        padding: 14px 16px !important;
+        padding: 10px 8px !important;
     }
     #unscramble-found-list {
         width: 100% !important;
@@ -11532,16 +11532,16 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
         touch-action: pan-y !important;
         overscroll-behavior-y: contain !important;
         box-sizing: border-box !important;
-        padding-left: 20px !important;
-        padding-right: 20px !important;
+        padding-left: 2px !important;
+        padding-right: 12px !important;
         padding-bottom: 6px !important;
     }
     #unscramble-history-scrollbar-track {
-        width: 20px !important;
+        width: 12px !important;
         right: 0px !important;
     }
     #unscramble-history-scrollbar-thumb {
-        width: 16px !important;
+        width: 10px !important;
         min-height: 36px !important;
     }
     .unscramble-history-item {
@@ -11549,7 +11549,7 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
         height: auto !important;
         min-height: fit-content !important;
         box-sizing: border-box !important;
-        padding: 12px 14px 14px 14px !important;
+        padding: 10px 10px 12px 10px !important;
         display: flex !important;
         flex-direction: column !important;
         gap: 10px !important;
@@ -11565,10 +11565,12 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
         width: 100% !important;
     }
     .unscramble-history-jumbled {
-        font-size: 0.95rem !important;
-        letter-spacing: 1px !important;
+        font-size: 0.9rem !important;
+        letter-spacing: 0.5px !important;
         white-space: nowrap !important;
-        flex-shrink: 1 !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
     }
@@ -30221,6 +30223,33 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         touch-action: pan-y !important;
         margin-top: 10px !important;
         padding: 4px 10px !important;
+    }
+
+    /* Mobile: Extend horizontal length of Unscramble history entries */
+    #page-tools #tool-unscramble #unscramble-found-container,
+    body.is-mobile #tool-unscramble #unscramble-found-container {
+        padding: 10px 6px !important;
+    }
+
+    #page-tools #tool-unscramble .unscramble-history-list,
+    body.is-mobile #tool-unscramble .unscramble-history-list {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        padding-bottom: 6px !important;
+    }
+
+    #page-tools #tool-unscramble .unscramble-history-item,
+    body.is-mobile #tool-unscramble .unscramble-history-item {
+        padding: 10px 10px 12px 10px !important;
+    }
+
+    #page-tools #tool-unscramble .unscramble-history-jumbled,
+    body.is-mobile #tool-unscramble .unscramble-history-jumbled {
+        font-size: 0.9rem !important;
+        letter-spacing: 0.5px !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
     }
 
     /* Mobile: Dictionary Word Counts compact badge grid + roomy scrollable table */
