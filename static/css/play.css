@@ -30243,12 +30243,24 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         display: flex !important;
         flex-direction: column !important;
         overflow: hidden !important;
-        padding: 12px 12px 6px 12px !important;
+        padding: 4px 12px 6px 12px !important;
         height: 100% !important;
         max-height: 100% !important;
         flex: 1 1 0px !important;
         min-height: 0 !important;
         box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-combo .tool-header,
+    body.is-mobile #tool-combo .tool-header {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #page-tools #tool-combo .combo-main-tabs-header,
+    body.is-mobile #tool-combo .combo-main-tabs-header {
+        margin-top: 0 !important;
+        margin-bottom: 6px !important;
     }
 
     #page-tools #tool-combo:has(#combo-main-pane-manual.active) .combo-scroll-container,
@@ -30260,7 +30272,7 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         height: 100% !important;
         max-height: 100% !important;
         overflow: hidden !important;
-        padding: 6px 6px 4px 6px !important;
+        padding: 0 6px 4px 6px !important;
     }
 
     #page-tools #tool-combo:has(#combo-main-pane-manual.active) #combo-scrollbar-track,
