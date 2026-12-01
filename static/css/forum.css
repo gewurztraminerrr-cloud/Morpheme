@@ -4065,7 +4065,7 @@ body.is-mobile #forum-view-create #forum-cancel-create {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 12px 2px 6px 2px;
+    padding: 12px 2px 6px 16px;
     margin-bottom: 6px;
     border-bottom: none;
     flex-shrink: 0;
