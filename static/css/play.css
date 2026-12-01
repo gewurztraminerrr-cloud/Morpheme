@@ -30984,7 +30984,7 @@ body.theme-black #page-tools #tool-combo #combo-explorer-section.result-section 
     padding: 0 !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 10px !important;
+    gap: 12px !important;
 }
 
 .combo-explorer-panel {
@@ -30993,12 +30993,16 @@ body.theme-black #page-tools #tool-combo #combo-explorer-section.result-section 
     border-radius: 14px;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
     padding: 10px 12px;
+    margin-bottom: 0 !important;
     width: 100%;
     box-sizing: border-box;
 }
 
+#page-tools #tool-combo #combo-explorer-section .combo-explorer-controls-panel,
+#tool-combo #combo-explorer-section .combo-explorer-controls-panel,
 .combo-explorer-controls-panel {
     flex: 0 0 auto;
+    margin-bottom: 0 !important;
 }
 
 .combo-explorer-controls-panel .combo-explorer-controls {
@@ -31023,13 +31027,26 @@ body.theme-black #page-tools #tool-combo #combo-explorer-section.result-section 
 
 @media (max-width: 900px), (pointer: coarse) {
     #tool-combo #combo-explorer-section,
+    #page-tools #tool-combo #combo-explorer-section.result-section,
+    #tool-combo .combo-tab-pane #combo-explorer-section.result-section,
     .combo-results-container #combo-explorer-section,
-    #combo-explorer-section {
-        gap: 8px !important;
+    #combo-explorer-section,
+    body.theme-white #page-tools #tool-combo #combo-explorer-section.result-section,
+    body[class*="theme-white"] #page-tools #tool-combo #combo-explorer-section.result-section,
+    body[class*="theme-light-"] #page-tools #tool-combo #combo-explorer-section.result-section,
+    body.theme-black #page-tools #tool-combo #combo-explorer-section.result-section {
+        gap: 6px !important;
     }
     .combo-explorer-panel {
         padding: 10px !important;
+        margin-bottom: 0 !important;
     }
+}
+
+body.is-mobile #page-tools #tool-combo #combo-explorer-section.result-section,
+body.is-mobile #tool-combo #combo-explorer-section,
+body.is-mobile #combo-explorer-section {
+    gap: 6px !important;
 }
 
 body.theme-white .combo-explorer-panel,
