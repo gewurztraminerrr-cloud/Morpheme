@@ -31213,13 +31213,25 @@ body[class*="theme-light-"] #tally-examples-dict,
 
 @media (max-width: 900px), (pointer: coarse) {
     #combo-explorer-section .combo-explorer-maneuver-row {
-        grid-template-columns: 1fr !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 6px !important;
+        width: 100% !important;
     }
     #combo-explorer-section .combo-explorer-maneuver-label {
-        grid-column: 1 / -1 !important;
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
     }
     #combo-explorer-explore-btn,
     body.is-mobile #combo-explorer-explore-btn {
-        display: none !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 0 0 auto !important;
+        height: 30px !important;
+        min-height: 30px !important;
+        padding: 0 12px !important;
+        font-size: 0.8rem !important;
     }
 }

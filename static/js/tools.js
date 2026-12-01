@@ -1575,21 +1575,12 @@ function setupComboExplorer() {
 
     if (!lengthSelect || !mpSelect) return;
 
-    const isDesktopExplorer = () => !window.matchMedia('(max-width: 900px), (pointer: coarse)').matches && !document.body.classList.contains('is-mobile');
     const exploreBtn = document.getElementById('combo-explorer-explore-btn');
-
-    lengthSelect.addEventListener('change', () => {
-        if (!isDesktopExplorer()) loadComboExplorerWords();
-    });
-    mpSelect.addEventListener('change', () => {
-        if (!isDesktopExplorer()) loadComboExplorerWords();
-    });
 
     if (diffSelect) {
         diffSelect.addEventListener('change', () => {
             _comboExplorerWordsCache.clear();
             _comboExplorerMatchesCache.clear();
-            if (!isDesktopExplorer()) loadComboExplorerWords();
         });
     }
 
@@ -1597,7 +1588,6 @@ function setupComboExplorer() {
         dirSelect.addEventListener('change', () => {
             _comboExplorerWordsCache.clear();
             _comboExplorerMatchesCache.clear();
-            if (!isDesktopExplorer()) loadComboExplorerWords();
         });
     }
 
@@ -1612,13 +1602,6 @@ function setupComboExplorer() {
         expDictSelect.addEventListener('change', () => {
             _comboExplorerWordsCache.clear();
             _comboExplorerMatchesCache.clear();
-            if (!isDesktopExplorer()) loadComboExplorerWords();
-        });
-    }
-
-    if (maneuverSelect) {
-        maneuverSelect.addEventListener('change', () => {
-            if (!isDesktopExplorer()) loadComboExplorerWords();
         });
     }
 
@@ -1670,15 +1653,11 @@ function setupComboExplorer() {
         initCustomScrollbarForElement('combo-explorer-response-list', 'combo-explorer-response-track', 'combo-explorer-response-thumb');
     }
 
-    if (isDesktopExplorer()) {
-        if (inputList) {
-            inputList.innerHTML = '<div class="combo-explorer-placeholder" style="padding: 24px; text-align: center; color: #64748b; font-size: 0.85rem; font-style: italic;">Choose your options above and click <strong>Explore</strong> to load words.</div>';
-        }
-        const inputCount = document.getElementById('combo-explorer-input-count');
-        if (inputCount) inputCount.textContent = '0';
-    } else {
-        loadComboExplorerWords();
+    if (inputList) {
+        inputList.innerHTML = '<div class="combo-explorer-placeholder" style="padding: 24px; text-align: center; color: #64748b; font-size: 0.85rem; font-style: italic;">Choose your options above and click <strong>Explore</strong> to load words.</div>';
     }
+    const inputCount = document.getElementById('combo-explorer-input-count');
+    if (inputCount) inputCount.textContent = '0';
 }
 
 function applyComboExplorerFilter() {
