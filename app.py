@@ -15069,6 +15069,15 @@ def tools_words_good_at():
         # Filters and sorting
         search_filter = (request.args.get('search') or '').strip().upper()
         length_filter = (request.args.get('length') or 'all').strip().lower()
+        division_filter = (request.args.get('division') or 'all').strip().lower()
+        target_division = None
+        if division_filter != 'all':
+            try:
+                div_val = int(division_filter)
+                if 1 <= div_val <= 5:
+                    target_division = div_val
+            except ValueError:
+                pass
         sort_by = (request.args.get('sort') or 'count').strip().lower()
         page = max(1, int(request.args.get('page', 1)))
         limit = min(200, max(10, int(request.args.get('limit', 100))))
@@ -15103,25 +15112,21 @@ def tools_words_good_at():
         total_unique = (total_unique_row[0] or 0) if total_unique_row else 0
         total_finds = (total_unique_row[1] or 0) if total_unique_row else 0
         
-        # Count matching filter
-        count_sql = "SELECT COUNT(*) FROM (" + " ".join(query_parts) + ")"
-        filtered_count = conn.execute(count_sql, params).fetchone()[0]
-        
         # Sorting
-        if sort_by == 'alpha':
-            query_parts.append("ORDER BY uwt.word ASC")
-        elif sort_by == 'length':
-            query_parts.append("ORDER BY LENGTH(uwt.word) DESC, uwt.find_count DESC")
-        elif sort_by == 'recent':
+        if sort_by == 'recent':
             query_parts.append("ORDER BY uwt.last_found_at DESC")
-        else: # 'count' or 'division'
+        else: # 'count' (Most Found)
             query_parts.append("ORDER BY uwt.find_count DESC, LENGTH(uwt.word) DESC")
             
-        # Offset & limit
         offset = (page - 1) * limit
-        query_parts.append(f"LIMIT {limit} OFFSET {offset}")
-        
-        rows = conn.execute(" ".join(query_parts), params).fetchall()
+        if target_division is None:
+            count_sql = "SELECT COUNT(*) FROM (" + " ".join(query_parts) + ")"
+            filtered_count = conn.execute(count_sql, params).fetchone()[0]
+            query_parts.append(f"LIMIT {limit} OFFSET {offset}")
+            rows = conn.execute(" ".join(query_parts), params).fetchall()
+        else:
+            rows = conn.execute(" ".join(query_parts), params).fetchall()
+            filtered_count = 0
         
         # Top 10 featured players who have recorded word tallies
         top_players_rows = conn.execute("""
@@ -15147,29 +15152,53 @@ def tools_words_good_at():
         words_data = []
         max_div_found = 1
         
-        for r in rows:
-            w = r['word']
-            c = r['find_count']
-            div_info = td.get_word_division_info(w)
-            is_hard = td.is_word_hard_by_tally(w)
-            d_val = div_info.get('division', 1)
-            if d_val > max_div_found:
-                max_div_found = d_val
-            words_data.append({
-                'word': w,
-                'length': len(w),
-                'find_count': c,
-                'last_found_at': r['last_found_at'],
-                'division': d_val,
-                'max_divisions': div_info.get('max_divisions', 1),
-                'points': div_info.get('points', 0),
-                'max_points': div_info.get('max_points', 0),
-                'division_str': div_info.get('division_str', ''),
-                'is_hard': is_hard
-            })
-            
-        if sort_by == 'division':
-            words_data.sort(key=lambda x: (x['division'], x['find_count']), reverse=True)
+        if target_division is None:
+            for r in rows:
+                w = r['word']
+                c = r['find_count']
+                div_info = td.get_word_division_info(w)
+                is_hard = td.is_word_hard_by_tally(w)
+                d_val = div_info.get('division', 1)
+                if d_val > max_div_found:
+                    max_div_found = d_val
+                words_data.append({
+                    'word': w,
+                    'length': len(w),
+                    'find_count': c,
+                    'last_found_at': r['last_found_at'],
+                    'division': d_val,
+                    'max_divisions': div_info.get('max_divisions', 1),
+                    'points': div_info.get('points', 0),
+                    'max_points': div_info.get('max_points', 0),
+                    'division_str': div_info.get('division_str', ''),
+                    'is_hard': is_hard
+                })
+        else:
+            matching_entries = []
+            for r in rows:
+                w = r['word']
+                div_info = td.get_word_division_info(w)
+                d_val = div_info.get('division', 1)
+                if d_val == target_division:
+                    if d_val > max_div_found:
+                        max_div_found = d_val
+                    matching_entries.append((r, div_info))
+            filtered_count = len(matching_entries)
+            for r, div_info in matching_entries[offset:offset + limit]:
+                w = r['word']
+                c = r['find_count']
+                words_data.append({
+                    'word': w,
+                    'length': len(w),
+                    'find_count': c,
+                    'last_found_at': r['last_found_at'],
+                    'division': div_info.get('division', 1),
+                    'max_divisions': div_info.get('max_divisions', 1),
+                    'points': div_info.get('points', 0),
+                    'max_points': div_info.get('max_points', 0),
+                    'division_str': div_info.get('division_str', ''),
+                    'is_hard': td.is_word_hard_by_tally(w)
+                })
             
         return jsonify({
             'success': True,

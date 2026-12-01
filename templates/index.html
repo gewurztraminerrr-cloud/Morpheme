@@ -260,10 +260,10 @@
     <link rel="preload" href="/music/lobby.mp3" as="fetch" crossorigin>
     <link rel="preload" href="/css/style.css?v=1795770004" as="style">
     <link rel="preload" href="/css/lobby.css?v=1795770031" as="style">
-    <link rel="preload" href="/css/play.css?v=1795770042" as="style">
+    <link rel="preload" href="/css/play.css?v=1795770043" as="style">
     <link rel="stylesheet" href="/css/style.css?v=1795770004" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1795770031" onerror="_handleStyleRetry(this)">
-    <link rel="stylesheet" href="/css/play.css?v=1795770042" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/play.css?v=1795770043" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795770031" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/forum.css?v=1795770020" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/donate.css?v=1791060000" onerror="_handleStyleRetry(this)">
@@ -1420,7 +1420,7 @@
             'Tools - Word of the Day': "A new word to learn and master every 24 hours.",
             'Tools - Unscramble': "Solve word jumbles.",
             'Tools - Find Count': "Enter a word to see how many times it has been found since Morpheme began in 2026, as well as the 10 most recent users who found it.",
-            'Tools - Words User is Good at': "Discover what words do not fool players! Explore the words that experienced players consistently spot and master.",
+            'Tools - Words User is Good at': "Look up any player's recorded word finds to see which words they spot most reliably.\n\n• Filters: Narrow results by word text, letter length, and Tally Division (dynamically adjusted to match the selected length: 1 division for 3–4L, 2 for 5L, 3 for 6L, and 5 for 7L+, or All).\n• Sort: Order by Most Found (highest find count) or Most Recent (last spotted date).\n• Table: Shows Times Found, the word's current Tally Division & Point value, and when it was Last Spotted. Click any word to view its definition.",
             'Tools - Personal Timer': "Set a timer for your play session. When time is up, a gong will alert you at the same time as the red-flashing “Time’s up!” notice across the definitions panel.",
             'Tools - Player Activity & Stats': "Live platform counts, daily user activity, and recently registered members.",
             'Tools - Word Charts': "Point values, dynamic divisions, and live dictionary counts.",
@@ -4658,7 +4658,7 @@
                                     <div id="good-at-friends-dropdown" class="friends-invite-dropdown hidden" role="listbox"></div>
                                 </div>
                                 <input type="search" id="good-at-word-filter" name="good-at-filter" placeholder="Filter words..." oninput="window.debounceGoodAtFilter()" autocomplete="one-time-code" autocorrect="off" autocapitalize="characters" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="search">
-                                <select id="good-at-length-select" onchange="window.loadWordsGoodAtTool(null, true)">
+                                <select id="good-at-length-select" onchange="window.onGoodAtLengthChange()">
                                     <option value="all">Length: All</option>
                                     <option value="3">3 Letters</option>
                                     <option value="4">4 Letters</option>
@@ -4675,12 +4675,17 @@
                                     <option value="15">15 Letters</option>
                                     <option value="16+">16+ Letters</option>
                                 </select>
+                                <select id="good-at-division-select" onchange="window.loadWordsGoodAtTool(null, true)">
+                                    <option value="all" selected>Division: All</option>
+                                    <option value="1">Division 1</option>
+                                    <option value="2">Division 2</option>
+                                    <option value="3">Division 3</option>
+                                    <option value="4">Division 4</option>
+                                    <option value="5">Division 5</option>
+                                </select>
                                 <select id="good-at-sort-select" onchange="window.loadWordsGoodAtTool(null, true)">
                                     <option value="count" selected>Sort: Most Found</option>
-                                    <option value="division">Sort: Rarest (Div)</option>
-                                    <option value="length">Sort: Length</option>
                                     <option value="recent">Sort: Most Recent</option>
-                                    <option value="alpha">Sort: Alphabetical</option>
                                 </select>
                                 <button id="good-at-search-btn" type="button" onclick="window.loadWordsGoodAtTool(null, true)">Update</button>
                             </div>
@@ -11176,7 +11181,7 @@ Achievements Tables (Top to Bottom):
     <script src="/js/tournaments.js?v=1795770011"></script>
     <script src="/js/leaderboard.js?v=1793464001"></script>
     <script src="/js/mobile_scroller.js?v=1794073000"></script>
-    <script src="/js/tools.js?v=1795770033"></script>
+    <script src="/js/tools.js?v=1795770043"></script>
     <script src="/js/store.js?v=1794019000"></script>
     <script src="/js/mouse_selection.js?v=33806"></script>
     <script src="/js/mods.js?v=1795700006"></script>

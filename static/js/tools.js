@@ -14627,10 +14627,54 @@ window.nextGoodAtPage = function() {
     window.loadWordsGoodAtTool(null, false);
 };
 
+window.getGoodAtMaxDivisions = function(lengthVal) {
+    if (!lengthVal || lengthVal === 'all') return 5;
+    if (lengthVal === '16+' || lengthVal === '16_plus') return 5;
+    const lenNum = parseInt(lengthVal, 10);
+    if (isNaN(lenNum)) return 5;
+    if (lenNum <= 4) return 1;
+    if (lenNum === 5) return 2;
+    if (lenNum === 6) return 3;
+    return 5;
+};
+
+window.updateGoodAtDivisionOptions = function() {
+    const lengthSelect = document.getElementById('good-at-length-select');
+    const divisionSelect = document.getElementById('good-at-division-select');
+    if (!divisionSelect) return;
+
+    const lengthVal = lengthSelect ? lengthSelect.value : 'all';
+    const maxDiv = window.getGoodAtMaxDivisions(lengthVal);
+    const prevVal = divisionSelect.value || 'all';
+
+    let html = '<option value="all">Division: All</option>';
+    for (let d = 1; d <= maxDiv; d++) {
+        html += `<option value="${d}">Division ${d}</option>`;
+    }
+    divisionSelect.innerHTML = html;
+
+    if (prevVal !== 'all') {
+        const prevNum = parseInt(prevVal, 10);
+        if (!isNaN(prevNum) && prevNum >= 1 && prevNum <= maxDiv) {
+            divisionSelect.value = String(prevNum);
+        } else {
+            divisionSelect.value = 'all';
+        }
+    } else {
+        divisionSelect.value = 'all';
+    }
+};
+
+window.onGoodAtLengthChange = function() {
+    window.updateGoodAtDivisionOptions();
+    window.loadWordsGoodAtTool(null, true);
+};
+
 window.loadWordsGoodAtTool = async function(targetUsername, resetPage) {
     const userInput = document.getElementById('good-at-user-input');
     const wordFilterInput = document.getElementById('good-at-word-filter');
     const lengthSelect = document.getElementById('good-at-length-select');
+    const divisionSelect = document.getElementById('good-at-division-select');
     const sortSelect = document.getElementById('good-at-sort-select');
     const tbody = document.getElementById('good-at-table-body');
     const searchBtn = document.getElementById('good-at-search-btn');
@@ -14671,6 +14715,7 @@ window.loadWordsGoodAtTool = async function(targetUsername, resetPage) {
 
     const wordFilter = wordFilterInput ? wordFilterInput.value.trim() : '';
     const lengthFilter = lengthSelect ? lengthSelect.value : 'all';
+    const divisionFilter = divisionSelect ? divisionSelect.value : 'all';
     const sortBy = sortSelect ? sortSelect.value : 'count';
     const page = window.goodAtCurrentPage || 1;
 
@@ -14691,6 +14736,7 @@ window.loadWordsGoodAtTool = async function(targetUsername, resetPage) {
             username: username,
             search: wordFilter,
             length: lengthFilter,
+            division: divisionFilter,
             sort: sortBy,
             page: page,
             limit: 50

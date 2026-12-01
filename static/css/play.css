@@ -15769,9 +15769,7 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     }
 
     #page-tools #tool-lists #list-update-btn,
-    body.is-mobile #page-tools #tool-lists #list-update-btn,
-    #page-tools #tool-good-at #good-at-search-btn,
-    body.is-mobile #page-tools #tool-good-at #good-at-search-btn {
+    body.is-mobile #page-tools #tool-lists #list-update-btn {
         grid-column: 1 / -1 !important;
         width: 100% !important;
     }
