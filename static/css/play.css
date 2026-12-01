@@ -31069,12 +31069,32 @@ body.theme-black .combo-explorer-panel {
 #tool-word-chart #subtab-pane-wc-lookup .wc-lookup-bottom-bar,
 #page-tools #subtab-pane-wc-lookup .wc-lookup-bottom-bar,
 #mod-tab-tally-divisions .mod-tally-bottom-bar,
+body.theme-white #mod-tab-tally-divisions .mod-tally-bottom-bar,
+[class*="theme-white"] #mod-tab-tally-divisions .mod-tally-bottom-bar,
+body[class*="theme-light-"] #mod-tab-tally-divisions .mod-tally-bottom-bar,
+[class*="theme-light-"] #mod-tab-tally-divisions .mod-tally-bottom-bar,
+body.theme-black #mod-tab-tally-divisions .mod-tally-bottom-bar,
+body.theme-dark-gray #mod-tab-tally-divisions .mod-tally-bottom-bar,
+body.theme-white #tool-word-chart #subtab-pane-wc-lookup .wc-lookup-bottom-bar,
+body.theme-white #subtab-pane-wc-lookup .wc-lookup-bottom-bar,
+[class*="theme-white"] #tool-word-chart #subtab-pane-wc-lookup .wc-lookup-bottom-bar,
+[class*="theme-white"] #subtab-pane-wc-lookup .wc-lookup-bottom-bar,
+body[class*="theme-light-"] #tool-word-chart #subtab-pane-wc-lookup .wc-lookup-bottom-bar,
+body[class*="theme-light-"] #subtab-pane-wc-lookup .wc-lookup-bottom-bar,
+[class*="theme-light-"] #tool-word-chart #subtab-pane-wc-lookup .wc-lookup-bottom-bar,
+[class*="theme-light-"] #subtab-pane-wc-lookup .wc-lookup-bottom-bar,
+body.theme-black #tool-word-chart #subtab-pane-wc-lookup .wc-lookup-bottom-bar,
+body.theme-dark-gray #tool-word-chart #subtab-pane-wc-lookup .wc-lookup-bottom-bar,
 body.is-mobile #subtab-pane-wc-lookup .wc-lookup-bottom-bar,
 body.is-mobile #mod-tab-tally-divisions .mod-tally-bottom-bar {
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     gap: 10px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
 }
 
 #wc-examples-dict,
