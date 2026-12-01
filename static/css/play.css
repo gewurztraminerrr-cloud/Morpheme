@@ -18902,9 +18902,6 @@ body.theme-white .find-count-division-badge,
         justify-content: center !important;
         white-space: nowrap !important;
     }
-        justify-content: center !important;
-        white-space: nowrap !important;
-    }
 
     /* Mod Moderator Access compact padding and spacing on mobile */
     #mod-tab-access {
