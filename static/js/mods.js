@@ -2680,12 +2680,14 @@ async function loadTallyDivisionsExamples(isRepopulate = false) {
                 const isHard = d >= thresh;
                 const badgeColor = isHard ? '#ef4444' : '#10b981';
                 const cardBorder = isHard ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.25)';
+                const wcNum = (typeof dData.word_count === 'number') ? dData.word_count : null;
+                const wcLabel = wcNum !== null ? `${wcNum.toLocaleString()} word${wcNum === 1 ? '' : 's'}` : '';
 
                 html += `
                     <div style="background: var(--bg-surface); border: 1px solid ${cardBorder}; border-radius: 6px; padding: 10px; box-sizing: border-box;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 4px;">
                             <span style="font-weight: 700; font-size: 0.85rem; color: ${badgeColor};">
-                                Div ${d} (${dData.points} pts) ${isHard ? '🔥 Hard' : ''}
+                                Div ${d} (${dData.points} pts)${wcLabel ? ` <span style="opacity: 0.85; font-weight: 600;">— ${wcLabel}</span>` : ''} ${isHard ? '🔥 Hard' : ''}
                             </span>
                             <span style="font-size: 0.74rem; opacity: 0.7;">${dData.range_str}</span>
                         </div>

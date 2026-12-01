@@ -14125,11 +14125,14 @@ window.renderWordChartExamples = function(examples) {
                 return `<span class="wc-word-pill" onclick="window.showWordDefinitionPopup('${safeW}', event)" title="Found ${w.count} times in tally" style="display: inline-block; cursor: pointer; padding: 2px 7px; border-radius: 4px; background: rgba(var(--text-primary-rgb), 0.06); font-size: 0.75rem; font-weight: 600; margin: 2px;">${safeW} <span style="opacity: 0.6; font-size: 0.7em;">(${w.count})</span></span>`;
             }).join(' ');
 
+            const wcNum = (typeof divData.word_count === 'number') ? divData.word_count : null;
+            const wcLabel = wcNum !== null ? `${wcNum.toLocaleString()} word${wcNum === 1 ? '' : 's'}` : '';
+
             divsHtml += `
                 <div class="wc-division-row" style="background: rgba(var(--text-primary-rgb), 0.02); border: 1px solid rgba(var(--text-primary-rgb), 0.08); border-radius: 6px; padding: 8px 10px; margin-bottom: 6px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 4px;">
                         <span style="font-weight: 700; font-size: 0.8rem; color: ${isHard ? '#fb923c' : '#38bdf8'};">
-                            Division ${d} of ${item.max_divisions} (${divData.points} pts)
+                            Division ${d} of ${item.max_divisions} (${divData.points} pts)${wcLabel ? ` <span style="opacity: 0.85; font-weight: 600;">— ${wcLabel}</span>` : ''}
                         </span>
                         <span style="font-size: 0.72rem; color: var(--muted-text);">
                             ${escapeHtml(divData.range_str || '')}

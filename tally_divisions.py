@@ -474,8 +474,26 @@ def get_division_examples() -> dict:
         div_buckets = {d: [] for d in range(1, k_divs + 1)}
         words_seen = set()
 
-        # 1. First, check all non-zero words in stats for this length that are valid dictionary words
+        # 1. Count words per division and sample non-zero words from stats
+        nwl_list = words_by_len.get(length, [])
+        nwl_set = set(nwl_list)
         stats_words = [w for w, c in stats.items() if len(w) == length and c > 0 and _is_legit_word(w)]
+        all_words_count = len(nwl_set | set(stats_words))
+        div_counts = {d: 0 for d in range(1, k_divs + 1)}
+
+        if max_c <= 0:
+            div_counts[k_divs] = all_words_count
+        else:
+            for w in stats_words:
+                c_val = stats.get(w, 0)
+                if c_val >= max_c:
+                    d_calc = 1
+                else:
+                    frac = (max_c - c_val) / float(max_c)
+                    d_calc = max(1, min(k_divs, int(frac * k_divs) + 1))
+                div_counts[d_calc] += 1
+            div_counts[k_divs] += max(0, all_words_count - len(stats_words))
+
         random.shuffle(stats_words)
         for w in stats_words:
             d_info = get_word_division_info(w)
@@ -489,7 +507,7 @@ def get_division_examples() -> dict:
                 words_seen.add(w)
 
         # 2. For any divisions not yet full (especially rare divisions with 0 finds), sample from NWL
-        eligible_nwl = [w for w in words_by_len.get(length, []) if w not in words_seen]
+        eligible_nwl = [w for w in nwl_list if w not in words_seen]
         if eligible_nwl:
             sample_size = min(len(eligible_nwl), 3000)
             sample_pool = random.sample(eligible_nwl, sample_size)
@@ -529,6 +547,7 @@ def get_division_examples() -> dict:
                 'division': d,
                 'points': pts,
                 'range_str': rng_str,
+                'word_count': div_counts.get(d, 0),
                 'words': div_buckets[d]
             }
 
