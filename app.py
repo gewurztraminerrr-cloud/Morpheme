@@ -7308,7 +7308,7 @@ def get_room_achievements(username, game_type, board_dimensions, time_limit):
     cursor_all = conn.execute(query_all, (user_id, *canonical_game_types, board_dimensions, time_limit))
     global_matching = cursor_all.fetchall()
     
-    # Calculate lifetime wins (where user's total_score equals the maximum total_score among participants in that round)
+    # Calculate lifetime wins (where user's total_score equals the maximum total_score among >=2 participants in that round)
     query_wins = f'''
         SELECT COUNT(*)
         FROM round_history my_rh
@@ -7317,6 +7317,13 @@ def get_room_achievements(username, game_type, board_dimensions, time_limit):
           AND my_rh.board_dimensions = ?
           AND my_rh.round_duration = ?
           AND my_rh.total_score > 0
+          AND (
+              SELECT COUNT(*)
+              FROM round_history rh
+              WHERE rh.room_id = my_rh.room_id
+                AND rh.round_number = my_rh.round_number
+                AND rh.timestamp = my_rh.timestamp
+          ) >= 2
           AND my_rh.total_score = (
               SELECT MAX(rh.total_score)
               FROM round_history rh
@@ -7329,9 +7336,9 @@ def get_room_achievements(username, game_type, board_dimensions, time_limit):
     wins_row = cursor_wins.fetchone()
     lifetime_wins = wins_row[0] if wins_row else 0
 
-    # Calculate lifetime Point Sum matching Profile's multiplayer qualifying rounds rule (>= 2 participants)
+    # Calculate lifetime Point Sum & qualifying multiplayer Games Played (>= 2 participants) matching Profile
     query_pt_sum = f'''
-        SELECT COALESCE(SUM(my_rh.total_score), 0)
+        SELECT COALESCE(SUM(my_rh.total_score), 0), COUNT(*)
         FROM round_history my_rh
         WHERE my_rh.user_id = ?
           AND my_rh.game_type IN ({placeholders})
@@ -7349,13 +7356,14 @@ def get_room_achievements(username, game_type, board_dimensions, time_limit):
     cursor_pt_sum = conn.execute(query_pt_sum, (user_id, *canonical_game_types, board_dimensions, time_limit))
     pt_sum_row = cursor_pt_sum.fetchone()
     lifetime_pt_sum = int(pt_sum_row[0] or 0) if pt_sum_row else 0
+    lifetime_mp_games = int(pt_sum_row[1] or 0) if pt_sum_row else 0
 
     # Calculate Global Best (All-Time) - Strictly exclude Valued Letters from high score and best word records
     global_stats = {
         "high_score": 0, "max_words": 0, "longest_word": "", 
         "best_word": {"word": "", "points": 0},
-        "games_played": len(global_matching), "total_score": lifetime_pt_sum, "total_words": 0, "wins": lifetime_wins,
-        "win_rate": round((lifetime_wins / len(global_matching)) * 100, 1) if global_matching else 0.0
+        "games_played": lifetime_mp_games, "total_score": lifetime_pt_sum, "total_words": 0, "wins": lifetime_wins,
+        "win_rate": round((lifetime_wins / lifetime_mp_games) * 100, 1) if lifetime_mp_games else 0.0
     }
     
     for row in global_matching:
@@ -7468,7 +7476,7 @@ def get_room_achievements(username, game_type, board_dimensions, time_limit):
         room_entries = cursor_room.fetchall()
         
         max_s = max(e[0] for e in room_entries) if room_entries else 0
-        is_win = (my_score == max_s and max_s > 0)
+        is_win = (len(room_entries) >= 2 and my_score == max_s and max_s > 0)
         if is_win: period_wins += 1
         # Calculate Performance Efficiency (PE) using Rating-Based Expected Share
         # FAQ: "Expected Score... based on your current rating relative to your opponents"
@@ -7617,6 +7625,8 @@ def get_room_achievements(username, game_type, board_dimensions, time_limit):
     best_pcts = sorted(performance_list, key=lambda x: (x.get('pct_found', 0), x['timestamp']), reverse=True)[:50]
     best_obscure = sorted([x for x in performance_list if x.get('obscure_count', 0) > 0], key=lambda x: (x.get('obscure_count', 0), x['timestamp']), reverse=True)[:50]
 
+    multiplayer_period_games = sum(1 for r in performance_list if len(r.get('all_players', [])) >= 2)
+
     return jsonify({
         'username': username,
         'rating': rating,
@@ -7628,7 +7638,7 @@ def get_room_achievements(username, game_type, board_dimensions, time_limit):
             'max_pct_found': max_pct_found,
             'games_played': len(period_matching),
             'wins': period_wins,
-            'win_rate': round((period_wins / len(period_matching))*100, 1) if period_matching else 0,
+            'win_rate': round((period_wins / multiplayer_period_games)*100, 1) if multiplayer_period_games else 0,
             'avg_score': round(total_period_score / len(period_matching)) if period_matching else 0,
             'avg_words': round(total_period_words / len(period_matching), 1) if period_matching else 0,
             'avg_perf': round(sum(r['ratio'] for r in performance_list)/len(performance_list), 2) if performance_list else 1.0,
