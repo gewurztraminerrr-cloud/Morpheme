@@ -793549,3 +793549,10 @@ VENDU	(Canadian) derogatory for a Quebecois who is viewed as having sold out or 
 VENDUS	<vendu=n> [n]
 ZAMBO	(offensive) the offspring of a Negro man and an American Indian woman [n -S]
 ZAMBOS	<zambo=n> [n]
+HELLOA	(noun) A term or concept referring to helloa.
+RONNAJOULE	Multiple of the unit joule (J) for energy
+RONNAJOULES	plural of ronnajoule (Multiple of the unit joule (J) for energy)
+QUECTOJOULE	Multiple of the unit joule (J) for energy
+QUECTOJOULES	One quectojoule is equal to a nonillion joules share / save
+IMITATIO	imitation
+IMITATIOS	plural of imitatio (Imitation)
