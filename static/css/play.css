@@ -30151,6 +30151,78 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         line-height: 1.25 !important;
     }
 
+    /* Mobile: Is Valid panel fits screen; only definition panel scrolls */
+    #page-tools .tools-content:has(#tool-is-valid.active),
+    #page-tools .tools-content.has-is-valid-active,
+    body.is-mobile #page-tools .tools-content:has(#tool-is-valid.active),
+    body.is-mobile #page-tools .tools-content.has-is-valid-active {
+        display: flex !important;
+        flex-direction: column !important;
+        overflow-y: hidden !important;
+        overflow-x: hidden !important;
+        padding: 12px !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        flex: 1 1 0px !important;
+        min-height: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-is-valid.tool-pane.active,
+    body.is-mobile #page-tools #tool-is-valid.tool-pane.active {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 0px !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-is-valid .tool-header,
+    body.is-mobile #page-tools #tool-is-valid .tool-header {
+        flex: 0 0 auto !important;
+        margin-bottom: 4px !important;
+        padding: 0 !important;
+    }
+
+    #page-tools #tool-is-valid #valid-results-container,
+    body.is-mobile #page-tools #tool-is-valid #valid-results-container {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 0px !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
+        padding: 12px !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-is-valid #valid-result-display,
+    #page-tools #tool-is-valid #valid-word-badges,
+    #page-tools #tool-is-valid #valid-word-actions,
+    body.is-mobile #page-tools #tool-is-valid #valid-result-display,
+    body.is-mobile #page-tools #tool-is-valid #valid-word-badges,
+    body.is-mobile #page-tools #tool-is-valid #valid-word-actions {
+        flex: 0 0 auto !important;
+    }
+
+    #page-tools #tool-is-valid #valid-definition-display,
+    body.is-mobile #page-tools #tool-is-valid #valid-definition-display {
+        flex: 1 1 0px !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-y !important;
+        margin-top: 10px !important;
+        padding: 4px 10px !important;
+    }
+
     /* Mobile: Dictionary Word Counts compact badge grid + roomy scrollable table */
     #page-tools #subtab-pane-wc-dicts .new-users-stats-grid,
     body.is-mobile #subtab-pane-wc-dicts .new-users-stats-grid {
