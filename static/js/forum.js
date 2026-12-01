@@ -494,7 +494,11 @@ const Forum = {
                 refreshBtn.style.opacity = '0.7';
                 
                 if (this.currentCategoryId === 'responders') {
-                    await this.loadRespondersFeed();
+                    if (this.respondersActiveSubtab === 'my-threads') {
+                        await this.loadMyThreadsFeed();
+                    } else {
+                        await this.loadRespondersFeed();
+                    }
                 } else if (this.currentCategoryId) {
                     await this.loadPosts(this.currentCategoryId);
                 } else {
@@ -1486,9 +1490,9 @@ const Forum = {
             respondersHtml = `
                 <div class="forum-cat-item forum-responders-tab ${isRespActive ? 'active' : ''} ${hasNewResp ? 'has-new' : ''}" data-id="responders">
                     <span class="forum-cat-name">
-                        <span class="forum-cat-name-text">View Responses</span>
+                        <span class="forum-cat-name-text">Responses to Me / My Threads</span>
                     </span>
-                    <span class="forum-cat-desc">Recent replies to you across the forum</span>
+                    <span class="forum-cat-desc">Recent replies to you and threads you created</span>
                 </div>
             `;
         }
@@ -1545,7 +1549,7 @@ const Forum = {
         this.categoryScrollPositions['responders'] = 0;
         this._lastCategoryScrollTop = 0;
 
-        // Immediately stop highlighting "View Responses" and "Forum" in top menu
+        // Immediately stop highlighting "Responses to Me / My Threads" and "Forum" in top menu
         const respTab = document.querySelector('.forum-responders-tab');
         if (respTab) respTab.classList.remove('has-new');
         const btnForums = document.getElementById('btn-forums');
@@ -1556,13 +1560,6 @@ const Forum = {
             const isThis = item.getAttribute('data-id') === 'responders';
             item.classList.toggle('active', isThis);
         });
-
-        // Notify server that user viewed responders
-        try {
-            await fetch('/api/forum/responders/view', { method: 'POST' });
-        } catch (e) {
-            console.error('[Forum] View responders error:', e);
-        }
 
         const setForumHeader = (titleText, descText) => {
             const tEl = document.getElementById('forum-category-title');
@@ -1579,13 +1576,24 @@ const Forum = {
             }
         };
 
-        setForumHeader('View Responses', 'Recent replies to your posts across the Forum.');
+        setForumHeader('Responses to Me / My Threads', 'Recent replies to your posts and threads you started across the Forum.');
 
         const newPostBtn = document.getElementById('forum-new-post-btn');
         if (newPostBtn) newPostBtn.classList.add('hidden');
 
-        await this.loadRespondersFeed();
+        this.bindRespondersSubtabs();
+        this.respondersActiveSubtab = 'responses';
+        this.updateRespondersSubtabUI('responses');
         this.showListView();
+
+        // Notify server that user viewed responders
+        try {
+            await fetch('/api/forum/responders/view', { method: 'POST' });
+        } catch (e) {
+            console.error('[Forum] View responders error:', e);
+        }
+
+        await this.loadRespondersFeed();
 
         const isMobile = (window.innerWidth <= 820) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
         if (isMobile) {
@@ -1594,6 +1602,68 @@ const Forum = {
             if (container && forumMain) {
                 container.scrollTo({ left: forumMain.offsetLeft, behavior: 'smooth' });
             }
+        }
+    },
+
+    bindRespondersSubtabs: function () {
+        const subtabsEl = document.getElementById('forum-responders-subtabs');
+        if (!subtabsEl || subtabsEl.dataset.bound === '1') return;
+        subtabsEl.dataset.bound = '1';
+        subtabsEl.querySelectorAll('.forum-responders-subtab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const subtab = btn.getAttribute('data-subtab') || 'responses';
+                this.switchRespondersSubtab(subtab);
+            });
+        });
+    },
+
+    updateRespondersSubtabUI: function (subtab) {
+        const subtabsEl = document.getElementById('forum-responders-subtabs');
+        if (!subtabsEl) return;
+        subtabsEl.querySelectorAll('.forum-responders-subtab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-subtab') === subtab);
+        });
+    },
+
+    switchRespondersSubtab: async function (subtab) {
+        if (this.respondersActiveSubtab === subtab) return;
+        this.respondersActiveSubtab = subtab;
+        this.updateRespondersSubtabUI(subtab);
+        if (subtab === 'my-threads') {
+            await this.loadMyThreadsFeed();
+        } else {
+            await this.loadRespondersFeed();
+        }
+    },
+
+    loadMyThreadsFeed: async function () {
+        const postsList = document.getElementById('forum-posts-list');
+        if (!postsList) return;
+        const username = window.currentUser;
+        if (!username || window.currentUserIsGuest) {
+            postsList.innerHTML = `<div class="forum-placeholder"><p>Log in to view your threads.</p></div>`;
+            return;
+        }
+        postsList.innerHTML = '<div class="forum-loading">Loading your threads...</div>';
+        try {
+            const res = await fetch(`/api/forum/posts/user/${encodeURIComponent(username)}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const threads = (data.posts || []).filter(p => p.type === 'post');
+            if (threads.length === 0) {
+                postsList.innerHTML = `
+                    <div class="forum-placeholder">
+                        <div class="placeholder-icon">📝</div>
+                        <h3>No threads created yet</h3>
+                        <p>Threads you start in any Forum category will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+            this.renderPosts(threads);
+        } catch (err) {
+            console.error('[Forum] Error loading user threads:', err);
+            postsList.innerHTML = `<div class="forum-error">Failed to load your threads.</div>`;
         }
     },
 
@@ -3246,6 +3316,11 @@ const Forum = {
     showListView: function (noMobileScroll = false, restoreScroll = false) {
         document.querySelectorAll('.forum-view').forEach(v => v.classList.remove('active'));
         document.getElementById('forum-view-list').classList.add('active');
+
+        const subtabsEl = document.getElementById('forum-responders-subtabs');
+        if (subtabsEl) {
+            subtabsEl.classList.toggle('hidden', this.currentCategoryId !== 'responders');
+        }
 
         const activeScroll = document.querySelector('#forum-view-list .forum-view-scroll-body');
         if (activeScroll) {

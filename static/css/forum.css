@@ -4059,3 +4059,67 @@ body.is-mobile #forum-view-create #forum-cancel-create {
     to { transform: translateY(0); opacity: 1; }
 }
 
+
+/* Responses to Me / My Threads Sub-tabs */
+.forum-responders-subtabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 2px 10px 2px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
+}
+
+.forum-responders-subtabs.hidden {
+    display: none !important;
+}
+
+.forum-responders-subtab-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+}
+
+.forum-responders-subtab-btn:hover {
+    background: rgba(255, 255, 255, 0.11);
+    color: #ffffff;
+}
+
+.forum-responders-subtab-btn.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #7dd3fc;
+}
+
+[class*="theme-white"] .forum-responders-subtabs,
+[class*="theme-light-"] .forum-responders-subtabs {
+    border-bottom-color: rgba(15, 23, 42, 0.12);
+}
+
+[class*="theme-white"] .forum-responders-subtab-btn,
+[class*="theme-light-"] .forum-responders-subtab-btn {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #334155;
+}
+
+[class*="theme-white"] .forum-responders-subtab-btn:hover,
+[class*="theme-light-"] .forum-responders-subtab-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+[class*="theme-white"] .forum-responders-subtab-btn.active,
+[class*="theme-light-"] .forum-responders-subtab-btn.active {
+    background: #2563eb;
+    border-color: #1d4ed8;
+    color: #ffffff;
+}

@@ -265,7 +265,7 @@
     <link rel="stylesheet" href="/css/lobby.css?v=1795770031" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/play.css?v=1795770043" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795770031" onerror="_handleStyleRetry(this)">
-    <link rel="stylesheet" href="/css/forum.css?v=1795770020" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/forum.css?v=1795770044" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/donate.css?v=1791060000" onerror="_handleStyleRetry(this)">
     <style id="mobile-back-nav-theme-override">
         /* Mobile Back Button Panel: Clean white for white layouts */
@@ -4354,6 +4354,10 @@
                                 <button id="forum-refresh-posts-btn" class="forum-action-btn secondary" style="padding: 10px 15px; font-size: 0.85rem; display: flex; align-items: center; gap: 6px;"><span class="refresh-icon" style="display: inline-block; transition: transform 0.5s ease;">🔄</span> Refresh</button>
                                 <button id="forum-new-post-btn" class="forum-action-btn hidden">+ New Thread</button>
                             </div>
+                        </div>
+                        <div id="forum-responders-subtabs" class="forum-responders-subtabs hidden">
+                            <button type="button" class="forum-responders-subtab-btn active" data-subtab="responses">Responses to Me</button>
+                            <button type="button" class="forum-responders-subtab-btn" data-subtab="my-threads">My Threads</button>
                         </div>
                         <div class="forum-view-scroll-body">
                             <div id="forum-posts-list" class="forum-posts-list">
@@ -11174,7 +11178,7 @@ Achievements Tables (Top to Bottom):
     </div>
     <!-- Core Scripts -->
     <script src="/js/settings.js?v=1795700000"></script>
-    <script src="/js/forum.js?v=1795770021"></script>
+    <script src="/js/forum.js?v=1795770044"></script>
     <script src="/js/app.js?v=1795770031"></script>
     <script src="/js/lobby.js?v=1795390032"></script>
     <script src="/js/play.js?v=1795686001"></script>
