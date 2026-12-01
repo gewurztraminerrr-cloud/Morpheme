@@ -31162,15 +31162,44 @@ body[class*="theme-light-"] #tally-examples-dict,
 /* MP Explorer Maneuver Row (Desktop, Laptop & Mobile) */
 #combo-explorer-section .combo-explorer-maneuver-row {
     display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
     flex: 1 1 100% !important;
     width: 100% !important;
     margin-top: 2px !important;
 }
 
 #combo-explorer-section .combo-explorer-maneuver-label {
-    flex: 1 1 100% !important;
-    width: 100% !important;
+    flex: 1 1 0 !important;
+    width: auto !important;
     min-width: 0 !important;
+}
+
+#combo-explorer-explore-btn {
+    flex: 0 0 auto !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 18px !important;
+    border-radius: 8px !important;
+    border: none !important;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+    color: #ffffff !important;
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3) !important;
+    transition: transform 0.12s ease, filter 0.15s ease !important;
+    white-space: nowrap !important;
+}
+
+#combo-explorer-explore-btn:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+#combo-explorer-explore-btn:active {
+    transform: translateY(0);
 }
 
 #combo-explorer-maneuver {
@@ -31188,5 +31217,9 @@ body[class*="theme-light-"] #tally-examples-dict,
     }
     #combo-explorer-section .combo-explorer-maneuver-label {
         grid-column: 1 / -1 !important;
+    }
+    #combo-explorer-explore-btn,
+    body.is-mobile #combo-explorer-explore-btn {
+        display: none !important;
     }
 }
