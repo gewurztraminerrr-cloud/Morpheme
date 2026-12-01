@@ -30957,13 +30957,27 @@ body.is-mobile #page-tools .wotd-container {
 
 /* MP Word Explorer Split Panels (Controls Panel + Results Panel) */
 #tool-combo #combo-explorer-section,
+#page-tools #tool-combo #combo-explorer-section.result-section,
+#tool-combo .combo-tab-pane #combo-explorer-section.result-section,
 .combo-results-container #combo-explorer-section,
 #combo-explorer-section,
 body.theme-white #combo-explorer-section,
+body.theme-white #tool-combo #combo-explorer-section,
+body.theme-white #page-tools #tool-combo #combo-explorer-section.result-section,
+body:not(.is-mobile).theme-white #page-tools #tool-combo #combo-explorer-section.result-section,
+body.is-desktop.theme-white #page-tools #tool-combo #combo-explorer-section.result-section,
+body.is-desktop[class*="theme-white"] #page-tools #tool-combo #combo-explorer-section.result-section,
+body:not(.is-mobile)[class*="theme-white"] #page-tools #tool-combo #combo-explorer-section.result-section,
 [class*="theme-white"] #combo-explorer-section,
+[class*="theme-white"] #page-tools #tool-combo #combo-explorer-section.result-section,
 body[class*="theme-light-"] #combo-explorer-section,
+body[class*="theme-light-"] #page-tools #tool-combo #combo-explorer-section.result-section,
+body.is-desktop[class*="theme-light-"] #page-tools #tool-combo #combo-explorer-section.result-section,
+body:not(.is-mobile)[class*="theme-light-"] #page-tools #tool-combo #combo-explorer-section.result-section,
 [class*="theme-light-"] #combo-explorer-section,
-body.theme-black #combo-explorer-section {
+[class*="theme-light-"] #page-tools #tool-combo #combo-explorer-section.result-section,
+body.theme-black #combo-explorer-section,
+body.theme-black #page-tools #tool-combo #combo-explorer-section.result-section {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
