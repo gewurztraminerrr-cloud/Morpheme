@@ -9104,7 +9104,7 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                 <button class="mini-profile-close" onclick="document.getElementById('spinner-set-modal').classList.add('hidden')">&times;</button>
                 
                 <h3 style="font-size: 1.5rem; font-weight: 800; margin: 0 0 10px 0; color: var(--text-primary); text-align: center; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                    🎰 Spinner Set Odds
+                    🎰 Spinner Set Odds <button class="title-help-btn" type="button" data-title="Spinner Set Odds" data-desc="Every round in Morpheme is governed by the Spinner Set, which randomly rolls weighted parameters for Difficulty, Minimum Word Length, Dictionary, Total Board Words, Board Format, and Bonus Word Length. Note: If a combination of spun parameters is mathematically impossible on a given grid size, the board generator safely relaxes or adjusts the tightest constraint so the round starts smoothly." title="About Spinner Set Odds" aria-label="About Spinner Set Odds">?</button>
                 </h3>
                 <p style="font-size: 0.85rem; line-height: 1.5; color: var(--muted-text); text-align: center; margin: 0 0 20px 0;">
                     Every game round, the server's spinner dynamically selects a random set of rules from these weighted probabilities.
@@ -9114,8 +9114,13 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                     
                     <!-- Difficulty -->
                     <div class="odds-section">
-                        <h4 class="odds-title" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-blue, #1a5fb4); margin: 0 0 8px 0; border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); padding-bottom: 4px;">
-                            Diff: Difficulty & Uniqueness
+                        <h4 class="odds-title" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-blue, #1a5fb4); margin: 0 0 8px 0; border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); padding-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+                            Diff: Difficulty & Uniqueness <button class="title-help-btn" type="button" data-title="Diff: Difficulty & Uniqueness" data-desc="Board difficulty is currently determined using a dedicated text file of the hardest words, measuring what percentage of all words on the board appear in that file:
+• Easy (0–15%): At least 85% of the words on the board are common/easy.
+• Medium (16–30%): Balanced blend of everyday vocabulary and tougher words.
+• Hard (31%+): High concentration of obscure and specialized vocabulary.
+
+Once the userbase develops the tally file into an objective categorization sectioned into divisions, difficulty will transition to using the tally file instead of the static text file." title="About Diff" aria-label="About Diff">?</button>
                         </h4>
                         <p style="font-size: 0.75rem; color: var(--muted-text); margin: 0 0 10px 0; line-height: 1.4;">
                             Difficulty probabilities are balanced across all board dimensions with target allocations of 25% for Easy, 50% for Medium, and 25% for Hard.
@@ -9201,8 +9206,8 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
 
                     <!-- Minimum Word Length -->
                     <div class="odds-section">
-                        <h4 class="odds-title" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-blue, #1a5fb4); margin: 0 0 8px 0; border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); padding-bottom: 4px;">
-                            Min: Minimum Word Length
+                        <h4 class="odds-title" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-blue, #1a5fb4); margin: 0 0 8px 0; border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); padding-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+                            Min: Minimum Word Length <button class="title-help-btn" type="button" data-title="Min: Minimum Word Length" data-desc="Sets the shortest valid word length accepted during the round (for example, 3L, 4L, 5L, or 6L). Larger boards such as 5x7, 6x8, and 3x3x3 Cubes allow higher minimum lengths. Words shorter than the spun Min length will not score points (and in Penalty format, sequences shorter than the Min length will not deduct points)." title="About Min" aria-label="About Min">?</button>
                         </h4>
                         <p style="font-size: 0.75rem; color: var(--muted-text); margin: 0 0 8px 0; line-height: 1.4;">
                             Weighted distribution (25% Low | 50% Med | 25% High) dynamically scales by board size:
@@ -9230,7 +9235,11 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                     <!-- Dictionary -->
                     <div class="odds-section" style="margin-bottom: 20px;">
                         <h4 class="odds-title" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-blue, #1a5fb4); margin: 0 0 10px 0; border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
-                            <span>📖 Dict: Word Lists</span>
+                            <span style="display: inline-flex; align-items: center; gap: 6px;">📖 Dict: Word Lists <button class="title-help-btn" type="button" data-title="Dict: Word Lists" data-desc="Determines which official dictionary (or combination) is valid for the round:
+• NWL (North American Word List): Standard North American tournament dictionary (up to 15L; complete subset of CSW).
+• CSW (Collins Scrabble Words): International Scrabble lexicon (up to 15L).
+• AW (Added Words): Curated custom dictionary of words outside CSW/NWL (highlighted purple in All Words).
+• 16+ Supplementary List: Automatically included for 16+ letter words on larger boards." title="About Dict" aria-label="About Dict">?</button></span>
                             <span style="font-size: 0.72rem; font-weight: 600; color: var(--muted-text);">(25% Each)</span>
                         </h4>
                         
@@ -9283,8 +9292,8 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
 
                     <!-- Word Count Range -->
                     <div class="odds-section">
-                        <h4 class="odds-title" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-blue, #1a5fb4); margin: 0 0 10px 0; border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); padding-bottom: 6px;">
-                            🎯 Words: Total Board Words
+                        <h4 class="odds-title" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-blue, #1a5fb4); margin: 0 0 10px 0; border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+                            🎯 Words: Total Board Words <button class="title-help-btn" type="button" data-title="Words: Total Board Words" data-desc="Controls the target number of valid words available on the board (from compact 50–100 word grids up to massive 500+ word arenas). For combined +AW dictionaries (CSW+AW and NWL+AW), the distribution shifts upward to 300–400 (33%), 400–500 (33%), and 500+ (34%) to accommodate the expanded vocabulary." title="About Words" aria-label="About Words">?</button>
                         </h4>
                         
                         <!-- Side-by-side or stacked Dictionary Breakdown Containers -->
@@ -9411,7 +9420,20 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                     <!-- Board Format -->
                     <div class="odds-section">
                         <h4 class="odds-title" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-blue, #1a5fb4); margin: 0 0 8px 0; border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); padding-bottom: 4px;">
-                            Format: Board Modifiers
+                            Format: Board Modifiers <button class="title-help-btn" type="button" data-title="Format: Board Modifiers" data-desc="Special board rules or rating multipliers spun for each round:
+
+• Normal (66%): Standard rules with no special mechanics.
+• Checkerboard (12%): Alternating vowels and consonants across the grid.
+• Equality Freq (4%): Every letter from A–Z has an equal chance of appearing.
+• Bounce (2%): Letters can bounce and be reused in the same word (cannot use the same tile twice consecutively).
+• Penalty (2%): Unfound or invalid words of >= Min length deduct points.
+• Mania (2%): Score multiplier increases each time you submit a valid word.
+• Either/Or (2%): Special split tiles (consonant/vowel, e.g. R/E) count as either letter.
+• Bonus (2%): A secret target word is hidden on the board for extra points.
+• Valued (2%): Individual tiles carry extra point multipliers.
+• Density (2%): Tiles fade and shift one shade closer to white as they are used.
+• Rotation (2%): The board rotates 0, 90, 180, or 270 degrees mid-round.
+• Double (1%) / Triple (1%): Multiplies round rating changes by 2x or 3x." title="About Format: Board Modifiers" aria-label="About Format: Board Modifiers">?</button>
                         </h4>
                         <div style="display: flex; flex-direction: column; gap: 6px;">
                             <div class="odds-row" style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
@@ -9464,7 +9486,9 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                     <!-- Bonus Word Length -->
                     <div class="odds-section">
                         <h4 class="odds-title" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-blue, #1a5fb4); margin: 0 0 8px 0; border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); padding-bottom: 4px;">
-                            Bonus: Reward Word Threshold
+                            Bonus: Reward Word Threshold <button class="title-help-btn" type="button" data-title="Bonus: Reward Word Threshold" data-desc="Selects the required character length (6L–10L, 20% each) for the round's secret Bonus Word, automatically capped to be at least equal to the round's Minimum Word Length.
+
+On 2D boards, the Bonus Word is stamped last among the ~45 snaked words. Finding it awards its base/division score plus a letter length premium." title="About Bonus: Reward Word Threshold" aria-label="About Bonus: Reward Word Threshold">?</button>
                         </h4>
                         <p style="font-size: 0.75rem; color: var(--muted-text); margin: 0 0 4px 0; line-height: 1.4;">
                             Equal <strong>20%</strong> probability for each size option:
@@ -9487,7 +9511,7 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                 <button class="mini-profile-close" onclick="document.getElementById('subanagrams-spinner-set-modal').classList.add('hidden')">&times;</button>
                 
                 <h3 style="font-size: 1.5rem; font-weight: 800; margin: 0 0 10px 0; color: var(--text-primary); text-align: center; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                    🔤 Subanagrams Spinner Set Odds
+                    🔤 Subanagrams Spinner Set Odds <button class="title-help-btn" type="button" data-title="Subanagrams Spinner Set Odds" data-desc="Before every Multiplayer Subanagrams round, the server spins 5 independent parameters to determine the letter sequence and rules: Letters (Sequence Length), Min (Minimum Word Length), Dict (Word Lists), Words (Target Word Count Range), and Format (Sequence Generation), plus a secret Bonus Word chosen from the valid subanagrams." title="About Subanagrams Spinner Set Odds" aria-label="About Subanagrams Spinner Set Odds">?</button>
                 </h3>
                 <p style="font-size: 0.85rem; line-height: 1.5; color: var(--muted-text); text-align: center; margin: 0 0 20px 0;">
                     Every Subanagrams round, the server randomly generates a letter sequence and rules based on these weighted probabilities.
@@ -9498,7 +9522,7 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                     <!-- Sequence Length / Letters -->
                     <div class="odds-section">
                         <h4 class="odds-title" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-blue, #1a5fb4); margin: 0 0 8px 0; border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); padding-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
-                            <span>Letters: Sequence Length</span>
+                            <span>Letters: Sequence Length <button class="title-help-btn" type="button" data-title="Letters: Sequence Length" data-desc="Determines how many letters are in the round's Subanagrams rack (7, 8, 9, 10, or 11 letters, each with an equal 20% probability)." title="About Letters: Sequence Length" aria-label="About Letters: Sequence Length">?</button></span>
                             <span style="font-size: 0.72rem; font-weight: 600; color: var(--muted-text);">(20% Each)</span>
                         </h4>
                         <p style="font-size: 0.75rem; color: var(--muted-text); margin: 0 0 8px 0; line-height: 1.4;">
@@ -9511,8 +9535,8 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
 
                     <!-- Minimum Word Length -->
                     <div class="odds-section">
-                        <h4 class="odds-title" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-blue, #1a5fb4); margin: 0 0 8px 0; border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); padding-bottom: 4px;">
-                            Min: Minimum Word Length
+                        <h4 class="odds-title" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-blue, #1a5fb4); margin: 0 0 8px 0; border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); padding-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+                            Min: Minimum Word Length <button class="title-help-btn" type="button" data-title="Min: Minimum Word Length" data-desc="Sets the shortest valid word length accepted during the round (for example, 3L, 4L, 5L, or 6L). Larger boards such as 5x7, 6x8, and 3x3x3 Cubes allow higher minimum lengths. Words shorter than the spun Min length will not score points (and in Penalty format, sequences shorter than the Min length will not deduct points)." title="About Min" aria-label="About Min">?</button>
                         </h4>
                         <p style="font-size: 0.75rem; color: var(--muted-text); margin: 0 0 8px 0; line-height: 1.4;">
                             Calibrated to guarantee that at least 50 valid subanagrams exist:
@@ -9536,7 +9560,11 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                     <!-- Dictionary -->
                     <div class="odds-section" style="margin-bottom: 20px;">
                         <h4 class="odds-title" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-blue, #1a5fb4); margin: 0 0 10px 0; border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
-                            <span>📖 Dict: Word Lists</span>
+                            <span style="display: inline-flex; align-items: center; gap: 6px;">📖 Dict: Word Lists <button class="title-help-btn" type="button" data-title="Dict: Word Lists" data-desc="Determines which official dictionary (or combination) is valid for the round:
+• NWL (North American Word List): Standard North American tournament dictionary (up to 15L; complete subset of CSW).
+• CSW (Collins Scrabble Words): International Scrabble lexicon (up to 15L).
+• AW (Added Words): Curated custom dictionary of words outside CSW/NWL (highlighted purple in All Words).
+• 16+ Supplementary List: Automatically included for 16+ letter words on larger boards." title="About Dict" aria-label="About Dict">?</button></span>
                             <span style="font-size: 0.72rem; font-weight: 600; color: var(--muted-text);">(25% Each)</span>
                         </h4>
                         
@@ -9590,7 +9618,7 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                     <!-- Word Count Range -->
                     <div class="odds-section">
                         <h4 class="odds-title" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-blue, #1a5fb4); margin: 0 0 10px 0; border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
-                            <span>🎯 Words: Target Word Count Range</span>
+                            <span>🎯 Words: Target Word Count Range <button class="title-help-btn" type="button" data-title="Words: Target Word Count Range" data-desc="The spinner picks one of 5 target subanagram counts (50–100, 100–200, 200–300, 300–400, or 500+ words, 20% each). The server searches for a letter sequence whose total valid subanagrams fall inside that range." title="About Words: Target Word Count Range" aria-label="About Words: Target Word Count Range">?</button></span>
                             <span style="font-size: 0.72rem; font-weight: 600; color: var(--muted-text);">(20% Each Spun)</span>
                         </h4>
                         <p style="font-size: 0.75rem; color: var(--muted-text); margin: 0 0 10px 0; line-height: 1.4;">
@@ -9642,7 +9670,10 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                     <!-- Sequence Generation Format -->
                     <div class="odds-section">
                         <h4 class="odds-title" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-blue, #1a5fb4); margin: 0 0 8px 0; border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); padding-bottom: 4px;">
-                            Format: Sequence Generation
+                            Format: Sequence Generation <button class="title-help-btn" type="button" data-title="Format: Sequence Generation" data-desc="Determines how the letter sequence is constructed (50% each):
+
+• Word Guaranteed (50%): The rack is formed by anagramming a real full-length dictionary word, guaranteeing at least one max-length word exists.
+• Totally Random (50%): Letters are drawn from the weighted English letter bag with natural vowel-to-consonant ratios." title="About Format: Sequence Generation" aria-label="About Format: Sequence Generation">?</button>
                         </h4>
                         <div style="display: flex; flex-direction: column; gap: 8px;">
                             <div style="background: rgba(var(--text-primary-rgb), 0.03); border: 1px solid rgba(var(--text-primary-rgb), 0.08); border-radius: 8px; padding: 10px;">
@@ -9669,7 +9700,7 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                     <!-- Bonus Word Threshold -->
                     <div class="odds-section">
                         <h4 class="odds-title" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-blue, #1a5fb4); margin: 0 0 8px 0; border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); padding-bottom: 4px;">
-                            Bonus: Reward Word Threshold
+                            Bonus: Reward Word Threshold <button class="title-help-btn" type="button" data-title="Bonus: Reward Word Threshold" data-desc="A secret Bonus Word is chosen at random from all valid subanagrams in the round. Its length is shown in the round parameters, and finding it awards extra bonus points." title="About Bonus: Reward Word Threshold" aria-label="About Bonus: Reward Word Threshold">?</button>
                         </h4>
                         <p style="font-size: 0.75rem; color: var(--muted-text); margin: 0 0 4px 0; line-height: 1.4;">
                             A secret bonus word is chosen at random from all valid subanagrams in the round. Its length is displayed in the parameters once revealed.
