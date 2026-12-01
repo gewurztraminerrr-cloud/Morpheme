@@ -182,3 +182,41 @@ def check_user_timeout(user_id_or_name):
     except Exception as e:
         print(f"[check_user_timeout] Error: {e}")
     return False, 0, "", None, 0, None
+
+
+def record_daily_config_player(game_type, board_dimensions, time_limit, user_id, username):
+    """Persistently record that a player entered/played a constant parameter config today (America/Chicago)."""
+    try:
+        u_name = str(username or '').strip()
+        if u_name == 'System':
+            return
+        if user_id is not None and str(user_id).strip() not in ('', '-1', '0'):
+            ident = str(user_id).strip()
+        elif u_name:
+            ident = u_name
+        else:
+            return
+
+        r_gt = str(game_type or '').strip().lower()
+        canon_gt = 'accumulative' if r_gt in ('classic', 'accumulative') else ('3d' if r_gt in ('3d', 'cube') else r_gt)
+        dims = str(board_dimensions or '').strip().lower()
+        dur = str(time_limit if time_limit is not None else '').strip()
+        if not canon_gt or not dims or not dur:
+            return
+        cfg_key = f"{canon_gt}|{dims}|{dur}"
+
+        try:
+            from zoneinfo import ZoneInfo
+            tz = ZoneInfo("America/Chicago")
+        except Exception:
+            tz = datetime.timezone(datetime.timedelta(hours=-6), "CST")
+        date_str = datetime.datetime.now(tz).strftime('%Y-%m-%d')
+
+        with get_db() as conn:
+            conn.execute('''
+                INSERT OR IGNORE INTO constant_config_daily_players (date_str, config_key, player_ident)
+                VALUES (?, ?, ?)
+            ''', (date_str, cfg_key, ident))
+    except Exception as e:
+        print(f"[record_daily_config_player] Error: {e}")
+

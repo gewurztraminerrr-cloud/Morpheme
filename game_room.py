@@ -36,7 +36,7 @@ DEBUG_FLOW_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'debu
 WORD_DEBUG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'word_debug.log')
 WORD_TALLY_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'word_tally.log')
 TRACE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dictionaries', 'stats_trace.log')
-from db import get_db, get_db_connection, check_user_timeout
+from db import get_db, get_db_connection, check_user_timeout, record_daily_config_player
 # STATS_LOCK (Memory-based) is insufficient for multi-worker environments. 
 # We use file-based locking (fcntl) inside the I/O methods instead.
 from spinner_set import SpinnerSet
@@ -529,6 +529,8 @@ class GameRoom:
                     return False
             except Exception as ex:
                 print(f"[GameRoom] Error checking timeout in add_player: {ex}")
+            if str(username) != 'System':
+                record_daily_config_player(self.game_type, self.board_dimensions, self.time_limit, user_id, username)
         
         with self._state_lock:
             # Always remove from spectators if adding as player

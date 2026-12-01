@@ -3376,6 +3376,21 @@ def get_rating_configs():
             history_today_by_cfg.setdefault(k_today, set()).add(r_uid)
             all_today_uids.add(r_uid)
 
+        # Include players who entered/played a constant parameter room today even if they left before finishing a round
+        try:
+            dc_cur = conn.execute('''
+                SELECT config_key, player_ident
+                FROM constant_config_daily_players
+                WHERE date_str = ?
+            ''', (chicago_today_str,))
+            for d_cfg, d_ident in dc_cur.fetchall():
+                ident_str = str(d_ident).strip()
+                ident_val = int(ident_str) if ident_str.lstrip('-').isdigit() else ident_str
+                history_today_by_cfg.setdefault(d_cfg, set()).add(ident_val)
+                all_today_uids.add(ident_val)
+        except Exception:
+            pass
+
         # 4. User ratings breakdown
         cur = conn.execute('''
             SELECT ur.config_key, ur.user_id, ur.rating,
@@ -4067,8 +4082,15 @@ def init_db():
             last_seen REAL,
             PRIMARY KEY (date_str, user_id)
         );
+        CREATE TABLE IF NOT EXISTS constant_config_daily_players (
+            date_str TEXT NOT NULL,
+            config_key TEXT NOT NULL,
+            player_ident TEXT NOT NULL,
+            PRIMARY KEY (date_str, config_key, player_ident)
+        );
     ''')
     conn.execute("CREATE INDEX IF NOT EXISTS idx_daily_logins_date ON daily_user_logins(date_str)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_const_cfg_daily_date ON constant_config_daily_players(date_str)")
     conn.commit()
 
     # MIGRATION: Ensure user_ratings columns exist for unrated placement
