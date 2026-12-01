@@ -5749,11 +5749,15 @@ class BoardGenerator:
 
     def _perform_rescue_sweep(self, board, rows, cols, depth, dictionary, min_word_length, min_words, max_words, excluded, difficulty, rescue_depth=12, protected_path=None, is_checkerboard=False, board_format="Normal", use_added_words=False):
         """
-        USER REQUEST: Perform IO operations on random locations until desired word count is reached.
+        Iterative Optimization (IO) sweep:
+        - Medium word counts on NWL/CSW (200-300, 300-400): Checkerboard IO first so only alternating
+          positions ((f+r+c)%2 == 0) are optimized while preserving base letters on the remaining half.
+        - Larger word counts (400-500, 500+, +AW, or fallback if Checkerboard IO falls short): Full-Board IO
+          across all non-protected positions, cycling through the full alphabet A-Z.
         """
         import time
         start_time = time.time()
-        
+
         # Flatten protected cells
         protected_cells = set()
         if protected_path:
@@ -5761,56 +5765,87 @@ class BoardGenerator:
                 if isinstance(cell, (list, tuple)):
                     protected_cells.add(tuple(cell))
 
-        positions = []
+        all_positions = []
+        checkerboard_positions = []
+        other_positions = []
         for f in range(depth):
             for r in range(rows):
                 for c in range(cols):
                     pos = (f, r, c) if depth > 1 else (r, c)
                     if pos not in excluded and pos not in protected_cells:
-                        positions.append(pos)
-        random.shuffle(positions)
-        
+                        all_positions.append(pos)
+                        parity = (f + r + c) % 2 if depth > 1 else (r + c) % 2
+                        if parity == 0:
+                            checkerboard_positions.append(pos)
+                        else:
+                            other_positions.append(pos)
+
         effective_rescue_depth = min(rescue_depth, max(10, min_word_length + 4), 12)
         current_solve = self._solve_board(board, dictionary, (0, 99999), min_word_length, max_depth=effective_rescue_depth, store_paths=False, use_added_words=use_added_words)
         current_count = len(current_solve)
-        if current_count >= min_words: return board
-        print(f"[BoardGen] 🆘 RESCUE SWEEP START (Current: {current_count}, Target: {min_words})")
-        max_rescue_tiles = 16 if rows * cols >= 48 else min(12, len(positions))
-        rescue_pool = positions[:max_rescue_tiles]
-        for pos in rescue_pool:
-            if time.time() - start_time > 2.0: break
+        if current_count >= min_words:
+            return board
+
+        is_medium_nwl_csw = (not use_added_words) and (200 <= min_words <= 300)
+        time_budget = 2.5 if is_medium_nwl_csw else 3.5
+
+        random.shuffle(checkerboard_positions)
+        random.shuffle(other_positions)
+        # Medium targets: Checkerboard IO first, then remaining positions only if still short
+        ordered_positions = (checkerboard_positions + other_positions) if is_medium_nwl_csw else (checkerboard_positions + other_positions)
+        if not is_medium_nwl_csw:
+            random.shuffle(all_positions)
+            ordered_positions = all_positions
+
+        mode_label = "Checkerboard IO" if is_medium_nwl_csw else "Full-Board IO"
+        print(f"[BoardGen] 🆘 RESCUE {mode_label} START (Current: {current_count}, Target: {min_words}-{max_words})")
+
+        alphabet_order = list("ETAOINSHRDLCUMWFGYPBVKJXQZ")
+        for idx, pos in enumerate(ordered_positions):
+            if time.time() - start_time > time_budget:
+                break
+            # If medium Checkerboard IO already hit target on alternating cells, stop before touching the other half
+            if is_medium_nwl_csw and idx >= len(checkerboard_positions) and current_count >= min_words:
+                break
             time.sleep(0.002)  # Micro-yield GIL to keep web server threads responsive
             f_p, r_p, c_p = (pos[0], pos[1], pos[2]) if depth > 1 else (0, pos[0], pos[1])
             old_char = board[f_p][r_p][c_p] if depth > 1 else board[r_p][c_p]
             best_char, max_score = old_char, current_count
-            test_chars = ["S", "E", "R", "T", "A", "I", "O", "N", "L", "C", "D", "U", "H", "P", "B", "M", "G", "F", "W", "Y"]
+            test_chars = alphabet_order
             if is_checkerboard:
                 target_is_vowel = (f_p + r_p + c_p) % 2 != 0 if depth > 1 else (r_p + c_p) % 2 != 0
                 if target_is_vowel:
                     test_chars = [c for c in test_chars if self._is_vowel(c)]
                 else:
                     test_chars = [c for c in test_chars if not self._is_vowel(c)]
-            for char in list(set(test_chars)):
-                if time.time() - start_time > 2.0: break
-                if char == old_char: continue
+            for char in test_chars:
+                if time.time() - start_time > time_budget:
+                    break
+                if char == old_char:
+                    continue
                 if difficulty in ["Medium", "Hard"] and self._is_creating_forbidden_sequence(board, char, r_p, c_p, f_p, depth=depth):
                     continue
                 if self._is_abundance_limited(board, char, board_format=board_format, depth=depth):
                     continue
-                if depth > 1: board[f_p][r_p][c_p] = char
-                else: board[r_p][c_p] = char
-                
+                if depth > 1:
+                    board[f_p][r_p][c_p] = char
+                else:
+                    board[r_p][c_p] = char
+
                 # Solve (capped depth for speed and low GIL contention)
                 res = self._solve_board(board, dictionary, (0, 99999), min_word_length, max_depth=effective_rescue_depth, store_paths=False, use_added_words=use_added_words)
                 new_count = len(res)
                 if new_count > max_score and new_count <= max_words:
                     max_score, best_char = new_count, char
-                if max_score >= min_words: break
-            if depth > 1: board[f_p][r_p][c_p] = best_char
-            else: board[r_p][c_p] = best_char
+                if max_score >= min_words:
+                    break
+            if depth > 1:
+                board[f_p][r_p][c_p] = best_char
+            else:
+                board[r_p][c_p] = best_char
             current_count = max_score
             if current_count >= min_words:
-                print(f"[BoardGen] ✅ RESCUE SUCCESSFUL: Hit {current_count} words.")
+                print(f"[BoardGen] ✅ RESCUE {mode_label} SUCCESSFUL: Hit {current_count} words.")
                 break
         if is_checkerboard and not self._is_checkerboard_layout(board, depth=depth):
             self._verify_checkerboard_safeguard(board)

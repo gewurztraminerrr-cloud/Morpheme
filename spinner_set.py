@@ -275,15 +275,6 @@ class SpinnerSet:
             # 50-100, 100-200, and 200-300 are strictly FORBIDDEN for + AW.
             if wc_range not in ['300-400', '400-500', '500+']:
                 wc_range = _rng.choices(['300-400', '400-500', '500+'], weights=[33, 33, 34])[0]
-            # Feasibility safeguard: Ensure min_word_length allows reaching 300 words with AW
-            if '4x4' in dims and min_word_length > 4:
-                min_word_length = 4
-            elif '4x6' in dims and min_word_length > 5:
-                min_word_length = 5
-            elif '5x7' in dims and min_word_length > 6:
-                min_word_length = 6
-            elif ('6x8' in dims or '3x3x3' in dims) and min_word_length > 7:
-                min_word_length = 7
         else:
             # Standard NWL and CSW dictionaries:
             # 50-100 is allowed for the two highest min word lengths of the board dimension.
@@ -370,15 +361,8 @@ class SpinnerSet:
             is_aw_effective = ('+ AW' in dictionary or '+AW' in dictionary) and not is_24h
             use_added_words = is_aw_effective
 
-            # 2. Min Word Length
-            # For + AW, ensure min_word_length allows reaching 300+ words (3L or 4L on 4x4; full range on larger boards)
-            if is_aw_effective:
-                if '4x4' in dims:
-                    min_word_length = _rng.choices([3, 4], weights=[50, 50])[0]
-                else:
-                    min_word_length = _rng.choices(allowed_mins, weights=[34, 33, 33])[0]
-            else:
-                min_word_length = _rng.choices(allowed_mins, weights=[25, 50, 25])[0]
+            # 2. Min Word Length (uniformly random across all allowed lengths for the dimension, including max length)
+            min_word_length = _rng.choices(allowed_mins, weights=[25, 50, 25])[0]
 
             # 3. Difficulty (25% Easy | 50% Medium | 25% Hard, 21% Hard on 6x8/Cube) with percentage in brackets
             difficulty = SpinnerSet._spin_difficulty(board_dimensions, min_word_length)
