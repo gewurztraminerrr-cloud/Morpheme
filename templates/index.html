@@ -264,7 +264,7 @@
     <link rel="stylesheet" href="/css/style.css?v=1795770004" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1794380007" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/play.css?v=1795770030" onerror="_handleStyleRetry(this)">
-    <link rel="stylesheet" href="/css/howtoplay.css?v=1795700000" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/howtoplay.css?v=1795700001" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/forum.css?v=1795770020" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/donate.css?v=1791060000" onerror="_handleStyleRetry(this)">
     <style id="mobile-back-nav-theme-override">
@@ -1407,7 +1407,7 @@
         
         window.TITLE_HELP_DESCRIPTIONS = {
             'Tools': "Browse Morpheme's word study, validation, and analytics tools.",
-            'Tools - Combo Checker': "Find connected words via MP and LIC, and explore connections using the MP Word Explorer.",
+            'Tools - Combo Checker': "Find connected words via MP (Microprocedures) and LIC (Letters In Common), and explore connections using the MP Word Explorer.\n\nWhat is a Microprocedure (MP)?\nMicroprocedures measure the exact number of small editing steps needed to turn one word into another (from 0MP to 3MP). The MP words shown in these tables are associations among existing words:\n• 0MP (Overlap/Extension): Words that align or extend directly (e.g., FERTILE → LITRE).\n• 1MP (Insertion, Deletion, or Relocation): Adding, removing, or shifting a letter (e.g., BONITO → BONIATO, CARPET → CAPET, or WASTRIE → ASTRIDE where W is dropped and D is inserted).\n• 2MP (Switch/Substitution): Replacing one letter with another (e.g., ATAXIES → ATAXIAS).\n\nMaking Up Sequences to Find Words:\nAnother way to help you is to make up sequences of letters to facilitate finding other sequences — sometimes the extremities of a word don't matter. For example, start with a made-up sequence like LIVEE (LIVE + E), then append the W at the end and reverse it to make the word WEEVIL. If making up LIVEE helps you arrive at WEEVIL, then do it! You can make up any sequence that works for you!\n\nLIC (Letters In Common): The letters are there, but are they arranged in such a way so as to have both be present?",
             'Tools - Word Validator': "Check if a word exists in the official dictionaries and see their definitions.",
             'Tools - Is Valid': "Check word validity and definition.",
             'Tools - Lists': "Browse official word lists.",
@@ -4599,16 +4599,16 @@
                             <div class="find-count-actions" style="display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box;">
                                 <button id="more-random-words-btn" class="more-random-words-btn" type="button">More random words</button>
                                 <select id="random-words-dict-select" style="border-radius: 6px; border: 1px solid rgba(165, 180, 252, 0.3); background: var(--input-bg); color: var(--text-primary); cursor: pointer; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" title="Select dictionary filter for random words">
-                                    <option value="NWL">NWL</option>
-                                    <option value="CSW">CSW</option>
-                                    <option value="AW">AW</option>
-                                    <option value="ALL" selected>All</option>
-                                    <option value="csw_only">CSW Only</option>
-                                    <option value="uniqueNWL">NWL Uniques</option>
-                                    <option value="new_nwl">New NWL Words</option>
-                                    <option value="new_csw">New CSW Words</option>
-                                    <option value="new_added">New AW Words</option>
-                                    <option value="all_new">All New Words</option>
+                                    <option value="NWL">WORD LIST: NWL</option>
+                                    <option value="CSW">WORD LIST: CSW</option>
+                                    <option value="AW">WORD LIST: AW</option>
+                                    <option value="ALL" selected>WORD LIST: All</option>
+                                    <option value="csw_only">WORD LIST: CSW Only</option>
+                                    <option value="uniqueNWL">WORD LIST: NWL Uniques</option>
+                                    <option value="new_nwl">WORD LIST: New NWL Words</option>
+                                    <option value="new_csw">WORD LIST: New CSW Words</option>
+                                    <option value="new_added">WORD LIST: New AW Words</option>
+                                    <option value="all_new">WORD LIST: All New Words</option>
                                 </select>
                             </div>
                         </div>
@@ -5209,16 +5209,16 @@
                                     <option value="Z">Z</option>
                                 </select>
                                 <select id="random-dict" style="width: 155px;">
-                                    <option value="NWL">NWL (US)</option>
-                                    <option value="CSW" selected>CSW (Intl)</option>
-                                    <option value="added_words">AW</option>
-                                    <option value="ALL">All (Full)</option>
-                                    <option value="csw_only">CSW Only</option>
-                                    <option value="uniqueNWL">NWL Uniques</option>
-                                    <option value="new_nwl">New NWL Words</option>
-                                    <option value="new_csw">New CSW Words</option>
-                                    <option value="new_added">New AW Words</option>
-                                    <option value="all_new">All New Words</option>
+                                    <option value="NWL">WORD LIST: NWL (US)</option>
+                                    <option value="CSW" selected>WORD LIST: CSW (Intl)</option>
+                                    <option value="added_words">WORD LIST: AW</option>
+                                    <option value="ALL">WORD LIST: All (Full)</option>
+                                    <option value="csw_only">WORD LIST: CSW Only</option>
+                                    <option value="uniqueNWL">WORD LIST: NWL Uniques</option>
+                                    <option value="new_nwl">WORD LIST: New NWL Words</option>
+                                    <option value="new_csw">WORD LIST: New CSW Words</option>
+                                    <option value="new_added">WORD LIST: New AW Words</option>
+                                    <option value="all_new">WORD LIST: All New Words</option>
                                 </select>
                                 <button id="random-gen-btn">Generate Random Word</button>
                             </div>
@@ -5271,10 +5271,10 @@
                                         <option value="exact">Exact (Word & Inflections)</option>
                                     </select>
                                     <select id="reverse-dict-dict" class="reverse-dict-select" title="Dictionary Filter">
-                                        <option value="all" selected>All Dictionaries</option>
-                                        <option value="NWL">NWL</option>
-                                        <option value="CSW">CSW</option>
-                                        <option value="AW">Added Words (AW)</option>
+                                        <option value="all" selected>WORD LIST: All Dictionaries</option>
+                                        <option value="NWL">WORD LIST: NWL</option>
+                                        <option value="CSW">WORD LIST: CSW</option>
+                                        <option value="AW">WORD LIST: Added Words (AW)</option>
                                     </select>
                                     <select id="reverse-dict-length" class="reverse-dict-select" title="Filter by Letter Length">
                                         <option value="all" selected>All Lengths</option>
@@ -5354,7 +5354,18 @@
                         <div id="combo-scroll-container" class="combo-scroll-container">
                             <div class="tool-header">
                                 <h2>Combo Checker</h2>
-                                <p>Find connected words via MP and LIC, and explore connections using the MP Word Explorer.</p>
+                                <p>Find connected words via MP (Microprocedures) and LIC (Letters In Common), and explore connections using the MP Word Explorer.
+
+What is a Microprocedure (MP)?
+Microprocedures measure the exact number of small editing steps needed to turn one word into another (from 0MP to 3MP). The MP words shown in these tables are associations among existing words:
+• 0MP (Overlap/Extension): Words that align or extend directly (e.g., FERTILE → LITRE).
+• 1MP (Insertion, Deletion, or Relocation): Adding, removing, or shifting a letter (e.g., BONITO → BONIATO, CARPET → CAPET, or WASTRIE → ASTRIDE where W is dropped and D is inserted).
+• 2MP (Switch/Substitution): Replacing one letter with another (e.g., ATAXIES → ATAXIAS).
+
+Making Up Sequences to Find Words:
+Another way to help you is to make up sequences of letters to facilitate finding other sequences — sometimes the extremities of a word don't matter. For example, start with a made-up sequence like LIVEE (LIVE + E), then append the W at the end and reverse it to make the word WEEVIL. If making up LIVEE helps you to arrive at WEEVIL, then do it! You can make up any sequence that works for you!
+
+LIC (Letters In Common): The letters are there, but are they arranged in such a way so as to have both be present?</p>
                             </div>
 
                             <!-- Main Combo Tabs: Manual vs MP Explorer -->
@@ -5386,16 +5397,16 @@
                                                     <input type="search" id="combo-input" name="combo-query" placeholder="Enter letters to check..."
                                                         autocomplete="one-time-code" autocorrect="off" autocapitalize="characters" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="search">
                                                     <select id="combo-dict" style="min-width: 155px;">
-                                                        <option value="NWL">NWL (US)</option>
-                                                        <option value="CSW" selected>CSW (Intl)</option>
-                                                        <option value="added_words">AW</option>
-                                                        <option value="ALL">All (Full)</option>
-                                                        <option value="csw_only">CSW Only</option>
-                                                        <option value="uniqueNWL">NWL Uniques</option>
-                                                        <option value="new_nwl">New NWL Words</option>
-                                                        <option value="new_csw">New CSW Words</option>
-                                                        <option value="new_added">New AW Words</option>
-                                                        <option value="all_new">All New Words</option>
+                                                        <option value="NWL">WORD LIST: NWL (US)</option>
+                                                        <option value="CSW" selected>WORD LIST: CSW (Intl)</option>
+                                                        <option value="added_words">WORD LIST: AW</option>
+                                                        <option value="ALL">WORD LIST: All (Full)</option>
+                                                        <option value="csw_only">WORD LIST: CSW Only</option>
+                                                        <option value="uniqueNWL">WORD LIST: NWL Uniques</option>
+                                                        <option value="new_nwl">WORD LIST: New NWL Words</option>
+                                                        <option value="new_csw">WORD LIST: New CSW Words</option>
+                                                        <option value="new_added">WORD LIST: New AW Words</option>
+                                                        <option value="all_new">WORD LIST: All New Words</option>
                                                     </select>
                                                     <button id="combo-search-btn">Check</button>
                                                 </div>
@@ -5464,17 +5475,17 @@
                                                 <label class="combo-explorer-label">
                                                     <span>Dictionary:</span>
                                                     <select id="combo-explorer-dict" class="combo-explorer-select">
-                                                        <option value="NWL">NWL</option>
-                                                        <option value="CSW" selected>CSW</option>
-                                                        <option value="AW">AW</option>
-                                                        <option value="All">All</option>
-                                                        <option value="words_to_work_on">Words to Work on</option>
-                                                        <option value="csw_only">CSW Only</option>
-                                                        <option value="uniqueNWL">NWL Uniques</option>
-                                                        <option value="new_nwl">New NWL Words</option>
-                                                        <option value="new_csw">New CSW Words</option>
-                                                        <option value="new_added">New AW Words</option>
-                                                        <option value="all_new">All New Words</option>
+                                                        <option value="NWL">WORD LIST: NWL</option>
+                                                        <option value="CSW" selected>WORD LIST: CSW</option>
+                                                        <option value="AW">WORD LIST: AW</option>
+                                                        <option value="All">WORD LIST: All</option>
+                                                        <option value="words_to_work_on">WORD LIST: Words to Work on</option>
+                                                        <option value="csw_only">WORD LIST: CSW Only</option>
+                                                        <option value="uniqueNWL">WORD LIST: NWL Uniques</option>
+                                                        <option value="new_nwl">WORD LIST: New NWL Words</option>
+                                                        <option value="new_csw">WORD LIST: New CSW Words</option>
+                                                        <option value="new_added">WORD LIST: New AW Words</option>
+                                                        <option value="all_new">WORD LIST: All New Words</option>
                                                     </select>
                                                 </label>
                                                 <!-- Length Dropdown -->
@@ -5605,10 +5616,10 @@
                                 <input type="search" id="valid-input" name="valid-word-query" placeholder="Enter word to check..."
                                     autocomplete="one-time-code" autocorrect="off" autocapitalize="characters" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="search" style="width: 250px;">
                                 <select id="valid-dict" style="width: 140px;">
-                                    <option value="NWL">NWL (US)</option>
-                                    <option value="CSW">CSW (Intl)</option>
-                                    <option value="added_words">AW</option>
-                                    <option value="ALL" selected>All (Full)</option>
+                                    <option value="NWL">WORD LIST: NWL (US)</option>
+                                    <option value="CSW">WORD LIST: CSW (Intl)</option>
+                                    <option value="added_words">WORD LIST: AW</option>
+                                    <option value="ALL" selected>WORD LIST: All (Full)</option>
                                 </select>
                                 <button id="valid-check-btn">Validate</button>
                             </div>
@@ -5680,17 +5691,17 @@
                                         <option value="12">Min Word Length: 12</option>
                                     </select>
                                     <select id="sub-dict" style="width: 100%; height: 42px; padding: 0 12px; box-sizing: border-box; text-align-last: center;">
-                                        <option value="NWL">Dictionary: NWL (US)</option>
-                                        <option value="CSW" selected>Dictionary: CSW (Intl)</option>
-                                        <option value="added_words">Dictionary: AW</option>
-                                        <option value="ALL">Dictionary: All (Full)</option>
-                                        <option value="words_to_work_on">Dictionary: Words to Work on</option>
-                                        <option value="csw_only">Dictionary: CSW Only</option>
-                                        <option value="uniqueNWL">Dictionary: NWL Uniques</option>
-                                        <option value="new_nwl">Dictionary: New NWL Words</option>
-                                        <option value="new_csw">Dictionary: New CSW Words</option>
-                                        <option value="new_added">Dictionary: New AW Words</option>
-                                        <option value="all_new">Dictionary: All New Words</option>
+                                        <option value="NWL">WORD LIST: NWL (US)</option>
+                                        <option value="CSW" selected>WORD LIST: CSW (Intl)</option>
+                                        <option value="added_words">WORD LIST: AW</option>
+                                        <option value="ALL">WORD LIST: All (Full)</option>
+                                        <option value="words_to_work_on">WORD LIST: Words to Work on</option>
+                                        <option value="csw_only">WORD LIST: CSW Only</option>
+                                        <option value="uniqueNWL">WORD LIST: NWL Uniques</option>
+                                        <option value="new_nwl">WORD LIST: New NWL Words</option>
+                                        <option value="new_csw">WORD LIST: New CSW Words</option>
+                                        <option value="new_added">WORD LIST: New AW Words</option>
+                                        <option value="all_new">WORD LIST: All New Words</option>
                                     </select>
                                     <button id="sub-find-all-btn" class="primary-action" type="button" style="width: 100%; height: 42px; border-radius: 8px; cursor: pointer; white-space: nowrap;">🔍 Find All Words</button>
                                     <button id="sub-practice-btn" class="sub-practice-btn" type="button" style="width: 100%; height: 42px; border-radius: 8px; cursor: pointer; white-space: nowrap;">🎮 Practice</button>
@@ -5724,17 +5735,17 @@
                                         <option value="12">Min Word Length: 12</option>
                                     </select>
                                     <select id="sub-dict-random" style="width: 100%; height: 42px; padding: 0 12px; box-sizing: border-box; text-align-last: center;">
-                                        <option value="NWL">Dictionary: NWL (US)</option>
-                                        <option value="CSW" selected>Dictionary: CSW (Intl)</option>
-                                        <option value="added_words">Dictionary: AW</option>
-                                        <option value="ALL">Dictionary: All (Full)</option>
-                                        <option value="words_to_work_on">Dictionary: Words to Work on</option>
-                                        <option value="csw_only">Dictionary: CSW Only</option>
-                                        <option value="uniqueNWL">Dictionary: NWL Uniques</option>
-                                        <option value="new_nwl">Dictionary: New NWL Words</option>
-                                        <option value="new_csw">Dictionary: New CSW Words</option>
-                                        <option value="new_added">Dictionary: New AW Words</option>
-                                        <option value="all_new">Dictionary: All New Words</option>
+                                        <option value="NWL">WORD LIST: NWL (US)</option>
+                                        <option value="CSW" selected>WORD LIST: CSW (Intl)</option>
+                                        <option value="added_words">WORD LIST: AW</option>
+                                        <option value="ALL">WORD LIST: All (Full)</option>
+                                        <option value="words_to_work_on">WORD LIST: Words to Work on</option>
+                                        <option value="csw_only">WORD LIST: CSW Only</option>
+                                        <option value="uniqueNWL">WORD LIST: NWL Uniques</option>
+                                        <option value="new_nwl">WORD LIST: New NWL Words</option>
+                                        <option value="new_csw">WORD LIST: New CSW Words</option>
+                                        <option value="new_added">WORD LIST: New AW Words</option>
+                                        <option value="all_new">WORD LIST: All New Words</option>
                                     </select>
                                     <select id="sub-gen-mode" style="width: 100%; height: 42px; padding: 0 12px; box-sizing: border-box; text-align-last: center;">
                                         <option value="word" selected>Word of Max Length Guaranteed</option>
@@ -5827,16 +5838,16 @@
                                 </select>
 
                                 <select id="seq-dict" style="width: 155px;">
-                                    <option value="NWL">NWL (US)</option>
-                                    <option value="CSW" selected>CSW (Intl)</option>
-                                    <option value="added_words">AW</option>
-                                    <option value="ALL">All (Full)</option>
-                                    <option value="csw_only">CSW Only</option>
-                                    <option value="uniqueNWL">NWL Uniques</option>
-                                    <option value="new_nwl">New NWL Words</option>
-                                    <option value="new_csw">New CSW Words</option>
-                                    <option value="new_added">New AW Words</option>
-                                    <option value="all_new">All New Words</option>
+                                    <option value="NWL">WORD LIST: NWL (US)</option>
+                                    <option value="CSW" selected>WORD LIST: CSW (Intl)</option>
+                                    <option value="added_words">WORD LIST: AW</option>
+                                    <option value="ALL">WORD LIST: All (Full)</option>
+                                    <option value="csw_only">WORD LIST: CSW Only</option>
+                                    <option value="uniqueNWL">WORD LIST: NWL Uniques</option>
+                                    <option value="new_nwl">WORD LIST: New NWL Words</option>
+                                    <option value="new_csw">WORD LIST: New CSW Words</option>
+                                    <option value="new_added">WORD LIST: New AW Words</option>
+                                    <option value="all_new">WORD LIST: All New Words</option>
                                 </select>
 
                                 <select id="seq-length" style="width: 120px;">
@@ -5934,22 +5945,22 @@
                                     <option value="Z">Z</option>
                                 </select>
                                 <select id="list-type-filter" style="width: 190px;">
-                                    <option value="nwl" selected>NWL</option>
-                                    <option value="csw">CSW</option>
-                                    <option value="added">AW</option>
-                                    <option value="all_words">All</option>
-                                    <option value="csw_only">CSW Only</option>
-                                    <option value="nwl_likelihood">NWL Likelihood</option>
-                                    <option value="csw_likelihood">CSW Likelihood</option>
-                                    <option value="csw_only_likelihood">CSW Only Likelihood</option>
-                                    <option value="added_likelihood">AW Likelihood</option>
-                                    <option value="all_likelihood">All Likelihood</option>
-                                    <option value="uniques">NWL Uniques</option>
-                                    <option value="new_added">New AW Words</option>
-                                    <option value="new_nwl">New NWL Words</option>
-                                    <option value="new_csw">New CSW Words</option>
-                                    <option value="all_new">All New Words</option>
-                                    <option value="words_to_work_on">Words to Work on</option>
+                                    <option value="nwl" selected>WORD LIST: NWL</option>
+                                    <option value="csw">WORD LIST: CSW</option>
+                                    <option value="added">WORD LIST: AW</option>
+                                    <option value="all_words">WORD LIST: All</option>
+                                    <option value="csw_only">WORD LIST: CSW Only</option>
+                                    <option value="nwl_likelihood">WORD LIST: NWL Likelihood</option>
+                                    <option value="csw_likelihood">WORD LIST: CSW Likelihood</option>
+                                    <option value="csw_only_likelihood">WORD LIST: CSW Only Likelihood</option>
+                                    <option value="added_likelihood">WORD LIST: AW Likelihood</option>
+                                    <option value="all_likelihood">WORD LIST: All Likelihood</option>
+                                    <option value="uniques">WORD LIST: NWL Uniques</option>
+                                    <option value="new_added">WORD LIST: New AW Words</option>
+                                    <option value="new_nwl">WORD LIST: New NWL Words</option>
+                                    <option value="new_csw">WORD LIST: New CSW Words</option>
+                                    <option value="all_new">WORD LIST: All New Words</option>
+                                    <option value="words_to_work_on">WORD LIST: Words to Work on</option>
                                 </select>
                                 <select id="list-order-filter" style="width: 140px;">
                                     <option value="alphabetical" selected>Alphabetical</option>
@@ -5997,15 +6008,15 @@
                         <div class="work-on-control-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; padding: 0 4px; width: 100%; box-sizing: border-box;">
                             <div class="work-on-controls-group" style="display: flex; align-items: center; gap: 10px;">
                                 <select id="work-on-dict-filter" class="work-on-select" style="padding: 7px 14px; font-size: 0.88rem; font-weight: 600; border-radius: 6px; background: var(--input-bg); color: var(--text-primary); border: 1px solid var(--input-border);">
-                                    <option value="all" selected>All Lists</option>
-                                    <option value="NWL">NWL</option>
-                                    <option value="CSW">CSW</option>
-                                    <option value="AW">AW</option>
-                                    <option value="csw_only">CSW Only</option>
-                                    <option value="new_nwl">New NWL Words</option>
-                                    <option value="new_csw">New CSW Words</option>
-                                    <option value="new_added">New AW Words</option>
-                                    <option value="all_new">All New Words</option>
+                                    <option value="all" selected>WORD LIST: All Lists</option>
+                                    <option value="NWL">WORD LIST: NWL</option>
+                                    <option value="CSW">WORD LIST: CSW</option>
+                                    <option value="AW">WORD LIST: AW</option>
+                                    <option value="csw_only">WORD LIST: CSW Only</option>
+                                    <option value="new_nwl">WORD LIST: New NWL Words</option>
+                                    <option value="new_csw">WORD LIST: New CSW Words</option>
+                                    <option value="new_added">WORD LIST: New AW Words</option>
+                                    <option value="all_new">WORD LIST: All New Words</option>
                                 </select>
                                 <button id="work-on-clear-btn" type="button" class="work-on-clear-button" style="padding: 7px 14px; font-size: 0.85rem; font-weight: 700; border-radius: 6px; background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.35); cursor: pointer; transition: all 0.2s;">Clear All Words</button>
                             </div>
@@ -6068,17 +6079,17 @@
                                     <option value="21">Len: 21</option>
                                 </select>
                                 <select id="unscramble-dict" style="width: 170px;">
-                                    <option value="NWL">NWL (US)</option>
-                                    <option value="CSW">CSW (Intl)</option>
-                                    <option value="added_words">AW</option>
-                                    <option value="ALL" selected>All (Full)</option>
-                                    <option value="csw_only">CSW Only</option>
-                                    <option value="uniqueNWL">NWL Uniques</option>
-                                    <option value="new_nwl">New NWL Words</option>
-                                    <option value="new_csw">New CSW Words</option>
-                                    <option value="new_added">New AW Words</option>
-                                    <option value="all_new">All New Words</option>
-                                    <option value="words_to_work_on">Words to Work on</option>
+                                    <option value="NWL">WORD LIST: NWL (US)</option>
+                                    <option value="CSW">WORD LIST: CSW (Intl)</option>
+                                    <option value="added_words">WORD LIST: AW</option>
+                                    <option value="ALL" selected>WORD LIST: All (Full)</option>
+                                    <option value="csw_only">WORD LIST: CSW Only</option>
+                                    <option value="uniqueNWL">WORD LIST: NWL Uniques</option>
+                                    <option value="new_nwl">WORD LIST: New NWL Words</option>
+                                    <option value="new_csw">WORD LIST: New CSW Words</option>
+                                    <option value="new_added">WORD LIST: New AW Words</option>
+                                    <option value="all_new">WORD LIST: All New Words</option>
+                                    <option value="words_to_work_on">WORD LIST: Words to Work on</option>
                                 </select>
                                 <div class="unscramble-must-have-group">
                                     <select id="unscramble-must-have">
@@ -7977,13 +7988,11 @@
                         <button class="faq-nav-link" data-target="faq-year-launched">In what year was Morpheme launched?</button>
                         <button class="faq-nav-link" data-target="faq-meaning-morpheme">What does Morpheme mean?</button>
                         <button class="faq-nav-link" data-target="faq-all-words-highlights">What do the various highlights on the "All Words" table signify?</button>
-                        <button class="faq-nav-link" data-target="faq-bonus-words">How many points do Bonus Words give, and how does length affect the score?</button>
                         <button class="faq-nav-link" data-target="faq-rating-system">How does the rating system evaluate my performance and skill?</button>
                         <button class="faq-nav-link" data-target="faq-strategies">What are the distinct strategies for the different game types?</button>
                         <button class="faq-nav-link" data-target="faq-icons-flags">What do the different icons next to the flags mean?</button>
                         <button class="faq-nav-link" data-target="faq-game-formats">What are the different game Formats and what do they do?</button>
                         <button class="faq-nav-link" data-target="faq-solo-friends">Can I play Solo or With Friends?</button>
-                        <button class="faq-nav-link" data-target="faq-board-difficulty">What determines the difficulty level of a board?</button>
                         <button class="faq-nav-link" data-target="faq-user-profile">Is there a faster way to view a user’s profile?</button>
                         <button class="faq-nav-link" data-target="faq-unique-parameters">Why does the system generate unique parameters for each round?</button>
                         <button class="faq-nav-link" data-target="faq-mouse-hover">When I mouse over letters, other letters are being selected on the board.</button>
@@ -8002,7 +8011,6 @@
                         <button class="faq-nav-link" data-target="faq-zoom">The features seem to be oversized or undersized.</button>
                         <button class="faq-nav-link" data-target="faq-lobby-constant-parameters">How are the game buttons and constant parameters arranged in the Lobby?</button>
                         <button class="faq-nav-link" data-target="faq-active-rooms-guide">How do Active Rooms (Open Rooms, Closed Rooms, Spectating, Refresh, and My Rating) work in the Lobby?</button>
-                        <button class="faq-nav-link" data-target="faq-lobby-rating-search">How do I search or sort rooms by average rating in the Lobby?</button>
                         <button class="faq-nav-link" data-target="faq-lobby-music">What music is playing in the Lobby?</button>
                         <button class="faq-nav-link" data-target="faq-slide-neighboring-windows">It's difficult to slide over to neighboring windows in game rooms. Is there an easier way to do this?</button>
                         <button class="faq-nav-link" data-target="faq-date-format">How are the dates formatted throughout the app?</button>
@@ -8021,7 +8029,7 @@
                                 <a href="mailto:jeffbabiak@outlook.com" style="color: #60a5fa; font-weight: 700; text-decoration: underline; font-size: 0.95rem;">jeffbabiak@outlook.com</a>
                                 <button type="button" class="faq-copy-email-btn" onclick="copyFAQEmail(this)" style="background: rgba(var(--text-primary-rgb), 0.08); border: 1px solid rgba(var(--text-primary-rgb), 0.22); color: var(--text-primary); border-radius: 6px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">Copy Email</button>
                             </div>
-                            <p style="margin-top: 10px;">Also, my username here is</p>
+                            <p style="margin-top: 10px;">Also, my username here is:</p>
                             <p style="margin-top: 6px;"><strong>jeffb</strong></p>
                         </div>
                     </div>
@@ -8043,8 +8051,7 @@
                     <div class="faq-item" id="faq-difficulty-differences">
                         <div class="faq-question">What are the differences between Easy, Medium, and Hard, and why are they set up this way?</div>
                         <div class="faq-answer">
-                            <p>Board difficulty in Morpheme is mathematically driven by the <strong>Uniqueness Ratio</strong>—the proportion of scorable words on a board that belong to the "Unique" dictionary subsets (words found in only one major dictionary, e.g., in NWL but not CSW, or vice versa). Obscure tournament vocabulary is highly unique, whereas highly common words are shared across dictionaries.</p>
-                            <p style="margin-top: 10px;">By strictly filtering boards based on this ratio and controlling letter frequencies, the system guarantees distinct playing experiences:</p>
+                            <p>Board difficulty in Morpheme is currently determined using a dedicated text file containing the hardest words in the lexicon, by measuring what percentage of all the words on a board appear in that file.</p>
                             
                             <div class="difficulty-explanation-container" style="display: flex; flex-direction: column; gap: 15px; margin-top: 15px; margin-bottom: 15px;">
                                 <!-- Easy -->
@@ -8054,8 +8061,8 @@
                                         Easy Difficulty
                                     </h4>
                                     <p style="margin: 0; font-size: 0.85rem; line-height: 1.5; opacity: 0.9;">
-                                        <strong>Uniqueness Range:</strong> 0% – 15% on standard 4x4 boards (up to 34% on 6x8/Cube grids).<br>
-                                        <strong>Setup & Rationale:</strong> Engineered with high-density vowel and common consonant distributions. These boards favor standard, high-frequency vocabulary. Because almost all words are common and shared across lists, they are highly accessible, easy to spot, and perfectly suited for beginners or fast-paced casual play.
+                                        <strong>Difficult Words Percentage:</strong> 0% – 15% of all words on the board.<br>
+                                        <strong>Setup & Rationale:</strong> Generally speaking, if 0–15% of the words on a board are difficult, then at least 85% of the words are considered easy. This makes the board relatively accessible, familiar, and well suited for casual play or rapid scoring.
                                     </p>
                                 </div>
 
@@ -8066,8 +8073,8 @@
                                         Medium Difficulty
                                     </h4>
                                     <p style="margin: 0; font-size: 0.85rem; line-height: 1.5; opacity: 0.9;">
-                                        <strong>Uniqueness Range:</strong> 16% – 29% on standard 4x4 boards (35% – 49% on 6x8/Cube grids).<br>
-                                        <strong>Setup & Rationale:</strong> Uses balanced standard letter distributions. These boards offer the ultimate competitive sweet spot—blending highly familiar everyday words with a moderate sprinkling of dictionary-specific or tournament-grade anagrams to push intermediate players.
+                                        <strong>Difficult Words Percentage:</strong> 16% – 30% of all words on the board.<br>
+                                        <strong>Setup & Rationale:</strong> Blends everyday vocabulary with a noticeable share of tougher words (16–30%), offering a balanced competitive challenge for intermediate and experienced players.
                                     </p>
                                 </div>
 
@@ -8078,11 +8085,13 @@
                                         Hard Difficulty
                                     </h4>
                                     <p style="margin: 0; font-size: 0.85rem; line-height: 1.5; opacity: 0.9;">
-                                        <strong>Uniqueness Range:</strong> 30% – 100% on standard 4x4 boards (50%+ on 6x8/Cube grids).<br>
-                                        <strong>Setup & Rationale:</strong> Generated using sparse letter frequencies and rare letter sets (incorporating tougher combinations like Z, X, J, K, etc.). These boards demand extensive specialized vocabulary and advanced anagram-scanning skills, populating the grid with complex roots, affixes, and rare tournament-exclusive words.
+                                        <strong>Difficult Words Percentage:</strong> 31%+ of all words on the board.<br>
+                                        <strong>Setup & Rationale:</strong> With 31% or more of the board's words drawn from the hardest-words list, these grids demand deep specialized vocabulary and advanced pattern recognition.
                                     </p>
                                 </div>
                             </div>
+
+                            <p style="margin-top: 10px;"><strong>Future Transition to Objective Tally Divisions:</strong> Once the userbase has played enough rounds to develop the tally file into an objective categorization of words—sectioned into appropriate divisions based on how often words are actually found—the developer will toggle a switch to use the tally file rather than the static text file to determine the threshold of a word’s true difficulty.</p>
                         </div>
                     </div>
                     <!-- Q0 -->
@@ -8114,7 +8123,7 @@
                                     <strong>Bonus
                                         Word</strong>.
                                     Successfully
-                                    finding this word awards you an extra point premium equal to its letter length (in addition to its base score).
+                                    finding this word awards you an extra point premium equal to its letter length (in addition to its true base score or its dynamically-changing score based on the division the word belongs to).
                                 </li>
                                 <li><span class="faq-highlight blue">Vibrant Blue</span> - Words you personally discovered during the round, or the words another player found if a username is selected.</li>
                                 <li><span class="faq-highlight gold">Golden Yellow</span> -
@@ -8140,15 +8149,6 @@
                         </div>
                     </div>
 
-                    <!-- Bonus Word Scoring FAQ -->
-                    <div class="faq-item" id="faq-bonus-words">
-                        <div class="faq-question">How many points do Bonus Words give, and how does length affect the score?</div>
-                        <div class="faq-answer">
-                            <p>Every board features a single hidden <strong>Bonus Word</strong>. Uncovering it grants a massive points boost! The score is calculated by taking the word's <strong>base game score</strong> (or dynamic division point value) and adding a <strong>Bonus Word Premium equal to the exact letter length</strong> of the word (for example, finding an 8-letter bonus word awards its 9 base points + 8 bonus premium = 17 points).</p>
-                            <p style="margin-top: 12px; line-height: 1.5;">To view the complete point values, bonus word scoring, and dynamic division point value designations for every letter length, visit <strong>Word Charts</strong> in the <strong>Tools</strong> tab.</p>
-                        </div>
-                    </div>
-
                     <!-- Q2 -->
                     <div class="faq-item" id="faq-rating-system">
                         <div class="faq-question">How does the rating system evaluate my
@@ -8165,16 +8165,7 @@
                             </p>
 
                             <p><strong>1. The Expected Score</strong><br>
-                                At the conclusion of each round, the server calculates a
-                                tailored "Expected Score"
-                                for
-                                you. This target represents your fair share of the points based
-                                on your current
-                                rating
-                                relative to your opponents. Masters are naturally expected to
-                                achieve higher scores,
-                                while
-                                newcomers have a more accessible performance baseline.</p>
+                                At the conclusion of each round, the server calculates a tailored "Expected Score" for you based on the score at which you would have received 0 points for your performance. This target represents your fair share of the points based on your current rating relative to your opponents. Masters are naturally expected to achieve higher scores, while newcomers have a more accessible performance baseline.</p>
 
                             <p><strong>2. Room Stability & Population</strong><br>
                                 The integrity of your rating is bolstered by the number of
@@ -8274,7 +8265,7 @@
                             </ul>
                             <p><strong>Device Controls & Mobile Word Entry:</strong></p>
                             <ul>
-                                <li><strong>📱 Mobile Devices (Individual Letter Tapping):</strong> On smartphones and tablets, swiping across tiles is not applicable. <strong>Users must individually tap on each letter tile</strong> one by one to spell out words into the text input box. The prominent, full-width emerald <strong>Enter</strong> button is positioned directly above the input row for rapid submissions. Alongside the input box sits the blue <strong>Shuffle</strong> button, which rearranges the dealt letters into random permutations to give you a fresh visual angle and spark new word discoveries.</li>
+                                <li><strong>📱 Mobile Devices (Individual Letter Tapping):</strong> On smartphones and tablets, swiping across tiles is not applicable. <strong>Users must individually tap on each letter tile</strong> one by one to spell out words into the text input box. The prominent, full-width emerald <strong>Enter</strong> button is positioned directly above the input row for rapid submissions. The blue <strong>Shuffle</strong> button sits in the timer bar on the right, allowing you to rearrange the dealt letters into random permutations for a fresh visual angle to spark new word discoveries.</li>
                                 <li><strong>💻 Desktop & Laptop Devices:</strong> Players can either click letter tiles with a mouse/trackpad or simply type words directly using the physical keyboard and press the keyboard's <kbd>Enter</kbd> key. You can also click the on-screen <strong>Shuffle</strong> button (or press the keyboard shuffle shortcut) to reorder the tiles.</li>
                             </ul>
                         </div>
@@ -8322,18 +8313,16 @@
                             <p><strong>Normal (66%):</strong> The standard gameplay experience where everything is
                                 balanced for classic play.</p>
                             <p><strong>Checkerboard (12%):</strong> Alternates vowels and consonants along rows or columns. This rhythmic layout mirrors the common phonetic construction of words (consonant-vowel-consonant-vowel), occasionally interspersed with adjacent consonants or vowels to mimic natural orthographic patterns.</p>
-                            <p><strong>Equality Freq (4%):</strong> Generates balanced, high-word-count boards (200+) using an equalized letter frequency where vowels have a weight of 700, rare consonants (J, Q, X, Z) have a weight of 25, and all other letters have a weight of 413, without using the Word Soup embedding method. By flattening the frequency weights, less-likely letters have a more equal chance of appearing, making word discovery more difficult.</p>
+                            <p><strong>Equality Freq (4%):</strong> Generates balanced, high-word-count boards using an equalized letter frequency where vowels have a weight of 700, rare consonants (J, Q, X, Z) have a weight of 25, and all other letters have a weight of 413, without using the Word Soup embedding method. By flattening the frequency weights, less-likely letters have a more equal chance of appearing, making word discovery more difficult.</p>
                             <p><strong>Bounce (2%):</strong> Colorful glossy balls bounce around the board, partially obscuring letters temporarily to test your memory and speed as you spot words. This format features three distinct speed levels: <strong>1x</strong> (slow, gentle bouncing), <strong>2x</strong> (moderate speed), and <strong>3x</strong> (extremely fast motion, requiring split-second recognition and recall).</p>
                             <p><strong>Density (2%):</strong> A high-contrast visual format where tiles reflect their
                                 "lexical weight." Tiles are shaded in grayscale based on how many words pass through
                                 them. <strong>Darker tiles</strong> indicate high-density letters that are part of many
-                                possible words, while <strong>lighter tiles</strong> have lower connectivity. In
-                                dynamic rounds, these shades shift as words are discovered!</p>
-                            <p><strong>[Letter] Mania (2%):</strong> Features a high concentration of a single designated letter on the board (e.g., "S" Mania). The target letter occupies 33% or more of all board tiles for common letters, or 20% or more for rare consonants. This letter changes each round, creating a focused board where words containing it are prominent.</p>
-                            <p><strong>Penalty (2%):</strong> Exercise caution! Any sequence found on the board that
-                                is NOT in the dictionary results in a <strong>3-point deduction</strong>.</p>
+                                possible words, while <strong>lighter tiles</strong> have lower connectivity. Each tile is dynamic in the sense that as one word is found, all tiles using those letters shift one shade closer to white. Once a tile becomes white, you do not need to pay attention to it anymore.</p>
+                            <p><strong>[Letter] Mania (2%):</strong> Features a high concentration of a single designated letter on the board (e.g., "S" Mania). The target letter occupies 33% or more of all board tiles for common letters, or 20% or more for rare consonants. This letter changes each time, creating a focused board where words containing it are prominent.</p>
+                            <p><strong>Penalty (2%):</strong> Exercise caution! Any sequence found on the board that is NOT in the dictionary results in a <strong>3-point deduction</strong>, provided the sequence is at least the <strong>"Min"</strong> word length indicated in the Spinner Set (or larger). If you enter a 2-letter sequence, the system will not take away points.</p>
                             <p><strong>Either/Or (2%):</strong> Exactly one tile on the board contains two possible
-                                letters (e.g., C/H). Words utilizing either of these letters receive a <strong>+3
+                                letters—always one consonant and one vowel (e.g., R/E). Words utilizing either of these letters receive a <strong>+3
                                     point bonus</strong>. When playing, the game determines which letter you
                                 intended based on where you touch the tile or the word you type.</p>
                             <p><strong>Bonus Letter (2%):</strong> One letter on the board is highlighted in a
@@ -8342,7 +8331,7 @@
                             <p><strong>Valued Letters (2%):</strong> Each letter has a custom numerical point value
                                 (e.g., Q=10, E=1). Word scores are the sum of their letter values.</p>
                             <p><strong>Rotation (2%):</strong> A purely visual challenge! Every 4 seconds, the
-                                letters on the board rotate randomly by 90, 180, or 270 degrees, testing your spatial
+                                letters on the board rotate randomly by 0 degrees (no rotation at all), 90, 180, or 270 degrees, testing your spatial
                                 awareness and ability to recognize words from different angles!</p>
                             <p><strong>Double (1%):</strong> An electrifying multiplier format! All rating gains and losses at the end of the round are multiplied by two. <strong>THIS, AND TRIPLE, IS THE ONLY TIME A RATING CHANGE CAN EXTEND BEYOND THE LIMITS OF -16 AND +16.</strong> The highest and lowest rating change possible is +32 and -32.</p>
                             <p><strong>Triple (1%):</strong> The ultimate high-stakes format! All rating gains and losses at the end of the round are multiplied by three. <strong>THIS, AND DOUBLE, IS THE ONLY TIME A RATING CHANGE CAN EXTEND BEYOND THE LIMITS OF -16 AND +16.</strong> The highest and lowest rating change possible is +48 and -48.</p>
@@ -8356,34 +8345,11 @@
                         </div>
                     </div>
 
-                    <!-- Q6 -->
-                    <div class="faq-item" id="faq-board-difficulty">
-                        <div class="faq-question">What determines the difficulty level of a
-                            board?</div>
-                        <div class="faq-answer">
-                            <p>Board difficulty is scientifically determined by the ratio of
-                                obscure or complex
-                                words to
-                                common vocabulary. If over 75% to 80% of the possible words are
-                                statistically
-                                difficult
-                                to
-                                uncover, the board is classified as <strong>Difficult</strong>.
-                                Conversely, if 80%
-                                to
-                                90% of the
-                                words
-                                are common and easily found, the board is considered
-                                <strong>Easy</strong>.
-                            </p>
-                        </div>
-                    </div>
-
                     <!-- Q7 -->
                     <div class="faq-item" id="faq-user-profile">
                         <div class="faq-question">Is there a faster way to view a user’s profile?</div>
                         <div class="faq-answer">
-                            <p>Indeed. Simply click the colored rating square next to any username to evoke a <strong>Mini Profile</strong>. This provides a brief overview of their statistics. Clicking <strong>Full Profile</strong> in the mini-profile leads directly to their full profile in <strong>Profile</strong> in the top menu.</p>
+                            <p>Yes! Clicking or tapping either a player’s <strong>username</strong> or the <strong>colored rating square</strong> next to it—whether in the Lobby's Active Rooms, in-game Players list, Chat, Leaderboards, or the Forum—immediately opens their <strong>Mini Profile</strong> with a quick snapshot of their stats and rating. From there, clicking <strong>Full Profile</strong> takes you directly to their complete profile page (where you can also add them as a friend, send a message, or browse their full history).</p>
                         </div>
                     </div>
 
@@ -8431,17 +8397,22 @@
                     <div class="faq-item" id="faq-combo-checker">
                         <div class="faq-question">What is the "Combo Checker" in the Tools tab?</div>
                         <div class="faq-answer">
-                            <p>The <strong>Combo Checker</strong> is an advanced analytical discovery tool designed to map the connectivity between words using a precise lexicographical metric known as a <strong>Microprocedure (MP)</strong>. Rather than relying on simplified approximations ("ELI5"), Morpheme utilizes Microprocedures to provide players with a formal, mathematical framework for discovering high-scoring word transitions and board combinations.</p>
+                            <p>The <strong>Combo Checker</strong> is an advanced analytical discovery tool designed to map the connectivity between words using a precise lexicographical metric known as a <strong>Microprocedure (MP)</strong>, alongside <strong>Letters In Common (LIC)</strong>. It is organized into two main tabs: <strong>Manual</strong> and <strong>MP Explorer</strong>.</p>
                             
-                            <p><strong>Summary &amp; Reasoning for Microprocedures:</strong> In competitive grid word play, finding optimal word paths depends on recognizing structural morpheme relationships. Microprocedures measure the exact number of atomic editing manoeuvres required to transform one valid word into another. By quantifying connectivity from <strong>0MP to 3MP</strong>, the Combo Checker enables players to quickly identify related words, practice pattern recognition, and execute complex board maneuvers.</p>
-
-                            <p><strong>Connectivity Rules &amp; MP Manoeuvres:</strong> The Combo Checker evaluates word relationships by calculating structural distance across five specific types of Microprocedures:</p>
+                            <p><strong>Manual Tab:</strong> The <strong>Manual</strong> tab is where you enter any specific word to inspect its connected words (MP and LIC) from your chosen word list. Microprocedures measure the exact number of atomic editing manoeuvres required to transform one valid word into another (from <strong>0MP to 3MP</strong>):</p>
                             <ul style="margin-top: 8px; margin-bottom: 12px; padding-left: 20px; line-height: 1.6;">
                                 <li><strong>0MP (Zero Microprocedures / Pure Extensions &amp; Alignments):</strong> Occurs when two words share an identical base sequence, pure prefix/suffix extensions, or extremity overlaps where no internal structural changes occur. <em>Example:</em> <code>FERTILE</code> &rarr; <code>LITRE</code> (overlap alignment).</li>
                                 <li><strong>Insertions (1 MP):</strong> Adding a single interior letter into a word structure. <em>Example:</em> <code>BONITO</code> &rarr; <code>BONIATO</code> (inserting an <code>A</code> counts as 1 MP).</li>
                                 <li><strong>Deletions / Removals (1 MP):</strong> Removing a single letter from within a word structure. <em>Examples:</em> <code>BONIATO</code> &rarr; <code>BONITO</code> (removing <code>A</code> counts as 1 MP) or <code>CARPET</code> &rarr; <code>CAPET</code> (removing <code>R</code> counts as 1 MP).</li>
                                 <li><strong>Relocations / Transpositions (1 MP):</strong> Reordering or shifting character positions within a sequence. Note that sometimes the extremities don't matter — in <code>WASTRIE</code> &rarr; <code>ASTRIDE</code>, the <code>W</code> at the front is dropped and a <code>D</code> is inserted, which counts as 1 MP. Another example: <code>SUBRACE</code> &rarr; <code>RUBACE</code> (rearranging letter positions counts as 1 MP).</li>
                                 <li><strong>Switches / Substitutions (2 MP):</strong> Replacing a specific letter at a given position with a different letter requires 1 deletion plus 1 insertion, totaling 2 MP. <em>Example:</em> <code>ATAXIES</code> &rarr; <code>ATAXIAS</code> (switching <code>E</code> to <code>A</code> counts as 2 MP).</li>
+                            </ul>
+
+                            <p><strong>MP Explorer Tab:</strong> The <strong>MP Explorer</strong> tab lets you browse and discover word pairs across an entire word list and letter length without needing to type a word first. You can filter and customize results using its dropdown menus:</p>
+                            <ul style="margin-top: 8px; margin-bottom: 12px; padding-left: 20px; line-height: 1.6;">
+                                <li><strong>Difference (All, 0, 1, 2, 3):</strong> Filters results by the difference in letter length between the starting word and the connected combo word.</li>
+                                <li><strong>MP Value (0 MP, All, 1 MP, 2 MP, 3 MP):</strong> Selects the exact Microprocedure distance between the connected words (or shows all MP distances from 0 to 3).</li>
+                                <li><strong>Direction (Both, Forwards, Backwards):</strong> Controls whether matching connections are searched reading forwards, backwards (reversed), or in both directions.</li>
                             </ul>
                         </div>
                     </div>
@@ -8452,10 +8423,10 @@
                         <div class="faq-answer">
                             <p>Boards are generated using a multi-stage background process to ensure a fair, competitive, and lag-free experience:</p>
                             <ul>
-                                <li><strong>1. Parameter Roll:</strong> The system rolls for dictionary (NWL/CSW), difficulty, target word count range, and board format based on specific weighted probabilities.</li>
+                                <li><strong>1. Parameter Roll:</strong> The system rolls for dictionary, difficulty, target word count range, and board format based on specific weighted probabilities.</li>
                                 <li><strong>2. The 'Word Soup' Pool:</strong> It loads the selected dictionary and creates a pool of valid words between 5 and 10 letters long, strictly filtering out any words ending in 'ING' or 'INGS' to let those emerge naturally.</li>
                                 <li><strong>3. Embedding the Soup:</strong> The generator attempts to snake as many words from the filtered pool (~45 words) as possible into the grid, filling empty spaces to create a rich environment.</li>
-                                <li><strong>4. Bonus Word Guarantee:</strong> It selects a specific Bonus Word matching the length determined by the parameters (or your custom settings in Solo mode). It then "stamps" this word onto the board, overwriting letters along a random path to guarantee its presence.</li>
+                                <li><strong>4. Bonus Word Guarantee:</strong> It selects a specific Bonus Word matching the length determined by the parameters (or your custom settings in Solo mode). The last word of those ~45 words snaked onto the board is the Bonus Word, as it is stamped onto the board last to guarantee it will always be present on the board.</li>
                                 <li><strong>5. Smart Random Fill:</strong> Any remaining empty cells are filled with random letters based on optimized English frequency distributions. In Medium and Hard modes, the system actively blocks letter placements that would accidentally form 'I-N-G' sequences.</li>
                                 <li><strong>6. Post-Solve Verification:</strong> Because random filling creates accidental extra words, the server runs an authoritative solver to count <em>every</em> valid word on the board. If the count falls outside the target range (meaning we broke too many words or created too many), it discards the board and retries up to 5 times.</li>
                             </ul>
@@ -8480,7 +8451,7 @@
                                 <li><strong>Clicking on a cell under Players</strong> not only pops up the user’s notepad (all the words the user found), it also highlights blue all the words under All Words that they found as well.</li>
                                 <li><strong>Clicking on a word under All Words</strong> during intermission highlights all the users under Players who found it a golden color.</li>
                                 <li><strong>Clicking on a letter on board</strong> during intermission displays all the words that use that letter under All Words.</li>
-                                <li><strong>Clicking on the colored square</strong> next to a username displays a mini-profile of the user.</li>
+                                <li><strong>Clicking on a user’s point value during intermission</strong> displays all the words they got in blue under All Words.</li>
                                 <li><strong>Clicking on the Spinner Set</strong> displays more information about the likelihoods and meaning of each Spinner.</li>
                             </ol>
                         </div>
@@ -8591,8 +8562,8 @@
                         <div class="faq-answer">
                             <p>When you click on any word in <strong>Tools</strong> (such as within Lists, Words to Work on, Sequence, Subanagrams, or Unscramble) to view its definition popup, three quick-action shortcut links appear in the footer below the divider line:</p>
                             <ul style="margin-top: 8px; margin-bottom: 12px; padding-left: 20px; line-height: 1.6;">
-                                <li><strong>CC (Combo Checker):</strong> Located in the bottom-left corner. Clicking <strong>CC</strong> automatically takes you to the <strong>Combo Checker</strong> tool and submits the word to analyze its connected words, Microprocedures (MP), and letter-intersection combinations. Your exact scroll position and place in the previous tool are preserved so you return right where you left off.</li>
-                                <li><strong>FC (Find Count):</strong> Located in the center between CC and ADD. Clicking <strong>FC</strong> takes you to the <strong>Find Count</strong> tool and automatically enters the word to search its global historical find count and the 10 most recent players who discovered it. Your previous place and scroll position in Tools are seamlessly preserved when you return.</li>
+                                <li><strong>CC (Combo Checker):</strong> Located in the bottom-left corner. Clicking <strong>CC</strong> automatically takes you to the <strong>Combo Checker</strong> tool and submits the word to analyze its connected words, Microprocedures (MP), and letter-intersection combinations. Your exact scroll position and place are preserved, so pressing <strong>Back</strong> takes you right back to where you were.</li>
+                                <li><strong>FC (Find Count):</strong> Located in the center between CC and ADD. Clicking <strong>FC</strong> takes you to the <strong>Find Count</strong> tool and automatically enters the word to search its global historical find count and the 10 most recent players who discovered it. Your previous place and scroll position are preserved, so pressing <strong>Back</strong> takes you right back to where you were.</li>
                                 <li><strong>ADD:</strong> Located in the bottom-right corner. Clicking <strong>ADD</strong> adds the word directly to your personal <strong>"Words to Work on"</strong> list. Once added, a green <strong>"ADDED"</strong> confirmation badge displays next to it. If the word is already on your Words to Work on list, the ADD link is not shown.</li>
                             </ul>
                         </div>
@@ -8621,127 +8592,127 @@
                                 <li><strong>Intermission Board Highlighting:</strong> Selecting a word on the <em>All Words</em> table during intermission highlights the exact tile path on the grid (e.g. all 5 tiles for <code>Q + U + A + I + L</code> light up when the adjacent <code>U</code> is used).</li>
                             </ul>
 
-                            <div style="margin-top: 15px; margin-bottom: 10px; font-weight: 700; color: #a5b4fc; font-size: 0.95rem;">
-                                Board Grid Example & 4 Possible Pathing Demonstrations:
+                            <div class="faq-qu-subtitle">
+                                Board Grid Example &amp; 4 Possible Pathing Demonstrations:
                             </div>
 
-                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-top: 10px; margin-bottom: 15px;">
+                            <div class="faq-qu-grid">
                                 <!-- Board 1: QANAT -->
-                                <div style="background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(165, 180, 252, 0.2); border-radius: 10px; padding: 12px; text-align: center;">
-                                    <div style="font-weight: 700; font-size: 0.85rem; color: var(--text-primary); margin-bottom: 8px;">Pathing 1: QANAT</div>
-                                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; max-width: 180px; margin: 0 auto 10px auto;">
+                                <div class="faq-qu-card">
+                                    <div class="faq-qu-card-title">Pathing 1: QANAT</div>
+                                    <div class="faq-qu-tiles">
                                         <!-- Row 1 -->
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">I</div>
-                                        <div style="background: rgba(16, 185, 129, 0.35); border: 1px solid #10b981; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">N</div>
-                                        <div style="background: rgba(16, 185, 129, 0.35); border: 1px solid #10b981; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">QU</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">C</div>
+                                        <div class="faq-qu-tile">I</div>
+                                        <div class="faq-qu-tile faq-qu-tile-green">N</div>
+                                        <div class="faq-qu-tile faq-qu-tile-green">QU</div>
+                                        <div class="faq-qu-tile">C</div>
                                         <!-- Row 2 -->
-                                        <div style="background: rgba(16, 185, 129, 0.35); border: 1px solid #10b981; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">A</div>
-                                        <div style="background: rgba(16, 185, 129, 0.35); border: 1px solid #10b981; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">A</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">U</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">C</div>
+                                        <div class="faq-qu-tile faq-qu-tile-green">A</div>
+                                        <div class="faq-qu-tile faq-qu-tile-green">A</div>
+                                        <div class="faq-qu-tile">U</div>
+                                        <div class="faq-qu-tile">C</div>
                                         <!-- Row 3 -->
-                                        <div style="background: rgba(16, 185, 129, 0.35); border: 1px solid #10b981; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">T</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">I</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">L</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">I</div>
+                                        <div class="faq-qu-tile faq-qu-tile-green">T</div>
+                                        <div class="faq-qu-tile">I</div>
+                                        <div class="faq-qu-tile">L</div>
+                                        <div class="faq-qu-tile">I</div>
                                         <!-- Row 4 -->
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">C</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">C</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">E</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">R</div>
+                                        <div class="faq-qu-tile">C</div>
+                                        <div class="faq-qu-tile">C</div>
+                                        <div class="faq-qu-tile">E</div>
+                                        <div class="faq-qu-tile">R</div>
                                     </div>
-                                    <div style="font-family: monospace; font-size: 0.78rem; color: #a5b4fc; font-weight: 600;">
+                                    <div class="faq-qu-caption">
                                         1. Q + A + N + A + T = QANAT
                                     </div>
                                 </div>
 
                                 <!-- Board 2: INQUIRE -->
-                                <div style="background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(165, 180, 252, 0.2); border-radius: 10px; padding: 12px; text-align: center;">
-                                    <div style="font-weight: 700; font-size: 0.85rem; color: var(--text-primary); margin-bottom: 8px;">Pathing 2: INQUIRE</div>
-                                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; max-width: 180px; margin: 0 auto 10px auto;">
+                                <div class="faq-qu-card">
+                                    <div class="faq-qu-card-title">Pathing 2: INQUIRE</div>
+                                    <div class="faq-qu-tiles">
                                         <!-- Row 1 -->
-                                        <div style="background: rgba(99, 102, 241, 0.35); border: 1px solid #6366f1; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">I</div>
-                                        <div style="background: rgba(99, 102, 241, 0.35); border: 1px solid #6366f1; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">N</div>
-                                        <div style="background: rgba(99, 102, 241, 0.35); border: 1px solid #6366f1; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">QU</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">C</div>
+                                        <div class="faq-qu-tile faq-qu-tile-indigo">I</div>
+                                        <div class="faq-qu-tile faq-qu-tile-indigo">N</div>
+                                        <div class="faq-qu-tile faq-qu-tile-indigo">QU</div>
+                                        <div class="faq-qu-tile">C</div>
                                         <!-- Row 2 -->
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">A</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">A</div>
-                                        <div style="background: rgba(99, 102, 241, 0.35); border: 1px solid #6366f1; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">U</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">C</div>
+                                        <div class="faq-qu-tile">A</div>
+                                        <div class="faq-qu-tile">A</div>
+                                        <div class="faq-qu-tile faq-qu-tile-indigo">U</div>
+                                        <div class="faq-qu-tile">C</div>
                                         <!-- Row 3 -->
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">T</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">I</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">L</div>
-                                        <div style="background: rgba(99, 102, 241, 0.35); border: 1px solid #6366f1; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">I</div>
+                                        <div class="faq-qu-tile">T</div>
+                                        <div class="faq-qu-tile">I</div>
+                                        <div class="faq-qu-tile">L</div>
+                                        <div class="faq-qu-tile faq-qu-tile-indigo">I</div>
                                         <!-- Row 4 -->
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">C</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">C</div>
-                                        <div style="background: rgba(99, 102, 241, 0.35); border: 1px solid #6366f1; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">E</div>
-                                        <div style="background: rgba(99, 102, 241, 0.35); border: 1px solid #6366f1; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">R</div>
+                                        <div class="faq-qu-tile">C</div>
+                                        <div class="faq-qu-tile">C</div>
+                                        <div class="faq-qu-tile faq-qu-tile-indigo">E</div>
+                                        <div class="faq-qu-tile faq-qu-tile-indigo">R</div>
                                     </div>
-                                    <div style="font-family: monospace; font-size: 0.78rem; color: #a5b4fc; font-weight: 600;">
+                                    <div class="faq-qu-caption">
                                         2. I + N + Q + U + I + R + E = INQUIRE
                                     </div>
                                 </div>
 
                                 <!-- Board 3: QUAIL (4 Tiles - QU Tile) -->
-                                <div style="background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(165, 180, 252, 0.2); border-radius: 10px; padding: 12px; text-align: center;">
-                                    <div style="font-weight: 700; font-size: 0.85rem; color: var(--text-primary); margin-bottom: 8px;">Pathing 3: QUAIL (4 Tiles)</div>
-                                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; max-width: 180px; margin: 0 auto 10px auto;">
+                                <div class="faq-qu-card">
+                                    <div class="faq-qu-card-title">Pathing 3: QUAIL (4 Tiles)</div>
+                                    <div class="faq-qu-tiles">
                                         <!-- Row 1 -->
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">I</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">N</div>
-                                        <div style="background: rgba(245, 158, 11, 0.35); border: 1px solid #f59e0b; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">QU</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">C</div>
+                                        <div class="faq-qu-tile">I</div>
+                                        <div class="faq-qu-tile">N</div>
+                                        <div class="faq-qu-tile faq-qu-tile-amber">QU</div>
+                                        <div class="faq-qu-tile">C</div>
                                         <!-- Row 2 -->
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">A</div>
-                                        <div style="background: rgba(245, 158, 11, 0.35); border: 1px solid #f59e0b; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">A</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">U</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">C</div>
+                                        <div class="faq-qu-tile">A</div>
+                                        <div class="faq-qu-tile faq-qu-tile-amber">A</div>
+                                        <div class="faq-qu-tile">U</div>
+                                        <div class="faq-qu-tile">C</div>
                                         <!-- Row 3 -->
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">T</div>
-                                        <div style="background: rgba(245, 158, 11, 0.35); border: 1px solid #f59e0b; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">I</div>
-                                        <div style="background: rgba(245, 158, 11, 0.35); border: 1px solid #f59e0b; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">L</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">I</div>
+                                        <div class="faq-qu-tile">T</div>
+                                        <div class="faq-qu-tile faq-qu-tile-amber">I</div>
+                                        <div class="faq-qu-tile faq-qu-tile-amber">L</div>
+                                        <div class="faq-qu-tile">I</div>
                                         <!-- Row 4 -->
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">C</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">C</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">E</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">R</div>
+                                        <div class="faq-qu-tile">C</div>
+                                        <div class="faq-qu-tile">C</div>
+                                        <div class="faq-qu-tile">E</div>
+                                        <div class="faq-qu-tile">R</div>
                                     </div>
-                                    <div style="font-family: monospace; font-size: 0.78rem; color: #a5b4fc; font-weight: 600;">
+                                    <div class="faq-qu-caption">
                                         3. (QU) + A + I + L = QUAIL
                                     </div>
                                 </div>
 
                                 <!-- Board 4: QUAIL (5 Tiles - Q + Adjacent U) -->
-                                <div style="background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(165, 180, 252, 0.2); border-radius: 10px; padding: 12px; text-align: center;">
-                                    <div style="font-weight: 700; font-size: 0.85rem; color: var(--text-primary); margin-bottom: 8px;">Pathing 4: QUAIL (5 Tiles)</div>
-                                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; max-width: 180px; margin: 0 auto 10px auto;">
+                                <div class="faq-qu-card">
+                                    <div class="faq-qu-card-title">Pathing 4: QUAIL (5 Tiles)</div>
+                                    <div class="faq-qu-tiles">
                                         <!-- Row 1 -->
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">I</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">N</div>
-                                        <div style="background: rgba(236, 72, 153, 0.35); border: 1px solid #ec4899; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">QU</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">C</div>
+                                        <div class="faq-qu-tile">I</div>
+                                        <div class="faq-qu-tile">N</div>
+                                        <div class="faq-qu-tile faq-qu-tile-pink">QU</div>
+                                        <div class="faq-qu-tile">C</div>
                                         <!-- Row 2 -->
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">A</div>
-                                        <div style="background: rgba(236, 72, 153, 0.35); border: 1px solid #ec4899; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">A</div>
-                                        <div style="background: rgba(236, 72, 153, 0.35); border: 1px solid #ec4899; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">U</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">C</div>
+                                        <div class="faq-qu-tile">A</div>
+                                        <div class="faq-qu-tile faq-qu-tile-pink">A</div>
+                                        <div class="faq-qu-tile faq-qu-tile-pink">U</div>
+                                        <div class="faq-qu-tile">C</div>
                                         <!-- Row 3 -->
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">T</div>
-                                        <div style="background: rgba(236, 72, 153, 0.35); border: 1px solid #ec4899; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">I</div>
-                                        <div style="background: rgba(236, 72, 153, 0.35); border: 1px solid #ec4899; color: #fff; padding: 8px 4px; border-radius: 4px; font-weight: 800; font-size: 0.85rem;">L</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">I</div>
+                                        <div class="faq-qu-tile">T</div>
+                                        <div class="faq-qu-tile faq-qu-tile-pink">I</div>
+                                        <div class="faq-qu-tile faq-qu-tile-pink">L</div>
+                                        <div class="faq-qu-tile">I</div>
                                         <!-- Row 4 -->
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">C</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">C</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">E</div>
-                                        <div style="background: rgba(255,255,255,0.05); padding: 8px 4px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">R</div>
+                                        <div class="faq-qu-tile">C</div>
+                                        <div class="faq-qu-tile">C</div>
+                                        <div class="faq-qu-tile">E</div>
+                                        <div class="faq-qu-tile">R</div>
                                     </div>
-                                    <div style="font-family: monospace; font-size: 0.78rem; color: #a5b4fc; font-weight: 600;">
+                                    <div class="faq-qu-caption">
                                         4. Q + U + A + I + L = QUAIL
                                     </div>
                                 </div>
@@ -8840,8 +8811,9 @@
 
                                     <!-- Row 2: 3m (Highlighted Row) -->
                                     <div style="display: grid; grid-template-columns: 60px repeat(4, 1fr); gap: 8px; position: relative;">
-                                        <div style="background: rgba(251, 191, 36, 0.22); border: 1.5px solid #fbbf24; color: #ffffff; padding: 6px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.88rem; box-shadow: 0 0 10px rgba(251, 191, 36, 0.35);">
-                                            3m
+                                        <div style="background: rgba(251, 191, 36, 0.22); border: 1.5px solid #fbbf24; color: #ffffff; padding: 4px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 0.82rem; line-height: 1.15; text-align: center; box-shadow: 0 0 10px rgba(251, 191, 36, 0.35);">
+                                            <span>3m</span>
+                                            <span style="font-size: 0.52rem; color: #fde68a; font-weight: 600; line-height: 1.1; margin-top: 2px;">All across are 3m</span>
                                         </div>
                                         <div style="background: linear-gradient(135deg, rgba(255, 8, 68, 0.45) 0%, rgba(255, 177, 153, 0.3) 100%); border: 1px solid rgba(255, 8, 68, 0.4); border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; font-size: 0.72rem; font-weight: 600; text-align: center; min-height: 44px;">
                                             Show Rooms<br><span style="font-size: 0.65rem; opacity: 0.7;">[0]</span>
@@ -8870,28 +8842,15 @@
                     <div class="faq-item" id="faq-active-rooms-guide">
                         <div class="faq-question">How do Active Rooms (Open Rooms, Closed Rooms, Spectating, Refresh, and My Rating) work in the Lobby?</div>
                         <div class="faq-answer">
-                            <p>The <strong>Active Rooms</strong> panel allows you to browse and participate in multiplayer rooms (First-Come First-Served and Split Points):</p>
+                            <p>The <strong>Active Rooms</strong> panel allows you to browse and participate in multiplayer rooms (First Come First Serve, Split Points, and Cube):</p>
                             <ul>
                                 <li><strong>Open Rooms:</strong> Rooms qualify as <em>Open Rooms</em> if your rating is within the room’s required rating range (or if the room has no rating restrictions) <strong>and</strong> there are fewer than 8 players in the room. In Open Rooms, both <strong>Join</strong> and <strong>Spectate</strong> options are available.</li>
-                                <li><strong>Closed Rooms:</strong> Rooms qualify as <em>Closed Rooms</em> if your rating falls outside the room’s set rating range, and/or if the room is currently full (at its 8-player capacity). In Closed Rooms, only the <strong>Spectate</strong> button is available so you can watch without interfering with rating requirements or maximum capacity.</li>
+                                <li><strong>Closed Rooms:</strong> Rooms qualify as <em>Closed Rooms</em> if your rating falls outside the room’s set rating range, <strong>and/or</strong> if the room is currently full (at its 8-player capacity). In Closed Rooms, only the <strong>Spectate</strong> button is available so you can watch without interfering with rating requirements or maximum capacity.</li>
                                 <li><strong>Refresh Button (🔄):</strong> Pressing <strong>Refresh</strong> re-queries active rooms and updates player counts without abruptly shifting rooms across your screen while you are viewing. If a player leaves a room and opens a spot (reducing count from 8 to 7), the room will not suddenly jump to Open Rooms automatically—pressing Refresh will update the lists smoothly. In addition, your scroll position in the rooms list is maintained after refreshing so your view remains stable.</li>
                                 <li><strong>My Rating Button:</strong> Clicking the <strong>My Rating</strong> button automatically populates the average rating search field with your exact skill rating in that specific game mode and board dimension, immediately sorting and filtering active rooms by closest proximity to your skill level so you can find well-matched competition instantly.</li>
                                 <li><strong>Room Full Notification:</strong> If an open room reaches maximum capacity (8 players) right before you click Join, a notification will inform you that the room has become full and prompt you to press Refresh to update the list of Open Rooms and Closed Rooms.</li>
                                 <li><strong>Proximity & Average Ratings:</strong> You can sort rooms by closeness to an average rating using the search input, or click <strong>My Rating</strong> to sort active rooms closest to your rating in that specific configuration.</li>
                             </ul>
-                        </div>
-                    </div>
-
-                    <div class="faq-item" id="faq-lobby-rating-search">
-                        <div class="faq-question">How do I search or sort rooms by average rating in the Lobby?</div>
-                        <div class="faq-answer">
-                            <p>In the <strong>Active Rooms</strong> panel in the Lobby, you can enter any target skill rating into the <em>Sort rooms by proximity to average rating</em> field to display rooms closest to that skill level at the top of the list:</p>
-                            <ul>
-                                <li><strong>Mobile Devices:</strong> Type your desired rating into the field and press the <strong>"Go"</strong> button on your device's on-screen keyboard (or tap outside the input box).</li>
-                                <li><strong>Laptops, Desktops, and Other Platforms:</strong> Type your desired rating (e.g., <code>1300</code>) and press <strong>Enter</strong> (or click outside the input box).</li>
-                                <li><strong>My Rating Button:</strong> Clicking or tapping <strong>My Rating</strong> automatically populates the field with your current skill rating in that specific configuration and sorts the active rooms immediately.</li>
-                            </ul>
-                            <p>Requiring "Enter" or "Go" (or tapping out of the box) prevents the room list from repeatedly jumping, flickering, or sorting intermediate numbers (such as rating <code>130</code>) while you are still typing <code>1300</code>.</p>
                         </div>
                     </div>
 
@@ -8905,7 +8864,7 @@
                     <div class="faq-item" id="faq-slide-neighboring-windows">
                         <div class="faq-question">It's difficult to slide over to neighboring windows in game rooms. Is there an easier way to do this?</div>
                         <div class="faq-answer">
-                            <p>The grey bar along the bottom not only is pressable, but swipeable as well. Get into the habit of swiping across or pressing on the text on it and the navigation eventually becomes instinctual!</p>
+                            <p>The grey bar along the bottom is not only pressable, but swipeable as well. Get into the habit of swiping across or pressing on it and the navigation will eventually become habitual.</p>
                         </div>
                     </div>
 
@@ -8970,7 +8929,7 @@
                                 <li><strong>Authoritative Post Numbering:</strong> The opening post is designated <strong>#1</strong>, and every subsequent comment receives an exact sequential number (e.g., <strong>#2</strong>, <strong>#3</strong>, <strong>#14</strong>).</li>
                                 <li><strong>Personal Bookmarks (🔖):</strong> Click the bookmark icon in the thread header to bookmark a post. For registered members, bookmarks synchronize with your account; guests retain local session bookmarks.</li>
                                 <li><strong>Jump to Bookmark:</strong> In long threads, click "Jump to Bookmark" to glide straight to your saved location.</li>
-                                <li><strong>Scroll to Bottom:</strong> The fast-navigation "Scroll to Bottom" button takes you directly to the latest reply and response textbox.</li>
+                                <li><strong>Scroll to Bottom:</strong> The fast-navigation "Scroll to Bottom" button takes you directly to the beginning of the thread (the first post).</li>
                             </ul>
 
                             <p><strong>7. Dual Reply Interfaces (Docked Textbox &amp; Popup Window):</strong></p>
@@ -9919,7 +9878,7 @@
                 </div>
                 <button id="close-desc-modal" type="button" aria-label="Close" style="background: transparent; border: none; font-size: 1.6rem; line-height: 1; color: var(--text-secondary, #94a3b8); cursor: pointer; padding: 0 4px; transition: color 0.15s;">&times;</button>
             </div>
-            <div id="desc-modal-body" style="padding: 22px 20px; font-size: 0.96rem; line-height: 1.65; color: var(--text-primary, #ffffff); overflow-y: auto; max-height: 55vh; scrollbar-width: thin; text-align: left; word-break: break-word;">
+            <div id="desc-modal-body" style="padding: 22px 20px; font-size: 0.96rem; line-height: 1.65; color: var(--text-primary, #ffffff); overflow-y: auto; max-height: 55vh; scrollbar-width: thin; text-align: left; word-break: break-word; white-space: pre-line;">
                 <!-- Description text injected here -->
             </div>
             <div class="desc-modal-footer" style="padding: 12px 20px; border-top: 1px solid var(--input-border, rgba(var(--text-primary-rgb), 0.08)); display: flex; justify-content: center; background: var(--input-bg, rgba(var(--text-primary-rgb), 0.02));">

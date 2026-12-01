@@ -1587,3 +1587,163 @@ body[class*="theme-light-"] .faq-highlight.check {
         background: transparent !important;
     }
 }
+
+
+/* FAQ QU Tile Demonstrations - Theme-Aware Contrast */
+.faq-qu-subtitle {
+    margin-top: 15px;
+    margin-bottom: 10px;
+    font-weight: 700;
+    color: #a5b4fc;
+    font-size: 0.95rem;
+}
+
+.faq-qu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    margin-top: 10px;
+    margin-bottom: 15px;
+}
+
+.faq-qu-card {
+    background: rgba(0, 0, 0, 0.36);
+    border: 1px solid rgba(165, 180, 252, 0.22);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+}
+
+.faq-qu-card-title {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--text-primary, #f8fafc);
+    margin-bottom: 8px;
+}
+
+.faq-qu-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    max-width: 180px;
+    margin: 0 auto 10px auto;
+}
+
+.faq-qu-tile {
+    background: #2b2f4a;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #f8fafc;
+    padding: 8px 4px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.faq-qu-tile-green {
+    background: rgba(16, 185, 129, 0.42);
+    border: 1px solid #10b981;
+    color: #ffffff;
+    font-weight: 800;
+}
+
+.faq-qu-tile-indigo {
+    background: rgba(99, 102, 241, 0.45);
+    border: 1px solid #6366f1;
+    color: #ffffff;
+    font-weight: 800;
+}
+
+.faq-qu-tile-amber {
+    background: rgba(245, 158, 11, 0.42);
+    border: 1px solid #f59e0b;
+    color: #ffffff;
+    font-weight: 800;
+}
+
+.faq-qu-tile-pink {
+    background: rgba(236, 72, 153, 0.42);
+    border: 1px solid #ec4899;
+    color: #ffffff;
+    font-weight: 800;
+}
+
+.faq-qu-caption {
+    font-family: monospace;
+    font-size: 0.78rem;
+    color: #a5b4fc;
+    font-weight: 600;
+}
+
+[class*="theme-white"] .faq-qu-subtitle,
+[class*="theme-light-"] .faq-qu-subtitle,
+body.theme-white .faq-qu-subtitle,
+body[class*="theme-light-"] .faq-qu-subtitle {
+    color: #4338ca !important;
+}
+
+[class*="theme-white"] .faq-qu-card,
+[class*="theme-light-"] .faq-qu-card,
+body.theme-white .faq-qu-card,
+body[class*="theme-light-"] .faq-qu-card {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+[class*="theme-white"] .faq-qu-card-title,
+[class*="theme-light-"] .faq-qu-card-title,
+body.theme-white .faq-qu-card-title,
+body[class*="theme-light-"] .faq-qu-card-title {
+    color: #0f172a !important;
+}
+
+[class*="theme-white"] .faq-qu-tile,
+[class*="theme-light-"] .faq-qu-tile,
+body.theme-white .faq-qu-tile,
+body[class*="theme-light-"] .faq-qu-tile {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+[class*="theme-white"] .faq-qu-tile-green,
+[class*="theme-light-"] .faq-qu-tile-green,
+body.theme-white .faq-qu-tile-green,
+body[class*="theme-light-"] .faq-qu-tile-green {
+    background: #059669 !important;
+    border: 1px solid #047857 !important;
+    color: #ffffff !important;
+}
+
+[class*="theme-white"] .faq-qu-tile-indigo,
+[class*="theme-light-"] .faq-qu-tile-indigo,
+body.theme-white .faq-qu-tile-indigo,
+body[class*="theme-light-"] .faq-qu-tile-indigo {
+    background: #4f46e5 !important;
+    border: 1px solid #4338ca !important;
+    color: #ffffff !important;
+}
+
+[class*="theme-white"] .faq-qu-tile-amber,
+[class*="theme-light-"] .faq-qu-tile-amber,
+body.theme-white .faq-qu-tile-amber,
+body[class*="theme-light-"] .faq-qu-tile-amber {
+    background: #d97706 !important;
+    border: 1px solid #b45309 !important;
+    color: #ffffff !important;
+}
+
+[class*="theme-white"] .faq-qu-tile-pink,
+[class*="theme-light-"] .faq-qu-tile-pink,
+body.theme-white .faq-qu-tile-pink,
+body[class*="theme-light-"] .faq-qu-tile-pink {
+    background: #db2777 !important;
+    border: 1px solid #be185d !important;
+    color: #ffffff !important;
+}
+
+[class*="theme-white"] .faq-qu-caption,
+[class*="theme-light-"] .faq-qu-caption,
+body.theme-white .faq-qu-caption,
+body[class*="theme-light-"] .faq-qu-caption {
+    color: #334155 !important;
+}
