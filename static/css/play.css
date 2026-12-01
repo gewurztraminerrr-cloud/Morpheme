@@ -30955,6 +30955,82 @@ body.is-mobile #page-tools .wotd-container {
     margin-bottom: 0 !important;
 }
 
+/* MP Word Explorer Split Panels (Controls Panel + Results Panel) */
+#tool-combo #combo-explorer-section,
+.combo-results-container #combo-explorer-section,
+#combo-explorer-section,
+body.theme-white #combo-explorer-section,
+[class*="theme-white"] #combo-explorer-section,
+body[class*="theme-light-"] #combo-explorer-section,
+[class*="theme-light-"] #combo-explorer-section,
+body.theme-black #combo-explorer-section {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+}
+
+.combo-explorer-panel {
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(var(--text-primary-rgb), 0.12);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+    padding: 10px 12px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.combo-explorer-controls-panel {
+    flex: 0 0 auto;
+}
+
+.combo-explorer-controls-panel .combo-explorer-controls {
+    margin-bottom: 0 !important;
+}
+
+.combo-explorer-results-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+@media (min-width: 901px) {
+    .combo-explorer-results-panel {
+        flex: 1 1 0px !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
+    }
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+    #tool-combo #combo-explorer-section,
+    .combo-results-container #combo-explorer-section,
+    #combo-explorer-section {
+        gap: 8px !important;
+    }
+    .combo-explorer-panel {
+        padding: 10px !important;
+    }
+}
+
+body.theme-white .combo-explorer-panel,
+[class*="theme-white"] .combo-explorer-panel,
+body[class*="theme-light-"] .combo-explorer-panel,
+[class*="theme-light-"] .combo-explorer-panel {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05) !important;
+}
+
+body.theme-black .combo-explorer-panel {
+    border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
 
 
 

@@ -260,10 +260,10 @@
     <link rel="preload" href="/music/lobby.mp3" as="fetch" crossorigin>
     <link rel="preload" href="/css/style.css?v=1795770004" as="style">
     <link rel="preload" href="/css/lobby.css?v=1795770031" as="style">
-    <link rel="preload" href="/css/play.css?v=1795770038" as="style">
+    <link rel="preload" href="/css/play.css?v=1795770039" as="style">
     <link rel="stylesheet" href="/css/style.css?v=1795770004" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1795770031" onerror="_handleStyleRetry(this)">
-    <link rel="stylesheet" href="/css/play.css?v=1795770038" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/play.css?v=1795770039" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795770031" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/forum.css?v=1795770020" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/donate.css?v=1791060000" onerror="_handleStyleRetry(this)">
@@ -5470,12 +5470,13 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                                 <!-- MP Explorer Tab Pane -->
                                 <div id="combo-main-pane-explorer" class="combo-main-tab-pane" style="display: none;">
                                     <div class="result-section" id="combo-explorer-section">
-                                        <div class="combo-explorer-top-bar" style="margin-bottom: 6px;">
-                                            <h3 id="combo-explorer-title" class="combo-explorer-title">MP Word Explorer</h3>
-                                            <div class="chart-desc" id="mp-explorer-chart-desc">Explore words with non-plural and non-inflection MP connections.</div>
-                                        </div>
+                                        <div class="combo-explorer-panel combo-explorer-controls-panel">
+                                            <div class="combo-explorer-top-bar" style="margin-bottom: 6px;">
+                                                <h3 id="combo-explorer-title" class="combo-explorer-title">MP Word Explorer</h3>
+                                                <div class="chart-desc" id="mp-explorer-chart-desc">Explore words with non-plural and non-inflection MP connections.</div>
+                                            </div>
 
-                                        <div class="combo-explorer-controls">
+                                            <div class="combo-explorer-controls">
                                             <div class="combo-explorer-controls-row">
                                                 <!-- Dictionary Dropdown -->
                                                 <label class="combo-explorer-label">
@@ -5551,12 +5552,14 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                                                 </label>
                                             </div>
                                         </div>
+                                        </div>
 
-                                        <!-- Mobile Filter Slot (outside scrollable panel, kept firmly in place) -->
-                                        <div id="combo-explorer-mobile-filter-slot" class="combo-explorer-mobile-filter-slot"></div>
+                                        <div class="combo-explorer-panel combo-explorer-results-panel">
+                                            <!-- Mobile Filter Slot (outside scrollable panel, kept firmly in place) -->
+                                            <div id="combo-explorer-mobile-filter-slot" class="combo-explorer-mobile-filter-slot"></div>
 
-                                        <!-- Dual Table Layout -->
-                                        <div class="combo-explorer-grid">
+                                            <!-- Dual Table Layout -->
+                                            <div class="combo-explorer-grid">
                                             <!-- Input Words Table -->
                                             <div id="combo-explorer-input-card" class="combo-explorer-card">
                                                 <div class="combo-explorer-card-header combo-explorer-header-input">
@@ -5589,6 +5592,7 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                                                     <div class="custom-scrollbar-thumb" id="combo-explorer-response-thumb"></div>
                                                 </div>
                                             </div>
+                                        </div>
                                         </div>
 
                                         <script>
