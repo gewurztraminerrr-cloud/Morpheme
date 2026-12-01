@@ -260,10 +260,10 @@
     <link rel="preload" href="/music/lobby.mp3" as="fetch" crossorigin>
     <link rel="preload" href="/css/style.css?v=1795770004" as="style">
     <link rel="preload" href="/css/lobby.css?v=1795770031" as="style">
-    <link rel="preload" href="/css/play.css?v=1795770031" as="style">
+    <link rel="preload" href="/css/play.css?v=1795770032" as="style">
     <link rel="stylesheet" href="/css/style.css?v=1795770004" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1795770031" onerror="_handleStyleRetry(this)">
-    <link rel="stylesheet" href="/css/play.css?v=1795770031" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/play.css?v=1795770032" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795770031" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/forum.css?v=1795770020" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/donate.css?v=1791060000" onerror="_handleStyleRetry(this)">
@@ -5395,27 +5395,28 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                                 <!-- Manual Tab Pane -->
                                 <div id="combo-main-pane-manual" class="combo-main-tab-pane active">
                                     <div id="combo-results" class="combo-results-container">
-                                        <!-- Unified Visible Panel surrounding both "ENTER LETTERS TO CHECK..." and MP/LIC Tabs -->
-                                        <div class="combo-unified-panel" id="combo-unified-panel">
-                                            <div class="combo-control-panel">
-                                                <div class="input-row">
-                                                    <input type="search" id="combo-input" name="combo-query" placeholder="Enter letters to check..."
-                                                        autocomplete="one-time-code" autocorrect="off" autocapitalize="characters" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="search">
-                                                    <select id="combo-dict" style="min-width: 155px;">
-                                                        <option value="NWL">WORD LIST: NWL (US)</option>
-                                                        <option value="CSW" selected>WORD LIST: CSW (Intl)</option>
-                                                        <option value="added_words">WORD LIST: AW</option>
-                                                        <option value="ALL">WORD LIST: All (Full)</option>
-                                                        <option value="csw_only">WORD LIST: CSW Only</option>
-                                                        <option value="uniqueNWL">WORD LIST: NWL Uniques</option>
-                                                        <option value="new_nwl">WORD LIST: New NWL Words</option>
-                                                        <option value="new_csw">WORD LIST: New CSW Words</option>
-                                                        <option value="new_added">WORD LIST: New AW Words</option>
-                                                        <option value="all_new">WORD LIST: All New Words</option>
-                                                    </select>
-                                                    <button id="combo-search-btn">Check</button>
-                                                </div>
+                                        <div class="combo-control-panel">
+                                            <div class="input-row">
+                                                <input type="search" id="combo-input" name="combo-query" placeholder="Enter letters to check..."
+                                                    autocomplete="one-time-code" autocorrect="off" autocapitalize="characters" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="search">
+                                                <select id="combo-dict" style="min-width: 155px;">
+                                                    <option value="NWL">WORD LIST: NWL (US)</option>
+                                                    <option value="CSW" selected>WORD LIST: CSW (Intl)</option>
+                                                    <option value="added_words">WORD LIST: AW</option>
+                                                    <option value="ALL">WORD LIST: All (Full)</option>
+                                                    <option value="csw_only">WORD LIST: CSW Only</option>
+                                                    <option value="uniqueNWL">WORD LIST: NWL Uniques</option>
+                                                    <option value="new_nwl">WORD LIST: New NWL Words</option>
+                                                    <option value="new_csw">WORD LIST: New CSW Words</option>
+                                                    <option value="new_added">WORD LIST: New AW Words</option>
+                                                    <option value="all_new">WORD LIST: All New Words</option>
+                                                </select>
+                                                <button id="combo-search-btn">Check</button>
                                             </div>
+                                        </div>
+
+                                        <!-- Panel surrounding MP and LIC Tabs -->
+                                        <div class="combo-unified-panel" id="combo-unified-panel">
 
                                             <!-- MP and LIC Tabs Section -->
                                             <div class="combo-tabs-section">
