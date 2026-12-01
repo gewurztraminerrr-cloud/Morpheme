@@ -30749,9 +30749,9 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
     font-size: 0.88rem !important;
     font-weight: 700 !important;
     border-radius: 12px !important;
-    background: rgba(59, 130, 246, 0.14) !important;
-    border: 1px solid rgba(59, 130, 246, 0.38) !important;
-    color: #3b82f6 !important;
+    background: #1b3156 !important;
+    border: 1px solid #3b82f6 !important;
+    color: #93c5fd !important;
     cursor: pointer !important;
     transition: all 0.2s ease !important;
     box-sizing: border-box !important;
@@ -30759,8 +30759,8 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
 
 #mod-tab-tally-divisions .mod-tally-refresh-btn:hover,
 #tally-repopulate-examples-btn:hover {
-    background: rgba(59, 130, 246, 0.24) !important;
-    border-color: rgba(59, 130, 246, 0.6) !important;
+    background: #234070 !important;
+    border-color: #60a5fa !important;
 }
 
 #tool-word-chart #subtab-pane-wc-lookup .wc-refresh-tally-btn,
@@ -30780,9 +30780,9 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
     border-bottom-left-radius: 12px !important;
     border-bottom-right-radius: 12px !important;
     overflow: hidden !important;
-    background: rgba(56, 189, 248, 0.14) !important;
-    border: 1px solid rgba(56, 189, 248, 0.38) !important;
-    color: #38bdf8 !important;
+    background: #18344c !important;
+    border: 1px solid #38bdf8 !important;
+    color: #7dd3fc !important;
     cursor: pointer !important;
     transition: all 0.2s ease !important;
     box-sizing: border-box !important;
@@ -30792,8 +30792,8 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
 #subtab-pane-wc-lookup .wc-refresh-tally-btn:hover,
 .wc-refresh-tally-btn:hover,
 #wc-refresh-tally-btn:hover {
-    background: rgba(56, 189, 248, 0.24) !important;
-    border-color: rgba(56, 189, 248, 0.6) !important;
+    background: #1f4463 !important;
+    border-color: #7dd3fc !important;
 }
 
 /* Light / White Theme Overrides for Bottom Refresh Buttons */
@@ -30805,9 +30805,9 @@ body[class*="theme-light-"] #tally-repopulate-examples-btn,
 body.theme-white #tally-repopulate-examples-btn,
 [class*="theme-light-"] #tally-repopulate-examples-btn,
 [class*="theme-white"] #tally-repopulate-examples-btn {
-    background: rgba(37, 99, 235, 0.08) !important;
-    border-color: rgba(37, 99, 235, 0.35) !important;
-    color: #2563eb !important;
+    background: #e0ecff !important;
+    border-color: #93c5fd !important;
+    color: #1d4ed8 !important;
 }
 
 body[class*="theme-light-"] #tool-word-chart #subtab-pane-wc-lookup .wc-refresh-tally-btn,
@@ -30822,9 +30822,9 @@ body[class*="theme-light-"] #wc-refresh-tally-btn,
 body.theme-white #wc-refresh-tally-btn,
 [class*="theme-light-"] #wc-refresh-tally-btn,
 [class*="theme-white"] #wc-refresh-tally-btn {
-    background: rgba(2, 132, 199, 0.08) !important;
-    border-color: rgba(2, 132, 199, 0.35) !important;
-    color: #0284c7 !important;
+    background: #e0f2fe !important;
+    border-color: #7dd3fc !important;
+    color: #0369a1 !important;
 }
 
 /* Tally Divisions Difficulty Mode Toggle Switch Alignment */
