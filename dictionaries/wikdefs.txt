@@ -793556,3 +793556,5 @@ QUECTOJOULE	Multiple of the unit joule (J) for energy
 QUECTOJOULES	One quectojoule is equal to a nonillion joules share / save
 IMITATIO	imitation
 IMITATIOS	plural of imitatio (Imitation)
+RONTOJOULE	Multiple of the unit joule (J) for energy (10^-27 joules)
+RONTOJOULES	plural of rontojoule (Multiple of the unit joule (J) for energy)
