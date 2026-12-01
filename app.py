@@ -17387,12 +17387,12 @@ def get_leaderboard_data():
                 SELECT rh.best_word, rh.best_word_score, COALESCE(u.rating, 1200) as user_rating, u.username, u.country_flag, u.avatar_url,
                        rh.room_id, rh.round_number, rh.timestamp, rh.board_json, rh.words_json,
                        rh.round_duration, rh.id, rh.game_type, rh.board_dimensions, rh.round_start_time,
-                       ROW_NUMBER() OVER (PARTITION BY rh.user_id ORDER BY rh.best_word_score DESC, LENGTH(rh.best_word) DESC, rh.timestamp DESC) as rn
+                       ROW_NUMBER() OVER (PARTITION BY rh.user_id ORDER BY rh.best_word_score DESC, rh.timestamp DESC, LENGTH(rh.best_word) DESC) as rn
                 FROM round_history rh
                 JOIN users u ON rh.user_id = u.id
                 WHERE {base_where} AND rh.best_word IS NOT NULL
             ) sub WHERE rn = 1
-            ORDER BY best_word_score DESC, LENGTH(best_word) DESC, timestamp DESC LIMIT 50
+            ORDER BY best_word_score DESC, timestamp DESC, LENGTH(best_word) DESC LIMIT 50
         """, params).fetchall()
 
         # 3. Best PE
