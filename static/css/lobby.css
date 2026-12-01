@@ -3416,6 +3416,29 @@ body.is-mobile #mobile-panel-rooms .mobile-lobby-spacer {
     display: none !important;
 }
 
+@media (max-width: 900px), (pointer: coarse) {
+    body.is-mobile #mobile-panel-main,
+    body.is-mobile .game-types-panel,
+    #mobile-panel-main,
+    .game-types-panel {
+        padding-bottom: 10px !important;
+    }
+
+    body.is-mobile #mobile-panel-main .game-section.matrix-subanagrams,
+    body.is-mobile #mobile-panel-main .game-section:last-of-type,
+    #mobile-panel-main .game-section.matrix-subanagrams,
+    #mobile-panel-main .game-section:last-of-type {
+        margin-bottom: 6px !important;
+    }
+
+    body.is-mobile #mobile-panel-main .mobile-lobby-spacer,
+    #mobile-panel-main .mobile-lobby-spacer {
+        display: none !important;
+        height: 0 !important;
+        min-height: 0 !important;
+    }
+}
+
 
 
 
