@@ -2143,6 +2143,18 @@ function setupModalListeners() {
         });
     }
 
+    // FAQ Category Jump Pills
+    const faqCatPills = document.querySelectorAll('.faq-category-pill');
+    faqCatPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+            const targetId = pill.getAttribute('data-cat-target');
+            const targetEl = document.getElementById(targetId);
+            if (targetEl) {
+                targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+
     // FAQ Selector List Navigation
     const faqLinks = document.querySelectorAll('.faq-nav-link');
     faqLinks.forEach(link => {

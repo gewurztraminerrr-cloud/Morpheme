@@ -7329,11 +7329,32 @@ def get_room_achievements(username, game_type, board_dimensions, time_limit):
     wins_row = cursor_wins.fetchone()
     lifetime_wins = wins_row[0] if wins_row else 0
 
+    # Calculate lifetime Point Sum matching Profile's multiplayer qualifying rounds rule (>= 2 participants)
+    query_pt_sum = f'''
+        SELECT COALESCE(SUM(my_rh.total_score), 0)
+        FROM round_history my_rh
+        WHERE my_rh.user_id = ?
+          AND my_rh.game_type IN ({placeholders})
+          AND my_rh.board_dimensions = ?
+          AND my_rh.round_duration = ?
+          AND my_rh.total_score > 0
+          AND (
+              SELECT COUNT(*)
+              FROM round_history rh
+              WHERE rh.room_id = my_rh.room_id
+                AND rh.round_number = my_rh.round_number
+                AND rh.timestamp = my_rh.timestamp
+          ) >= 2
+    '''
+    cursor_pt_sum = conn.execute(query_pt_sum, (user_id, *canonical_game_types, board_dimensions, time_limit))
+    pt_sum_row = cursor_pt_sum.fetchone()
+    lifetime_pt_sum = int(pt_sum_row[0] or 0) if pt_sum_row else 0
+
     # Calculate Global Best (All-Time) - Strictly exclude Valued Letters from high score and best word records
     global_stats = {
         "high_score": 0, "max_words": 0, "longest_word": "", 
         "best_word": {"word": "", "points": 0},
-        "games_played": len(global_matching), "total_score": 0, "total_words": 0, "wins": lifetime_wins,
+        "games_played": len(global_matching), "total_score": lifetime_pt_sum, "total_words": 0, "wins": lifetime_wins,
         "win_rate": round((lifetime_wins / len(global_matching)) * 100, 1) if global_matching else 0.0
     }
     
@@ -7345,7 +7366,6 @@ def get_room_achievements(username, game_type, board_dimensions, time_limit):
             is_valued = 'valued' in str(b_fmt).lower()
 
             if not is_valued:
-                global_stats["total_score"] += score
                 if score > global_stats["high_score"]: global_stats["high_score"] = score
                 for w in words:
                     w_text = w.get('word', '') if isinstance(w, dict) else str(w)
