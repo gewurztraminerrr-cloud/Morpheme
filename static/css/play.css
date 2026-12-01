@@ -30235,6 +30235,124 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         padding: 4px 10px !important;
     }
 
+    /* Mobile: Fit entire Combo Checker Manual & scrollable MP/LIC panel onto screen */
+    #page-tools .tools-content:has(#tool-combo.active),
+    #page-tools .tools-content.has-combo-active,
+    body.is-mobile #page-tools .tools-content:has(#tool-combo.active),
+    body.is-mobile #page-tools .tools-content.has-combo-active {
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+        padding: 12px !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        flex: 1 1 0px !important;
+        min-height: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-combo.tool-pane.active,
+    body.is-mobile #page-tools #tool-combo.tool-pane.active {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 0px !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-combo .combo-main-tab-panes,
+    #page-tools #tool-combo #combo-main-pane-manual.active,
+    #page-tools #tool-combo #combo-main-pane-manual[style*="display: block"],
+    #page-tools #tool-combo #combo-main-pane-manual[style*="display: flex"],
+    body.is-mobile #tool-combo .combo-main-tab-panes,
+    body.is-mobile #tool-combo #combo-main-pane-manual.active,
+    body.is-mobile #tool-combo #combo-main-pane-manual[style*="display: block"],
+    body.is-mobile #tool-combo #combo-main-pane-manual[style*="display: flex"] {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 0px !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-combo .combo-results-container,
+    body.is-mobile #tool-combo .combo-results-container {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 0px !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
+        gap: 6px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-combo .combo-control-panel,
+    body.is-mobile #tool-combo .combo-control-panel {
+        flex: 0 0 auto !important;
+        margin-bottom: 0 !important;
+    }
+
+    #page-tools #tool-combo .combo-unified-panel,
+    body.is-mobile #tool-combo .combo-unified-panel {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 0px !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        padding: 8px 10px 10px 10px !important;
+        box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-combo .combo-tabs-section,
+    #page-tools #tool-combo .combo-tab-panes,
+    #page-tools #tool-combo .combo-tab-pane.active,
+    #page-tools #tool-combo .combo-tab-pane[style*="display: block"],
+    #page-tools #tool-combo .combo-tab-pane[style*="display: flex"],
+    #page-tools #tool-combo .combo-tab-pane .result-section,
+    body.is-mobile #tool-combo .combo-tabs-section,
+    body.is-mobile #tool-combo .combo-tab-panes,
+    body.is-mobile #tool-combo .combo-tab-pane.active,
+    body.is-mobile #tool-combo .combo-tab-pane[style*="display: block"],
+    body.is-mobile #tool-combo .combo-tab-pane[style*="display: flex"],
+    body.is-mobile #tool-combo .combo-tab-pane .result-section {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 0px !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
+        margin-bottom: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-combo #mp-container,
+    #page-tools #tool-combo #lic-container,
+    body.is-mobile #tool-combo #mp-container,
+    body.is-mobile #tool-combo #lic-container {
+        flex: 1 1 0px !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        margin-bottom: 0 !important;
+    }
+
     /* Mobile: Extend horizontal length of Unscramble history entries */
     #page-tools #tool-unscramble #unscramble-found-container,
     body.is-mobile #tool-unscramble #unscramble-found-container {
