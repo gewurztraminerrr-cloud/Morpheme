@@ -30251,8 +30251,8 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         box-sizing: border-box !important;
     }
 
-    #page-tools #tool-combo .combo-scroll-container,
-    body.is-mobile #tool-combo .combo-scroll-container {
+    #page-tools #tool-combo:has(#combo-main-pane-manual.active) .combo-scroll-container,
+    body.is-mobile #tool-combo:has(#combo-main-pane-manual.active) .combo-scroll-container {
         display: flex !important;
         flex-direction: column !important;
         flex: 1 1 0px !important;
@@ -30263,11 +30263,44 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         padding: 6px 6px 4px 6px !important;
     }
 
-    #page-tools #tool-combo #combo-scrollbar-track,
-    #page-tools #tool-combo #combo-scrollbar-thumb,
-    body.is-mobile #tool-combo #combo-scrollbar-track,
-    body.is-mobile #tool-combo #combo-scrollbar-thumb {
+    #page-tools #tool-combo:has(#combo-main-pane-manual.active) #combo-scrollbar-track,
+    #page-tools #tool-combo:has(#combo-main-pane-manual.active) #combo-scrollbar-thumb,
+    body.is-mobile #tool-combo:has(#combo-main-pane-manual.active) #combo-scrollbar-track,
+    body.is-mobile #tool-combo:has(#combo-main-pane-manual.active) #combo-scrollbar-thumb {
         display: none !important;
+    }
+
+    #page-tools #tool-combo:has(#combo-main-pane-explorer.active) .combo-scroll-container,
+    body.is-mobile #tool-combo:has(#combo-main-pane-explorer.active) .combo-scroll-container {
+        display: block !important;
+        flex: 1 1 0px !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-y !important;
+        padding: 8px 18px 24px 6px !important;
+    }
+
+    #page-tools #tool-combo:has(#combo-main-pane-explorer.active) .combo-main-tab-panes,
+    #page-tools #tool-combo:has(#combo-main-pane-explorer.active) #combo-main-pane-explorer,
+    body.is-mobile #tool-combo:has(#combo-main-pane-explorer.active) .combo-main-tab-panes,
+    body.is-mobile #tool-combo:has(#combo-main-pane-explorer.active) #combo-main-pane-explorer {
+        display: block !important;
+        height: auto !important;
+        max-height: none !important;
+        min-height: 0 !important;
+        flex: 0 0 auto !important;
+        overflow: visible !important;
+    }
+
+    #page-tools #tool-combo:has(#combo-main-pane-explorer.active) #combo-scrollbar-track,
+    #page-tools #tool-combo:has(#combo-main-pane-explorer.active) #combo-scrollbar-thumb,
+    body.is-mobile #tool-combo:has(#combo-main-pane-explorer.active) #combo-scrollbar-track,
+    body.is-mobile #tool-combo:has(#combo-main-pane-explorer.active) #combo-scrollbar-thumb {
+        display: block !important;
     }
 
     #page-tools #tool-combo.tool-pane.active,
