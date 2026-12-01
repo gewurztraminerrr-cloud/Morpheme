@@ -13266,12 +13266,14 @@ def _classify_pair_maneuvers(source, target, limit=3):
         return types
 
     s_len, t_len = len(source), len(target)
-    if s_len == t_len:
-        diffs = [i for i in range(s_len) if source[i] != target[i]]
-        if len(diffs) == 1:
-            types.add('switch_replace')
-        elif len(diffs) == 2 and diffs[1] == diffs[0] + 1 and source[diffs[0]] == target[diffs[1]] and source[diffs[1]] == target[diffs[0]]:
-            types.add('switch_adjacent')
+    if s_len >= t_len and (s_len - t_len) <= 3 and t_len >= 3:
+        for start in range(s_len - t_len + 1):
+            sub = source[start:start + t_len]
+            diffs = [i for i in range(t_len) if sub[i] != target[i]]
+            if len(diffs) == 1:
+                types.add('switch_replace')
+            elif len(diffs) == 2 and diffs[1] == diffs[0] + 1 and sub[diffs[0]] == target[diffs[1]] and sub[diffs[1]] == target[diffs[0]]:
+                types.add('switch_adjacent')
 
     char_to_s_indices = {}
     for idx, ch in enumerate(source):
@@ -13371,34 +13373,41 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
         return False
 
     if maneuver == 'switch_adjacent':
-        if target_mp not in (1, 'all') or (target_diff is not None and target_diff != 0):
+        if target_mp not in (1, 2, 3, 'all'):
             return False
+        allowed_diffs = [target_diff] if target_diff is not None else [0, 1, 2, 3]
         for s in dirs:
-            for i in range(source_len - 1):
-                if s[i] != s[i + 1]:
-                    cand = s[:i] + s[i + 1] + s[i] + s[i + 2:]
-                    if _matches(cand):
-                        return True
+            for d in allowed_diffs:
+                sub_len = source_len - d
+                if sub_len >= 5 or (d == 0 and sub_len >= 3):
+                    for start in range(source_len - sub_len + 1):
+                        sub = s[start:start + sub_len]
+                        for i in range(sub_len - 1):
+                            if sub[i] != sub[i + 1] and _matches(sub[:i] + sub[i + 1] + sub[i] + sub[i + 2:]):
+                                return True
         return False
 
     if maneuver == 'switch_replace':
-        if target_diff is not None and target_diff != 0:
-            return False
-        if target_mp in (1, 'all'):
-            for s in dirs:
-                orig0, orig_end = s[0], s[-1]
-                for c in common_chars:
-                    if c != orig0 and _matches(c + s[1:]):
-                        return True
-                    if c != orig_end and _matches(s[:-1] + c):
-                        return True
-        if target_mp in (2, 'all') and source_len > 4:
-            for s in dirs:
-                for i in range(1, source_len - 1):
-                    orig = s[i]
-                    for c in common_chars:
-                        if c != orig and _matches(s[:i] + c + s[i + 1:]):
-                            return True
+        allowed_diffs = [target_diff] if target_diff is not None else [0, 1, 2, 3]
+        for s in dirs:
+            for d in allowed_diffs:
+                sub_len = source_len - d
+                if sub_len >= 5 or (d == 0 and sub_len >= 3):
+                    for start in range(source_len - sub_len + 1):
+                        sub = s[start:start + sub_len]
+                        if target_mp in (1, 'all'):
+                            orig0, orig_end = sub[0], sub[-1]
+                            for c in common_chars:
+                                if c != orig0 and _matches(c + sub[1:]):
+                                    return True
+                                if c != orig_end and _matches(sub[:-1] + c):
+                                    return True
+                        if target_mp in (2, 'all') and sub_len > 4:
+                            for i in range(1, sub_len - 1):
+                                orig = sub[i]
+                                for c in common_chars:
+                                    if c != orig and _matches(sub[:i] + c + sub[i + 1:]):
+                                        return True
         return False
 
     if maneuver == 'relocation':
@@ -13445,11 +13454,18 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
     if maneuver == 'removal':
         if target_mp not in (1, 2, 3, 'all'):
             return False
-        if (target_diff is None or target_diff == 1) and source_len > 5:
-            for s in dirs:
-                for i in range(1, source_len - 1):
-                    if _matches(s[:i] + s[i + 1:]):
-                        return True
+        allowed_diffs = [target_diff] if target_diff is not None else [1, 2, 3]
+        for s in dirs:
+            for d in allowed_diffs:
+                if d < 1:
+                    continue
+                sub_len = source_len - d + 1
+                if 5 <= sub_len <= source_len:
+                    for start in range(source_len - sub_len + 1):
+                        sub = s[start:start + sub_len]
+                        for i in range(1, sub_len - 1):
+                            if _matches(sub[:i] + sub[i + 1:]):
+                                return True
         return False
 
     return False
