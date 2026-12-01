@@ -5781,8 +5781,38 @@ class BoardGenerator:
                             other_positions.append(pos)
 
         effective_rescue_depth = min(rescue_depth, max(10, min_word_length + 4), 12)
+        norm_diff_base = _normalize_difficulty_base(difficulty)
+        use_hard_word_io = norm_diff_base in ("Medium", "Hard")
+        hard_set = set()
+        use_tally_io = False
+        is_word_hard_fn = None
+        if use_hard_word_io:
+            try:
+                from tally_divisions import is_tally_divisions_enabled, is_word_hard_by_tally
+                use_tally_io = is_tally_divisions_enabled()
+                if use_tally_io:
+                    is_word_hard_fn = is_word_hard_by_tally
+                else:
+                    core_dict = str(dictionary).upper().split("+")[0].strip()
+                    if core_dict in ("AW", "ADDED_WORDS", "ALL", ""):
+                        core_dict = "NWL"
+                    hard_set = self._get_difficulty_set(core_dict) or set()
+            except Exception:
+                use_hard_word_io = False
+
+        def _score_solve(word_dict):
+            cnt = len(word_dict)
+            if not use_hard_word_io:
+                return (min(cnt, min_words), 0, cnt)
+            if use_tally_io and is_word_hard_fn:
+                h_cnt = sum(1 for w in word_dict if is_word_hard_fn(w))
+            else:
+                h_cnt = sum(1 for w in word_dict if w in hard_set)
+            return (min(cnt, min_words), h_cnt, cnt)
+
         current_solve = self._solve_board(board, dictionary, (0, 99999), min_word_length, max_depth=effective_rescue_depth, store_paths=False, use_added_words=use_added_words)
         current_count = len(current_solve)
+        current_score = _score_solve(current_solve)
         if current_count >= min_words:
             return board
 
@@ -5791,14 +5821,14 @@ class BoardGenerator:
 
         random.shuffle(checkerboard_positions)
         random.shuffle(other_positions)
-        # Medium targets: Checkerboard IO first, then remaining positions only if still short
         ordered_positions = (checkerboard_positions + other_positions) if is_medium_nwl_csw else (checkerboard_positions + other_positions)
         if not is_medium_nwl_csw:
             random.shuffle(all_positions)
             ordered_positions = all_positions
 
         mode_label = "Checkerboard IO" if is_medium_nwl_csw else "Full-Board IO"
-        print(f"[BoardGen] 🆘 RESCUE {mode_label} START (Current: {current_count}, Target: {min_words}-{max_words})")
+        dict_label = ("TallyDiv" if use_tally_io else "Unique") if use_hard_word_io else "FullDict"
+        print(f"[BoardGen] 🆘 RESCUE {mode_label} ({dict_label}) START (Current: {current_count}, Target: {min_words}-{max_words})")
 
         alphabet_order = list("ETAOINSHRDLCUMWFGYPBVKJXQZ")
         for idx, pos in enumerate(ordered_positions):
@@ -5810,7 +5840,7 @@ class BoardGenerator:
             time.sleep(0.002)  # Micro-yield GIL to keep web server threads responsive
             f_p, r_p, c_p = (pos[0], pos[1], pos[2]) if depth > 1 else (0, pos[0], pos[1])
             old_char = board[f_p][r_p][c_p] if depth > 1 else board[r_p][c_p]
-            best_char, max_score = old_char, current_count
+            best_char, best_score, best_count = old_char, current_score, current_count
             test_chars = alphabet_order
             if is_checkerboard:
                 target_is_vowel = (f_p + r_p + c_p) % 2 != 0 if depth > 1 else (r_p + c_p) % 2 != 0
@@ -5835,17 +5865,20 @@ class BoardGenerator:
                 # Solve (capped depth for speed and low GIL contention)
                 res = self._solve_board(board, dictionary, (0, 99999), min_word_length, max_depth=effective_rescue_depth, store_paths=False, use_added_words=use_added_words)
                 new_count = len(res)
-                if new_count > max_score and new_count <= max_words:
-                    max_score, best_char = new_count, char
-                if max_score >= min_words:
+                if new_count <= max_words:
+                    cand_score = _score_solve(res)
+                    if cand_score > best_score:
+                        best_score, best_char, best_count = cand_score, char, new_count
+                if best_count >= min_words and not use_hard_word_io:
                     break
             if depth > 1:
                 board[f_p][r_p][c_p] = best_char
             else:
                 board[r_p][c_p] = best_char
-            current_count = max_score
+            current_score = best_score
+            current_count = best_count
             if current_count >= min_words:
-                print(f"[BoardGen] ✅ RESCUE {mode_label} SUCCESSFUL: Hit {current_count} words.")
+                print(f"[BoardGen] ✅ RESCUE {mode_label} ({dict_label}) SUCCESSFUL: Hit {current_count} words.")
                 break
         if is_checkerboard and not self._is_checkerboard_layout(board, depth=depth):
             self._verify_checkerboard_safeguard(board)
