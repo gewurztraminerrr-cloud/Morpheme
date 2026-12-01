@@ -1379,7 +1379,6 @@
 }
 
 [class*="theme-white"] .instruction-card,
-[class*="theme-white"] .faq-container,
 [class*="theme-white"] .faq-category {
     background: #ffffff !important;
     border: 1px solid rgba(0, 0, 0, 0.12) !important;
@@ -1388,7 +1387,6 @@
 }
 
 [class*="theme-light-"] .instruction-card,
-[class*="theme-light-"] .faq-container,
 [class*="theme-light-"] .faq-category {
     background: var(--bg-primary) !important;
     background-image: linear-gradient(var(--bg-panel, rgba(0,0,0,0.08)), var(--bg-panel, rgba(0,0,0,0.08))) !important;
