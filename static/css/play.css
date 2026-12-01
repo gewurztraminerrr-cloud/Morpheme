@@ -30243,12 +30243,31 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         display: flex !important;
         flex-direction: column !important;
         overflow: hidden !important;
-        padding: 12px !important;
+        padding: 12px 12px 6px 12px !important;
         height: 100% !important;
         max-height: 100% !important;
         flex: 1 1 0px !important;
         min-height: 0 !important;
         box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-combo:has(#combo-main-pane-manual.active) .combo-scroll-container,
+    body.is-mobile #tool-combo:has(#combo-main-pane-manual.active) .combo-scroll-container {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 0px !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
+        padding: 6px 6px 4px 6px !important;
+    }
+
+    #page-tools #tool-combo:has(#combo-main-pane-manual.active) #combo-scrollbar-track,
+    #page-tools #tool-combo:has(#combo-main-pane-manual.active) #combo-scrollbar-thumb,
+    body.is-mobile #tool-combo:has(#combo-main-pane-manual.active) #combo-scrollbar-track,
+    body.is-mobile #tool-combo:has(#combo-main-pane-manual.active) #combo-scrollbar-thumb {
+        display: none !important;
     }
 
     #page-tools #tool-combo.tool-pane.active,
