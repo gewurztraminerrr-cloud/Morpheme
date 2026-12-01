@@ -10240,27 +10240,11 @@ async function runValidationCheck() {
                     html += `<div class="definition-image-container" style="margin-top: 15px; text-align: center;"><img src="${data.image_url}" class="definition-image" style="max-width: 100%; max-height: 180px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 4px 15px rgba(0,0,0,0.4);" /></div>`;
                 }
                 defEl.innerHTML = html;
+                defEl.scrollTop = 0;
                 setTimeout(() => {
                      defEl.style.transition = 'opacity 0.5s ease';
                      defEl.style.opacity = '1';
-                     // Scroll smoothly on mobile viewports so the definition and Wikipedia button fit completely onto the screen
-                     const isMobile = window.innerWidth <= 900 || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-                     if (isMobile) {
-                         const wikiBtn = defEl.querySelector('.definition-wiki-row');
-                         const actionsEl = document.querySelector('.random-word-container .tool-def-actions');
-                         const contentEl = document.querySelector('#page-tools .tools-content');
-                         if (contentEl) {
-                             setTimeout(() => {
-                                 if (wikiBtn) {
-                                     wikiBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                                 } else if (actionsEl) {
-                                     actionsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                                 } else {
-                                     defEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                                 }
-                             }, 120);
-                         }
-                     }
+                     defEl.scrollTop = 0;
                  }, 100);
             } else {
                 defEl.style.opacity = '0';
