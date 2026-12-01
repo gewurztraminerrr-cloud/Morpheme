@@ -13946,7 +13946,9 @@ window.loadWordChartTool = async function(forceRefresh = false) {
     }
 
     try {
-        const res = await fetch('/api/tools/word-chart');
+        const dictSelect = document.getElementById('wc-examples-dict');
+        const dictVal = dictSelect ? dictSelect.value : 'ALL';
+        const res = await fetch(`/api/tools/word-chart?dict=${encodeURIComponent(dictVal)}`);
         const data = await res.json();
         if (res.ok && data) {
             window._wordChartData = data;

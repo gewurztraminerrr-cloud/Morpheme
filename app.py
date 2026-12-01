@@ -3826,7 +3826,8 @@ def get_tally_divisions_examples():
         return jsonify({'error': 'Unauthorized'}), 403
     import tally_divisions as td
     try:
-        examples = td.get_division_examples()
+        dict_name = request.args.get('dict', 'ALL')
+        examples = td.get_division_examples(dict_name)
         return jsonify({'success': True, 'examples': examples})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
@@ -15729,7 +15730,8 @@ def tools_word_chart():
 
         # 4. Division Examples
         try:
-            examples = td.get_division_examples()
+            dict_name = request.args.get('dict', 'ALL')
+            examples = td.get_division_examples(dict_name)
         except Exception:
             examples = {}
 

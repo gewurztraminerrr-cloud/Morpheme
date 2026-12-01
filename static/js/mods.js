@@ -2639,9 +2639,11 @@ async function loadTallyDivisionsExamples(isRepopulate = false) {
     }
 
     try {
+        const dictSelect = document.getElementById('tally-examples-dict');
+        const dictVal = dictSelect ? dictSelect.value : 'ALL';
         const u = localStorage.getItem('morpheme_username') || '';
         const headers = u ? { 'X-Username': u } : {};
-        const res = await fetch('/api/mods/tally-divisions/examples', { headers });
+        const res = await fetch(`/api/mods/tally-divisions/examples?dict=${encodeURIComponent(dictVal)}`, { headers });
         const data = await res.json();
         if (!data.success || !data.examples) {
             container.innerHTML = '<div style="color: #ef4444; padding: 12px;">Failed to load division examples.</div>';

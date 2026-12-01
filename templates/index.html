@@ -260,10 +260,10 @@
     <link rel="preload" href="/music/lobby.mp3" as="fetch" crossorigin>
     <link rel="preload" href="/css/style.css?v=1795770004" as="style">
     <link rel="preload" href="/css/lobby.css?v=1795770031" as="style">
-    <link rel="preload" href="/css/play.css?v=1795770043" as="style">
+    <link rel="preload" href="/css/play.css?v=1795770047" as="style">
     <link rel="stylesheet" href="/css/style.css?v=1795770004" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1795770031" onerror="_handleStyleRetry(this)">
-    <link rel="stylesheet" href="/css/play.css?v=1795770043" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/play.css?v=1795770047" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795770031" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/forum.css?v=1795770046" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/donate.css?v=1791060000" onerror="_handleStyleRetry(this)">
@@ -5017,8 +5017,20 @@
                                         </div>
                                     </div>
 
-                                    <!-- Pinned Bottom Bar: Repopulate Examples across screen horizontally -->
+                                    <!-- Pinned Bottom Bar: Word List Dropdown + Repopulate Examples across screen horizontally -->
                                     <div class="wc-lookup-bottom-bar" id="wc-lookup-bottom-bar">
+                                        <select id="wc-examples-dict" class="wc-examples-dict-select" onchange="window.loadWordChartTool(true)" title="Select word list for Division Examples">
+                                            <option value="ALL" selected>WORD LIST: All</option>
+                                            <option value="NWL">WORD LIST: NWL (US)</option>
+                                            <option value="CSW">WORD LIST: CSW (Intl)</option>
+                                            <option value="added_words">WORD LIST: AW</option>
+                                            <option value="csw_only">WORD LIST: CSW Only</option>
+                                            <option value="uniqueNWL">WORD LIST: NWL Uniques</option>
+                                            <option value="new_nwl">WORD LIST: New NWL Words</option>
+                                            <option value="new_csw">WORD LIST: New CSW Words</option>
+                                            <option value="new_added">WORD LIST: New AW Words</option>
+                                            <option value="all_new">WORD LIST: All New Words</option>
+                                        </select>
                                         <button type="button" id="wc-refresh-tally-btn" onclick="window.loadWordChartTool(true)" class="wc-refresh-tally-btn" title="Repopulate / Refresh Division Examples">
                                             🔄 Repopulate Examples
                                         </button>
@@ -6948,8 +6960,20 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                             </div>
                         </div>
 
-                        <!-- Sticky Bottom Bar for Tally Repopulate / Refresh Button -->
+                        <!-- Sticky Bottom Bar for Word List Dropdown + Tally Repopulate / Refresh Button -->
                         <div class="mod-tally-bottom-bar" id="mod-tally-bottom-bar">
+                            <select id="tally-examples-dict" class="mod-tally-dict-select" onchange="window.loadTallyDivisionsExamples && window.loadTallyDivisionsExamples(true)" title="Select word list for Division Examples">
+                                <option value="ALL" selected>WORD LIST: All</option>
+                                <option value="NWL">WORD LIST: NWL (US)</option>
+                                <option value="CSW">WORD LIST: CSW (Intl)</option>
+                                <option value="added_words">WORD LIST: AW</option>
+                                <option value="csw_only">WORD LIST: CSW Only</option>
+                                <option value="uniqueNWL">WORD LIST: NWL Uniques</option>
+                                <option value="new_nwl">WORD LIST: New NWL Words</option>
+                                <option value="new_csw">WORD LIST: New CSW Words</option>
+                                <option value="new_added">WORD LIST: New AW Words</option>
+                                <option value="all_new">WORD LIST: All New Words</option>
+                            </select>
                             <button type="button" id="tally-repopulate-examples-btn" class="mod-tally-refresh-btn" title="Repopulate / Refresh Division Examples">
                                 🔄 Repopulate Examples
                             </button>
@@ -11185,10 +11209,10 @@ Achievements Tables (Top to Bottom):
     <script src="/js/tournaments.js?v=1795770011"></script>
     <script src="/js/leaderboard.js?v=1793464001"></script>
     <script src="/js/mobile_scroller.js?v=1794073000"></script>
-    <script src="/js/tools.js?v=1795770043"></script>
+    <script src="/js/tools.js?v=1795770047"></script>
     <script src="/js/store.js?v=1794019000"></script>
     <script src="/js/mouse_selection.js?v=33806"></script>
-    <script src="/js/mods.js?v=1795700006"></script>
+    <script src="/js/mods.js?v=1795770047"></script>
     <script src="/js/private_matches.js?v=1795390031"></script>
     <script src="/js/donate.js?v=33806"></script>
     

@@ -424,46 +424,101 @@ def is_word_hard_by_tally(word: str) -> bool:
 # Cached dictionary words by length for fast sampling
 _DICT_WORDS_BY_LEN = {}
 
-def _load_nwl_words_by_len():
-    global _DICT_WORDS_BY_LEN
-    if _DICT_WORDS_BY_LEN:
-        return _DICT_WORDS_BY_LEN
-    by_len = {}
-    if os.path.exists(NWL_PATH):
+def _read_words_file(path: str) -> set:
+    words = set()
+    if path and os.path.exists(path):
         try:
-            with open(NWL_PATH, 'r') as f:
+            with open(path, 'r', encoding='utf-8', errors='ignore') as f:
                 for line in f:
-                    w = line.strip().upper()
-                    if w:
-                        l = len(w)
-                        if 5 <= l <= 10:
-                            by_len.setdefault(l, []).append(w)
+                    s = line.strip()
+                    if not s or s.startswith('#'):
+                        continue
+                    w = s.split()[0].upper()
+                    if w and w.isalpha():
+                        words.add(w)
         except Exception as e:
-            print(f"[TallyDivisions] Error loading NWL for examples: {e}")
-    _DICT_WORDS_BY_LEN = by_len
-    return _DICT_WORDS_BY_LEN
+            print(f"[TallyDivisions] Error reading {path}: {e}")
+    return words
 
-def get_division_examples() -> dict:
+def _load_dict_words_by_len(dict_name: str = 'ALL') -> dict:
+    """Return {length: [words...]} for lengths 5..9 in the requested dictionary."""
+    norm = (dict_name or 'ALL').strip()
+    norm_lower = norm.lower()
+    if norm_lower in ('all', 'all (full)', 'full'):
+        key = 'ALL'
+    elif norm_lower in ('nwl', 'nwl (us)'):
+        key = 'NWL'
+    elif norm_lower in ('csw', 'csw (intl)'):
+        key = 'CSW'
+    elif norm_lower in ('aw', 'added_words', 'added words'):
+        key = 'added_words'
+    elif norm_lower in ('csw_only', 'csw only'):
+        key = 'csw_only'
+    elif norm_lower in ('uniquenwl', 'nwl uniques', 'unique_nwl'):
+        key = 'uniqueNWL'
+    elif norm_lower in ('new_nwl', 'new nwl words'):
+        key = 'new_nwl'
+    elif norm_lower in ('new_csw', 'new csw words'):
+        key = 'new_csw'
+    elif norm_lower in ('new_added', 'new aw words'):
+        key = 'new_added'
+    elif norm_lower in ('all_new', 'all new words'):
+        key = 'all_new'
+    else:
+        key = 'ALL'
+
+    # Don't permanently cache added_words/ALL/new_* so newly added AW words appear immediately
+    cacheable = key in ('NWL', 'CSW', 'csw_only', 'uniqueNWL')
+    if cacheable and key in _DICT_WORDS_BY_LEN:
+        return _DICT_WORDS_BY_LEN[key]
+
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    dicts_dir = os.path.join(base_dir, 'dictionaries')
+    aw_path = os.path.join(dicts_dir, 'added_words.txt')
+    aw_dates_path = os.path.join(dicts_dir, 'added_words_dates.txt')
+    csw_path = os.path.join(dicts_dir, 'CSW.txt')
+    unique_nwl_path = os.path.join(dicts_dir, 'uniqueNWL.txt')
+    new_nwl_path = os.path.join(dicts_dir, 'new_NWL.txt')
+    new_csw_path = os.path.join(dicts_dir, 'new_CSW.txt')
+
+    if key == 'NWL':
+        word_set = _read_words_file(NWL_PATH)
+    elif key == 'CSW':
+        word_set = _read_words_file(csw_path)
+    elif key == 'added_words':
+        word_set = _read_words_file(aw_path)
+    elif key == 'csw_only':
+        word_set = _read_words_file(csw_path) - _read_words_file(NWL_PATH)
+    elif key == 'uniqueNWL':
+        word_set = _read_words_file(unique_nwl_path)
+    elif key == 'new_nwl':
+        word_set = _read_words_file(new_nwl_path)
+    elif key == 'new_csw':
+        word_set = _read_words_file(new_csw_path)
+    elif key == 'new_added':
+        word_set = _read_words_file(aw_dates_path) or _read_words_file(aw_path)
+    elif key == 'all_new':
+        word_set = _read_words_file(new_nwl_path) | _read_words_file(new_csw_path) | _read_words_file(aw_dates_path)
+    else: # ALL
+        word_set = _read_words_file(NWL_PATH) | _read_words_file(csw_path) | _read_words_file(aw_path)
+
+    by_len = {}
+    for w in word_set:
+        l = len(w)
+        if 5 <= l <= 9:
+            by_len.setdefault(l, []).append(w)
+
+    if cacheable:
+        _DICT_WORDS_BY_LEN[key] = by_len
+    return by_len
+
+def get_division_examples(dict_name: str = 'ALL') -> dict:
     """
-    Fetch five examples of words from every division within 5, 6, 7, 8, and 9 letter words.
-    Returns:
-    {
-        "5": {
-            "max_divisions": 2,
-            "max_count": M5,
-            "divisions": {
-                "1": {"points": 2, "range_str": "...", "words": [{"word": "...", "count": X}, ...]},
-                "2": {"points": 3, "range_str": "...", "words": [...]}
-            }
-        },
-        "6": ...,
-        "7": ...,
-        "8": ...,
-        "9": ...
-    }
+    Fetch five examples of words from every division within 5, 6, 7, 8, and 9 letter words
+    for the selected dictionary (default: ALL = NWL + CSW + AW).
     """
     stats = get_word_stats()
-    words_by_len = _load_nwl_words_by_len()
+    words_by_len = _load_dict_words_by_len(dict_name)
     result = {}
 
     for length in [5, 6, 7, 8, 9]:
@@ -474,11 +529,11 @@ def get_division_examples() -> dict:
         div_buckets = {d: [] for d in range(1, k_divs + 1)}
         words_seen = set()
 
-        # 1. Count words per division and sample non-zero words from stats
-        nwl_list = words_by_len.get(length, [])
-        nwl_set = set(nwl_list)
-        stats_words = [w for w, c in stats.items() if len(w) == length and c > 0 and _is_legit_word(w)]
-        all_words_count = len(nwl_set | set(stats_words))
+        # 1. Count words per division and sample non-zero words from stats within the selected dictionary
+        dict_list = words_by_len.get(length, [])
+        dict_set = set(dict_list)
+        stats_words = [w for w in dict_set if stats.get(w, 0) > 0]
+        all_words_count = len(dict_set)
         div_counts = {d: 0 for d in range(1, k_divs + 1)}
 
         if max_c <= 0:
@@ -506,11 +561,11 @@ def get_division_examples() -> dict:
                 })
                 words_seen.add(w)
 
-        # 2. For any divisions not yet full (especially rare divisions with 0 finds), sample from NWL
-        eligible_nwl = [w for w in nwl_list if w not in words_seen]
-        if eligible_nwl:
-            sample_size = min(len(eligible_nwl), 3000)
-            sample_pool = random.sample(eligible_nwl, sample_size)
+        # 2. For any divisions not yet full (especially rare divisions with 0 finds), sample from the selected dictionary
+        eligible_words = [w for w in dict_list if w not in words_seen]
+        if eligible_words:
+            sample_size = min(len(eligible_words), 3000)
+            sample_pool = random.sample(eligible_words, sample_size)
             for w in sample_pool:
                 d_info = get_word_division_info(w)
                 d = d_info['division']
