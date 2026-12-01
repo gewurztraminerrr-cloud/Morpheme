@@ -260,10 +260,10 @@
     <link rel="preload" href="/music/lobby.mp3" as="fetch" crossorigin>
     <link rel="preload" href="/css/style.css?v=1795770004" as="style">
     <link rel="preload" href="/css/lobby.css?v=1795770031" as="style">
-    <link rel="preload" href="/css/play.css?v=1795770049" as="style">
+    <link rel="preload" href="/css/play.css?v=1795770050" as="style">
     <link rel="stylesheet" href="/css/style.css?v=1795770004" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1795770031" onerror="_handleStyleRetry(this)">
-    <link rel="stylesheet" href="/css/play.css?v=1795770049" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/play.css?v=1795770050" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795770031" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/forum.css?v=1795770046" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/donate.css?v=1791060000" onerror="_handleStyleRetry(this)">
@@ -1407,7 +1407,7 @@
         
         window.TITLE_HELP_DESCRIPTIONS = {
             'Tools': "Browse Morpheme's word study, validation, and analytics tools.",
-            'Tools - Combo Checker': "Find connected words via MP (Microprocedures) and LIC (Letters In Common) in the Manual tab, or browse word associations across a dictionary in MP Explorer.\n\n1. Manual Tab & Microprocedures (MP):\nMicroprocedures measure the exact number of small editing steps needed to turn one word into another (from 0MP to 3MP):\n• 0MP (Overlap/Extension): Direct alignment or extension with no internal changes (e.g., FERTILE → LITRE).\n• 1MP (Insertion, Deletion, or Relocation): Adding, removing, or shifting a letter (e.g., BONITO → BONIATO, CARPET → CAPET, or WASTRIE → ASTRIDE where W is dropped and D is inserted).\n• 2MP (Switch/Substitution): Replacing one letter with another (1 deletion + 1 insertion, e.g., ATAXIES → ATAXIAS switching E to A).\n\nMaking Up Sequences to Find Words:\nAnother way to help you is to make up sequences of letters to facilitate finding other sequences — sometimes the extremities of a word don't matter. For example, start with a made-up sequence like LIVEE (LIVE + E), then append the W at the end and reverse it to make the word WEEVIL. If making up LIVEE helps you arrive at WEEVIL, then do it! You can make up any sequence that works for you!\n\nLIC (Letters In Common): The letters are there, but are they arranged in such a way so as to have both be present?\n\n2. MP Explorer Dropdown Menus:\n• Difference (All, 0, 1, 2, 3): Filters pairs by the difference in letter length between the starting word and the connected combo word. For example, Difference 0 pairs same-length words (SUBRACE ↔ RUBACE at 6L/7L or TONES ↔ STONE at 5L); Difference 1 pairs words differing by 1 letter (BONITO [6L] → BONIATO [7L]); Difference 2 pairs words differing by 2 letters (FERTILE [7L] → LITRE [5L]).\n• MP Value (0 MP, 1 MP, 2 MP, 3 MP, All): Filters by the exact Microprocedure editing distance. 0 MP finds pure extensions/overlaps (LIVE → LIVED); 1 MP finds single insertions/deletions/relocations (BONITO → BONIATO, WASTRIE → ASTRIDE); 2 MP finds two-step changes like letter switches (ATAXIES → ATAXIAS); 3 MP finds three-step transformations.\n• Direction (Both, Forwards, Backwards): Controls whether the letter sequence is matched reading forwards, backwards (reversed), or both. Forwards matches standard order (BONITO → BONIATO); Backwards matches reversed order (STAR ↔ RATS, or DIAPER ↔ REPAID); Both displays all forward and reversed associations together.",
+            'Tools - Combo Checker': "Find connected words via MP (Microprocedures) and LIC (Letters In Common) in the Manual tab, or browse word associations across a dictionary in MP Explorer.\n\n1. Manual Tab & Microprocedures (MP):\nMicroprocedures measure the exact number of small editing steps needed to turn one word into another (from 0MP to 3MP):\n• 0MP (Overlap/Extension): Direct alignment or extension with no internal changes (e.g., FERTILE → LITRE).\n• 1MP (Insertion, Deletion, or Relocation): Adding, removing, or shifting a letter (e.g., BONITO → BONIATO, CARPET → CAPET, or WASTRIE → ASTRIDE where W is dropped and D is inserted).\n• 2MP (Switch/Substitution): Replacing one letter with another (1 deletion + 1 insertion, e.g., ATAXIES → ATAXIAS switching E to A).\n\nMaking Up Sequences to Find Words:\nAnother way to help you is to make up sequences of letters to facilitate finding other sequences — sometimes the extremities of a word don't matter. For example, start with a made-up sequence like LIVEE (LIVE + E), then append the W at the end and reverse it to make the word WEEVIL. If making up LIVEE helps you arrive at WEEVIL, then do it! You can make up any sequence that works for you!\n\nLIC (Letters In Common): The letters are there, but are they arranged in such a way so as to have both be present?\n\n2. MP Explorer Dropdown Menus:\n• Difference (All, 0, 1, 2, 3): Filters pairs by the difference in letter length between the starting word and the connected combo word. For example, Difference 0 pairs same-length words (SUBRACE ↔ RUBACE at 6L/7L or TONES ↔ STONE at 5L); Difference 1 pairs words differing by 1 letter (BONITO [6L] → BONIATO [7L]); Difference 2 pairs words differing by 2 letters (FERTILE [7L] → LITRE [5L]).\n• MP Value (0 MP, 1 MP, 2 MP, 3 MP, All): Filters by the exact Microprocedure editing distance. 0 MP finds pure extensions/overlaps (LIVE → LIVED); 1 MP finds single insertions/deletions/relocations (BONITO → BONIATO, WASTRIE → ASTRIDE); 2 MP finds two-step changes like letter switches (ATAXIES → ATAXIAS); 3 MP finds three-step transformations.\n• Direction (Both, Forwards, Backwards): Controls whether the letter sequence is matched reading forwards, backwards (reversed), or both. Forwards matches standard order (BONITO → BONIATO); Backwards matches reversed order (STAR ↔ RATS, or DIAPER ↔ REPAID); Both displays all forward and reversed associations together.\n• Maneuver (All, or specific transformation type): Filters the table by the exact kind of maneuver used:\n  – Letter Switch (side by side): Swaps two adjacent letters (e.g., EPOXIED → EPOXIDE).\n  – Letter Switch (one letter with another): Replaces one letter with another at the same position (e.g., PEYTRAL → PEYTREL; MANITO → MANITU).\n  – Relocation: Shifts a letter to a non-adjacent position while ignoring dropped extremities (e.g., PARTYER → ARTERY where P is dropped and doesn't matter; NATIVES → NAIVEST).\n  – Insertion: Inserts a letter into the sequence, forwards or backwards (e.g., CITROUS → CITREOUS; CITROUS → AORTIC where the last 2 letters don't matter).\n  – Removal: Removes an interior letter from the word (e.g., BANDANA → BANANA).\n  – Already Present: The connected word is already contained intact within the starting word (e.g., BLITHE → LITHE).",
             'Tools - Word Validator': "Check if a word exists in the official dictionaries and see their definitions.",
             'Tools - Is Valid': "Check word validity and definition.",
             'Tools - Lists': "Browse official word lists.",
@@ -5572,6 +5572,21 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                                                     </select>
                                                 </label>
                                             </div>
+                                            <div class="combo-explorer-controls-row combo-explorer-maneuver-row">
+                                                <!-- Maneuver Dropdown -->
+                                                <label class="combo-explorer-label combo-explorer-maneuver-label">
+                                                    <span>Maneuver:</span>
+                                                    <select id="combo-explorer-maneuver" class="combo-explorer-select">
+                                                        <option value="all" selected>All</option>
+                                                        <option value="switch_adjacent">Letter Switch (side by side; EPOXIED → EPOXIDE)</option>
+                                                        <option value="switch_replace">Letter Switch (one letter with another; PEYTRAL → PEYTREL; MANITO → MANITU)</option>
+                                                        <option value="relocation">Relocation (PARTYER → ARTERY; NATIVES → NAIVEST)</option>
+                                                        <option value="insertion">Insertion (CITROUS → CITREOUS; CITROUS → AORTIC)</option>
+                                                        <option value="removal">Removal (BANDANA → BANANA)</option>
+                                                        <option value="already_present">Already Present (BLITHE → LITHE)</option>
+                                                    </select>
+                                                </label>
+                                            </div>
                                         </div>
                                         </div>
 
@@ -8491,6 +8506,16 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                                 <li><strong>Difference (All, 0, 1, 2, 3):</strong> Filters results by the difference in letter length between the starting word and the connected combo word.</li>
                                 <li><strong>MP Value (0 MP, All, 1 MP, 2 MP, 3 MP):</strong> Selects the exact Microprocedure distance between the connected words (or shows all MP distances from 0 to 3).</li>
                                 <li><strong>Direction (Both, Forwards, Backwards):</strong> Controls whether matching connections are searched reading forwards, backwards (reversed), or in both directions.</li>
+                                <li><strong>Maneuver (All, or specific transformation type):</strong> Filters the table by the exact kind of combo maneuver:
+                                    <ul style="margin-top: 6px; padding-left: 18px;">
+                                        <li><strong>Letter Switch (side by side):</strong> Swaps two adjacent letters (e.g., <code>EPOXIED</code> &rarr; <code>EPOXIDE</code>).</li>
+                                        <li><strong>Letter Switch (one letter with another):</strong> Replaces one letter with another at the same position (e.g., <code>PEYTRAL</code> &rarr; <code>PEYTREL</code>; <code>MANITO</code> &rarr; <code>MANITU</code>).</li>
+                                        <li><strong>Relocation:</strong> Moves a letter to a non-adjacent position while ignoring dropped extremities (e.g., <code>PARTYER</code> &rarr; <code>ARTERY</code> where the <code>P</code> is dropped and doesn&rsquo;t matter; <code>NATIVES</code> &rarr; <code>NAIVEST</code>).</li>
+                                        <li><strong>Insertion:</strong> Inserts a letter into the sequence, forwards or backwards (e.g., <code>CITROUS</code> &rarr; <code>CITREOUS</code>; <code>CITROUS</code> &rarr; <code>AORTIC</code> where the last 2 letters don&rsquo;t matter).</li>
+                                        <li><strong>Removal:</strong> Removes an interior letter from the word (e.g., <code>BANDANA</code> &rarr; <code>BANANA</code>).</li>
+                                        <li><strong>Already Present:</strong> The connected word is already contained intact inside the starting word (e.g., <code>BLITHE</code> &rarr; <code>LITHE</code>).</li>
+                                    </ul>
+                                </li>
                             </ul>
                         </div>
                     </div>
@@ -11209,7 +11234,7 @@ Achievements Tables (Top to Bottom):
     <script src="/js/tournaments.js?v=1795770011"></script>
     <script src="/js/leaderboard.js?v=1793464001"></script>
     <script src="/js/mobile_scroller.js?v=1794073000"></script>
-    <script src="/js/tools.js?v=1795770047"></script>
+    <script src="/js/tools.js?v=1795770050"></script>
     <script src="/js/store.js?v=1794019000"></script>
     <script src="/js/mouse_selection.js?v=33806"></script>
     <script src="/js/mods.js?v=1795770047"></script>

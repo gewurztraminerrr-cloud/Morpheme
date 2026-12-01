@@ -13256,6 +13256,205 @@ def check_word_has_mp(w, target_mp, dict_data, c_engine, dict_matrix, dict_lens_
     return False
 
 
+def _classify_pair_maneuvers(source, target, limit=3):
+    """Classify the maneuver types for a directed pair (source -> target)."""
+    types = set()
+    if not source or not target:
+        return types
+    if target in source:
+        types.add('already_present')
+        return types
+
+    s_len, t_len = len(source), len(target)
+    if s_len == t_len:
+        diffs = [i for i in range(s_len) if source[i] != target[i]]
+        if len(diffs) == 1:
+            types.add('switch_replace')
+        elif len(diffs) == 2 and diffs[1] == diffs[0] + 1 and source[diffs[0]] == target[diffs[1]] and source[diffs[1]] == target[diffs[0]]:
+            types.add('switch_adjacent')
+
+    char_to_s_indices = {}
+    for idx, ch in enumerate(source):
+        char_to_s_indices.setdefault(ch, []).append(idx)
+
+    best_mp = limit + 1
+    best_ops = []
+
+    def backtrack(t_idx, used_mask, m_len, min_s, max_s, tails):
+        nonlocal best_mp, best_ops
+        if (t_idx - m_len) >= best_mp:
+            return
+        if m_len > 0:
+            rel = m_len - len(tails)
+            pdel = (max_s - min_s + 1) - m_len
+            if rel + pdel + (t_idx - m_len) >= best_mp:
+                return
+        if t_idx == t_len:
+            if m_len > 0:
+                rel = m_len - len(tails)
+                pdel = (max_s - min_s + 1) - m_len
+                ins = t_len - m_len
+                cost = rel + pdel + ins
+                if cost < best_mp:
+                    best_mp = cost
+                    best_ops = [(rel, pdel, ins)]
+                elif cost == best_mp:
+                    best_ops.append((rel, pdel, ins))
+            return
+        ch = target[t_idx]
+        if ch in char_to_s_indices:
+            for s_idx in char_to_s_indices[ch]:
+                if not (used_mask & (1 << s_idx)):
+                    idx_b = bisect.bisect_left(tails, s_idx)
+                    new_tails = tails + (s_idx,) if idx_b == len(tails) else tails[:idx_b] + (s_idx,) + tails[idx_b+1:]
+                    new_min = s_idx if m_len == 0 else (min_s if min_s < s_idx else s_idx)
+                    new_max = s_idx if m_len == 0 else (max_s if max_s > s_idx else s_idx)
+                    backtrack(t_idx + 1, used_mask | (1 << s_idx), m_len + 1, new_min, new_max, new_tails)
+        backtrack(t_idx + 1, used_mask, m_len, min_s, max_s, tails)
+
+    backtrack(0, 0, 0, 99, -1, ())
+    for rel, pdel, ins in best_ops:
+        if rel > 0 and pdel == 0 and ins == 0 and 'switch_adjacent' not in types:
+            types.add('relocation')
+        if ins > 0 and rel == 0 and pdel == 0:
+            types.add('insertion')
+        if pdel > 0 and rel == 0 and ins == 0:
+            types.add('removal')
+    return types
+
+
+def classify_combo_maneuvers(source, target, direction='both', limit=3):
+    """Return maneuver types matching (source -> target) for the given direction."""
+    types = set()
+    if direction in ('forwards', 'both'):
+        types |= _classify_pair_maneuvers(source, target, limit)
+    if direction in ('backwards', 'both'):
+        types |= _classify_pair_maneuvers(source, target[::-1], limit)
+    return types
+
+
+def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_matrix, dict_lens_int, dict_masks, word_list, direction='both', base_dict_name='CSW', target_diff=None):
+    """Fast check whether word w has at least one valid match for the given maneuver, mp, direction, and diff."""
+    if not maneuver or maneuver == 'all':
+        return check_word_has_mp(w, target_mp, dict_data, c_engine, dict_matrix, dict_lens_int, dict_masks, word_list, direction, base_dict_name, target_diff=target_diff)
+
+    source_len = len(w)
+    if source_len == 4:
+        return False
+    dict_set = dict_data['set']
+    common_chars = 'ETAOINSHRDLCUMWFGYPBVKJXQZ'
+    dirs = [w] if direction == 'forwards' else ([w[::-1]] if direction == 'backwards' else [w, w[::-1]])
+
+    def _matches(cand):
+        if cand not in dict_set:
+            return False
+        if not is_valid_candidate(w, cand, target_mp, direction, target_diff, dict_set, c_engine):
+            return False
+        return maneuver in classify_combo_maneuvers(w, cand, direction)
+
+    if maneuver == 'already_present':
+        if target_mp not in (0, 'all'):
+            return False
+        if target_diff is None or target_diff == 0:
+            if direction in ('both', 'backwards') and is_valid_candidate(w, w[::-1], 0, direction, target_diff, dict_set, c_engine):
+                return True
+        diffs = [target_diff] if target_diff is not None else [1, 2, 3]
+        for d in diffs:
+            if d == 0:
+                continue
+            sub_len = source_len - d
+            if is_valid_mp_target_len(source_len, sub_len, 0):
+                for start in range(source_len - sub_len + 1):
+                    for s in dirs:
+                        if is_valid_candidate(w, s[start:start+sub_len], 0, direction, target_diff, dict_set, c_engine):
+                            return True
+        return False
+
+    if maneuver == 'switch_adjacent':
+        if target_mp not in (1, 'all') or (target_diff is not None and target_diff != 0):
+            return False
+        for s in dirs:
+            for i in range(source_len - 1):
+                if s[i] != s[i + 1]:
+                    cand = s[:i] + s[i + 1] + s[i] + s[i + 2:]
+                    if _matches(cand):
+                        return True
+        return False
+
+    if maneuver == 'switch_replace':
+        if target_diff is not None and target_diff != 0:
+            return False
+        if target_mp in (1, 'all'):
+            for s in dirs:
+                orig0, orig_end = s[0], s[-1]
+                for c in common_chars:
+                    if c != orig0 and _matches(c + s[1:]):
+                        return True
+                    if c != orig_end and _matches(s[:-1] + c):
+                        return True
+        if target_mp in (2, 'all') and source_len > 4:
+            for s in dirs:
+                for i in range(1, source_len - 1):
+                    orig = s[i]
+                    for c in common_chars:
+                        if c != orig and _matches(s[:i] + c + s[i + 1:]):
+                            return True
+        return False
+
+    if maneuver == 'relocation':
+        if target_mp not in (1, 2, 3, 'all'):
+            return False
+        allowed_diffs = [target_diff] if target_diff is not None else [0, 1, 2, 3]
+        for s in dirs:
+            for d in allowed_diffs:
+                sub_len = source_len - d
+                if sub_len >= 5:
+                    for start in range(source_len - sub_len + 1):
+                        sub = s[start:start + sub_len]
+                        for i in range(sub_len):
+                            ch = sub[i]
+                            rem = sub[:i] + sub[i + 1:]
+                            for j in range(len(rem) + 1):
+                                if j != i and j != i - 1 and j != i + 1:
+                                    cand = rem[:j] + ch + rem[j:]
+                                    if _matches(cand):
+                                        return True
+        return False
+
+    if maneuver == 'insertion':
+        if target_mp not in (1, 2, 3, 'all'):
+            return False
+        allowed_diffs = [target_diff] if target_diff is not None else [0, 1, 2, 3]
+        for s in dirs:
+            if target_diff is None or target_diff == 1:
+                for i in range(source_len + 1):
+                    for c in common_chars:
+                        if _matches(s[:i] + c + s[i:]):
+                            return True
+            for d in allowed_diffs:
+                sub_len = source_len - 1 - d
+                if sub_len >= 4:
+                    for start in range(source_len - sub_len + 1):
+                        sub = s[start:start + sub_len]
+                        for i in range(len(sub) + 1):
+                            for c in common_chars:
+                                if _matches(sub[:i] + c + sub[i:]):
+                                    return True
+        return False
+
+    if maneuver == 'removal':
+        if target_mp not in (1, 2, 3, 'all'):
+            return False
+        if (target_diff is None or target_diff == 1) and source_len > 5:
+            for s in dirs:
+                for i in range(1, source_len - 1):
+                    if _matches(s[:i] + s[i + 1:]):
+                        return True
+        return False
+
+    return False
+
+
 @app.route('/api/tools/combo', methods=['POST'])
 def tools_combo_check():
     data = request.json or {}
@@ -13294,6 +13493,9 @@ def tools_combo_explorer():
         direction = 'both'
     diff_val = str(data.get('difference', 'all')).strip().lower()
     target_diff = int(diff_val) if diff_val in ('0', '1', '2', '3') else None
+    maneuver = str(data.get('maneuver', 'all')).strip().lower()
+    if maneuver not in ('all', 'switch_adjacent', 'switch_replace', 'relocation', 'insertion', 'removal', 'already_present'):
+        maneuver = 'all'
     random_order = bool(data.get('random', False))
     selected_word = data.get('word', '').upper().strip()
 
@@ -13339,6 +13541,10 @@ def tools_combo_explorer():
             else:
                 matches_list = [m for m in matches_list if calculate_morpheme_metric(selected_word, m[::-1], target_mp)[0] == target_mp]
 
+        # Filter matches by maneuver if specified
+        if maneuver != 'all':
+            matches_list = [m for m in matches_list if maneuver in classify_combo_maneuvers(selected_word, m, direction)]
+
         if not random_order:
             matches_list.sort(key=lambda w: (abs(len(selected_word) - len(w)), -len(w), w))
         else:
@@ -13380,11 +13586,11 @@ def tools_combo_explorer():
         dict_lens_int = dict_lens.astype(np.int16)
 
         for w in sorted(words_of_len):
-            if check_word_has_mp(w, target_mp, dict_data, c_engine, dict_matrix, dict_lens_int, dict_masks, word_list, direction, base_dict_name, target_diff=target_diff):
+            if check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_matrix, dict_lens_int, dict_masks, word_list, direction, base_dict_name, target_diff=target_diff):
                 verified_words.append(w)
         input_words = verified_words
     else:
-        cache_key = (dict_name, length, target_mp, direction, target_diff)
+        cache_key = (dict_name, length, target_mp, direction, target_diff, maneuver)
         if cache_key in COMBO_EXPLORER_CACHE:
             input_words = COMBO_EXPLORER_CACHE[cache_key]
         else:
@@ -13399,7 +13605,7 @@ def tools_combo_explorer():
             dict_lens_int = dict_lens.astype(np.int16)
 
             for w in words_of_len:
-                if check_word_has_mp(w, target_mp, dict_data, c_engine, dict_matrix, dict_lens_int, dict_masks, word_list, direction, base_dict_name, target_diff=target_diff):
+                if check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_matrix, dict_lens_int, dict_masks, word_list, direction, base_dict_name, target_diff=target_diff):
                     verified_words.append(w)
                     
             COMBO_EXPLORER_CACHE[cache_key] = verified_words
