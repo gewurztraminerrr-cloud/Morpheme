@@ -7737,18 +7737,11 @@ def apply_leave_penalty(user_id, room):
 
     # 4. Log the leave event with the score at time of leaving.
     # The actual rating change will be computed proportionally at round end
-    # via round_quitters (the player's score is preserved there).
+    # via round_quitters (the player's score and rating at leave time remain in the pool).
     with open(RATING_AUDIT_PATH, 'a') as log:
         log.write(f"[{time.time()}] Leave-rating QUEUED for {player.username} in {room.room_id}: "
-                  f"score={player.score}, words={len(player.submitted_words)}. "
+                  f"score={player.score}, rating={player.rating}, words={len(player.submitted_words)}. "
                   f"Proportional change will apply at round end via round_quitters.\n")
-
-    # 5. Add a small abandonment bounty to the pool for remaining players.
-    # This is a disruption signal — the main rating impact comes from the proportional system.
-    bounty = 8
-    room.abandonment_bounty += bounty
-    with open(RATING_AUDIT_PATH, 'a') as log:
-        log.write(f"[{time.time()}] Bounty Collection: +{bounty} added to {room.room_id} pool (Total: {room.abandonment_bounty})\n")
 
 
 def cleanup_user_rooms(user_id, exclude_room_id=None):

@@ -619,10 +619,6 @@ class GameRoom:
                 self.players.sort(key=lambda p: p.rating, reverse=True)
                 # CRITICAL: Remove from round_quitters so they aren't double-counted at round end
                 self.round_quitters = [q for q in self.round_quitters if str(q.user_id) != uid_str and str(q.username).lower() != uname_lower]
-                # Reverse the abandonment bounty that was charged when they left
-                if self.abandonment_bounty >= 8:
-                    self.abandonment_bounty -= 8
-                    print(f"[GameRoom] Reversed abandonment bounty for returning player {username}. Pool now: {self.abandonment_bounty}")
                 if is_daily:
                     self.save_active_players()
                 self._trigger_wake_if_needed(is_ai, username)
@@ -2791,67 +2787,7 @@ class GameRoom:
                                             p.rating_change = 0
                                 else:
                                     p.rating_change = 0
-
-                            # 5. Distribute Abandonment Bounty (User Request: At the end when results are shown)
-                            if self.abandonment_bounty > 0:
-                                eligible_receivers = [
-                                    p for p in self.players 
-                                    if not p.is_ai and not getattr(p, 'is_guest', False) and not is_player_guest(p)
-                                    and not getattr(p, 'joined_mid_round', False)
-                                    and (not round_starters or str(p.user_id) in round_starters)
-                                    and getattr(p, 'score', 0) >= 1
-                                    and not getattr(p, 'is_unrated', False)
-                                ]
-                                if eligible_receivers:
-                                    count = len(eligible_receivers)
-                                    share = self.abandonment_bounty // count
-                                    remainder = self.abandonment_bounty % count
-
-                                    # Determine the per-format rating cap so bounty never busts the ceiling
-                                    fmt = (self.current_board_format or '').lower()
-                                    if 'triple' in fmt:
-                                        rating_cap = 48
-                                    elif 'double' in fmt:
-                                        rating_cap = 32
-                                    else:
-                                        rating_cap = 16
-
-                                    config_key = f"{self.game_type.replace('solo_', '')}|{self.board_dimensions}|{self.time_limit}"
-
-                                    for i, target in enumerate(eligible_receivers):
-                                        bonus = share + (1 if i < remainder else 0)
-                                        if bonus <= 0: continue
-
-                                        # Cap: only give as much bonus as keeps total_change <= rating_cap
-                                        current_change = getattr(target, 'rating_change', 0)
-                                        headroom = max(0, rating_cap - current_change)
-                                        bonus = min(bonus, headroom)
-                                        if bonus <= 0:
-                                            with open(RATING_AUDIT_PATH, 'a') as log:
-                                                log.write(f"[{time.time()}] Round-End Bounty SKIPPED for {target.username}: already at cap ({current_change}/{rating_cap})\n")
-                                            continue
-
-                                        # Apply to DB
-                                        conn_p.execute('UPDATE users SET rating = rating + ? WHERE id = ?', (bonus, target.user_id))
-                                        conn_p.execute('''
-                                            INSERT INTO user_ratings (user_id, config_key, rating)
-                                            VALUES (?, ?, 1200 + ?)
-                                            ON CONFLICT(user_id, config_key) DO UPDATE SET rating = rating + ?
-                                        ''', (target.user_id, config_key, bonus, bonus))
-
-                                        # Apply in-memory
-                                        target.rating += bonus
-                                        if not hasattr(target, 'rating_change'): target.rating_change = 0
-                                        target.rating_change = getattr(target, 'rating_change', 0) + bonus
-
-                                        if not hasattr(target, 'bonus_notices'): target.bonus_notices = []
-                                        target.bonus_notices.append(f"Received +{bonus} from round abandonment pool")
-
-                                        with open(RATING_AUDIT_PATH, 'a') as log:
-                                            log.write(f"[{time.time()}] Round-End Bounty Payout: +{bonus} to {target.username} (Room: {self.room_id}, Pool: {self.abandonment_bounty}, Cap: {rating_cap})\n")
-
-                                    # Reset pool AFTER successful distribution
-                                    self.abandonment_bounty = 0
+                            self.abandonment_bounty = 0
                 except Exception as e:
                     print(f"[GameRoom] Rating error: {e}")
 
