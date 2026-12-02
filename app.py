@@ -15667,6 +15667,8 @@ def tools_words_good_at():
                 vocab = word_validator.load_dictionary('NWL', use_added_words=False)
             elif wordlist_filter == 'CSW':
                 vocab = word_validator.load_dictionary('CSW', use_added_words=False)
+            elif wordlist_filter in ('CSW_ONLY', 'CSW ONLY'):
+                vocab = word_validator.load_dictionary('CSW', use_added_words=False) - word_validator.load_dictionary('NWL', use_added_words=False)
             elif wordlist_filter == 'AW':
                 vocab = word_validator.load_dictionary('AW', use_added_words=True)
             else:
@@ -15751,7 +15753,7 @@ def tools_words_good_at():
             query_parts.append("ORDER BY uwt.find_count DESC, LENGTH(uwt.word) DESC")
             
         offset = (page - 1) * limit
-        need_python_filter = (target_division is not None) or (wordlist_filter in ('NWL', 'CSW', 'AW'))
+        need_python_filter = (target_division is not None) or (wordlist_filter in ('NWL', 'CSW', 'CSW_ONLY', 'CSW ONLY', 'AW'))
         if show_all or need_python_filter:
             rows = conn.execute(" ".join(query_parts), params).fetchall()
             filtered_count = len(rows)
@@ -15812,6 +15814,10 @@ def tools_words_good_at():
                 w = r['word']
                 if wordlist_filter in ('NWL', 'CSW', 'AW'):
                     if wordlist_filter not in get_word_dictionaries(w):
+                        continue
+                elif wordlist_filter in ('CSW_ONLY', 'CSW ONLY'):
+                    dicts = get_word_dictionaries(w)
+                    if not ('CSW' in dicts and 'NWL' not in dicts):
                         continue
                 div_info = td.get_word_division_info(w)
                 d_val = div_info.get('division', 1)
