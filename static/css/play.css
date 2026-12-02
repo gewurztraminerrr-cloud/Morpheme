@@ -16067,7 +16067,7 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
 
     #page-tools #tool-unscramble #unscramble-must-have,
     body.is-mobile #page-tools #tool-unscramble #unscramble-must-have {
-        grid-column: 1 / -1 !important;
+        grid-column: auto !important;
         width: 100% !important;
         max-width: 100% !important;
     }
@@ -16076,7 +16076,7 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     #page-tools #tool-unscramble #unscramble-gen-btn,
     body.is-mobile #page-tools #tool-unscramble .combo-control-panel .input-row > button,
     body.is-mobile #page-tools #tool-unscramble #unscramble-gen-btn {
-        grid-column: 1 / -1 !important;
+        grid-column: auto !important;
         width: 100% !important;
         max-width: 100% !important;
         height: 34px !important;
