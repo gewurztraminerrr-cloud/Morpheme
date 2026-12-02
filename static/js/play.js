@@ -4930,22 +4930,62 @@ window.toggleBoardBottomTab = toggleBoardBottomTab;
 function renderUnscrambleConveyor(solvers) {
     const listEl = document.getElementById('unscramble-conveyor-list');
     if (!listEl) return;
-    const list = Array.isArray(solvers) ? solvers.slice(0, 7) : [];
-    const nextKey = list.map(entry => (typeof entry === 'string' ? entry : (entry.username || 'Player'))).join('|');
+    const allSolvers = Array.isArray(solvers) ? solvers : [];
+    const meRaw = (typeof currentUser !== 'undefined' && currentUser && currentUser.username)
+        ? currentUser.username
+        : (localStorage.getItem('morpheme_username') || '');
+    const meLower = String(meRaw).trim().toLowerCase();
+
+    let myEntry = null;
+    let myRank = null;
+    if (meLower) {
+        for (let i = 0; i < allSolvers.length; i++) {
+            const entry = allSolvers[i];
+            const uname = typeof entry === 'string' ? entry : (entry.username || 'Player');
+            if (String(uname).trim().toLowerCase() === meLower) {
+                myEntry = entry;
+                myRank = (entry && typeof entry.rank === 'number') ? entry.rank : (allSolvers.length - i);
+                break;
+            }
+        }
+    }
+
+    const others = myEntry
+        ? allSolvers.filter(e => {
+            const uname = typeof e === 'string' ? e : (e.username || 'Player');
+            return String(uname).trim().toLowerCase() !== meLower;
+        }).slice(0, 6)
+        : allSolvers.slice(0, 7);
+
+    const nextKey = (myEntry ? `ME:${meLower}#${myRank}|` : '') + others.map((entry, idx) => {
+        const uname = typeof entry === 'string' ? entry : (entry.username || 'Player');
+        const r = (entry && typeof entry.rank === 'number') ? entry.rank : (idx + 1);
+        return `${uname}#${r}`;
+    }).join('|');
+
     if (listEl.dataset.conveyorKey === nextKey) {
         return;
     }
     listEl.dataset.conveyorKey = nextKey;
 
-    if (list.length === 0) {
+    if (!myEntry && others.length === 0) {
         listEl.innerHTML = '<div class="unscramble-conveyor-empty">No solvers yet</div>';
         return;
     }
-    listEl.innerHTML = list.map((entry, idx) => {
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let html = '';
+    if (myEntry) {
+        const myName = typeof myEntry === 'string' ? myEntry : (myEntry.username || meRaw);
+        html += `<div class="unscramble-conveyor-row is-me-pinned"><span>#${myRank} ${esc(myName)}</span></div>`;
+    }
+    html += others.map((entry, idx) => {
         const uname = typeof entry === 'string' ? entry : (entry.username || 'Player');
-        const safeName = String(uname).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        return `<div class="unscramble-conveyor-row${idx === 0 ? ' is-top' : ''}"><span>${safeName}</span><span>#${idx + 1}</span></div>`;
+        const r = (entry && typeof entry.rank === 'number') ? entry.rank : (idx + 1);
+        const isTop = !myEntry && idx === 0;
+        return `<div class="unscramble-conveyor-row${isTop ? ' is-top' : ''}"><span>${esc(uname)}</span><span>#${r}</span></div>`;
     }).join('');
+    listEl.innerHTML = html;
 }
 
 function clearUnscrambleUI() {

@@ -8691,7 +8691,7 @@ def _build_unscramble_payload(room, username):
         'answer': slot['answer'] if phase == 'reveal' else None,
         'answer_lists': get_word_dictionaries(slot['answer']) if (phase == 'reveal' and slot.get('answer')) else [],
         'phase_remaining': round(max(0.0, (10.0 - within) if phase == 'guessing' else (13.0 - within)), 2),
-        'solvers': list(slot['solvers'][:7]),
+        'solvers': list(slot['solvers']),
         'solved_by_me': bool(u_key and u_key in slot['solved_users']),
     }
 
@@ -9621,13 +9621,13 @@ def submit_unscramble_guess(room_id):
             return jsonify({
                 'correct': True,
                 'already_solved': True,
-                'solvers': list(slot['solvers'][:7]),
+                'solvers': list(slot['solvers']),
             }), 200
 
         if guess == slot.get('answer'):
             slot['solved_users'].add(u_key)
-            slot['solvers'].insert(0, {'username': username, 'word': guess})
-            slot['solvers'] = slot['solvers'][:7]
+            solve_rank = len(slot['solved_users'])
+            slot['solvers'].insert(0, {'username': username, 'word': guess, 'rank': solve_rank})
             return jsonify({
                 'correct': True,
                 'already_solved': False,
@@ -9638,7 +9638,7 @@ def submit_unscramble_guess(room_id):
         return jsonify({
             'correct': False,
             'message': 'Incorrect',
-            'solvers': list(slot['solvers'][:7]),
+            'solvers': list(slot['solvers']),
         }), 200
 
 @app.route('/api/room/<room_id>/propose-board', methods=['POST'])
