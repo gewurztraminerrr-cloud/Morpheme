@@ -15617,6 +15617,107 @@ def tools_words_good_at():
         total_unique_row = conn.execute("SELECT COUNT(*), SUM(find_count) FROM user_word_tallies WHERE user_id = ?", (user_id,)).fetchone()
         total_unique = (total_unique_row[0] or 0) if total_unique_row else 0
         total_finds = (total_unique_row[1] or 0) if total_unique_row else 0
+
+        if sort_by == 'never_found':
+            found_rows = conn.execute("SELECT word FROM user_word_tallies WHERE user_id = ?", (user_id,)).fetchall()
+            found_set = {str(r['word']).strip().upper() for r in found_rows if r['word']}
+            top_players_rows = conn.execute("""
+                SELECT u.username, u.country_flag, COUNT(uwt.id) as word_count, SUM(uwt.find_count) as total_finds
+                FROM user_word_tallies uwt
+                JOIN users u ON uwt.user_id = u.id
+                WHERE u.username NOT LIKE 'Guest_%'
+                GROUP BY u.id
+                ORDER BY word_count DESC, total_finds DESC
+                LIMIT 10
+            """).fetchall()
+            top_players = [{
+                'username': r['username'],
+                'country_flag': r['country_flag'] or '',
+                'word_count': r['word_count'],
+                'total_finds': r['total_finds']
+            } for r in top_players_rows]
+            conn.close()
+
+            if wordlist_filter == 'NWL':
+                vocab = word_validator.load_dictionary('NWL', use_added_words=False)
+            elif wordlist_filter == 'CSW':
+                vocab = word_validator.load_dictionary('CSW', use_added_words=False)
+            elif wordlist_filter == 'AW':
+                vocab = word_validator.load_dictionary('AW', use_added_words=True)
+            else:
+                vocab = word_validator.load_dictionary('NWL', use_added_words=False) | word_validator.load_dictionary('CSW', use_added_words=False)
+
+            len_exact = None
+            len_min = None
+            if length_filter != 'all':
+                if length_filter in ('16+', '16_plus'):
+                    len_min = 16
+                elif length_filter.endswith('+'):
+                    try:
+                        len_min = int(length_filter[:-1])
+                    except ValueError:
+                        pass
+                else:
+                    try:
+                        len_exact = int(length_filter)
+                    except ValueError:
+                        pass
+
+            candidates = []
+            for w in vocab:
+                if w in found_set:
+                    continue
+                if search_filter and search_filter not in w:
+                    continue
+                wl = len(w)
+                if len_exact is not None and wl != len_exact:
+                    continue
+                if len_min is not None and wl < len_min:
+                    continue
+                candidates.append(w)
+
+            candidates.sort(key=lambda x: (len(x), x))
+            import tally_divisions as td
+            words_data = []
+            max_div_found = 1
+            total_matching = 0
+            cap = 1000
+            for w in candidates:
+                div_info = td.get_word_division_info(w)
+                d_val = div_info.get('division', 1)
+                if target_division is not None and d_val != target_division:
+                    continue
+                total_matching += 1
+                if d_val > max_div_found:
+                    max_div_found = d_val
+                if len(words_data) < cap:
+                    words_data.append({
+                        'word': w,
+                        'length': len(w),
+                        'find_count': 0,
+                        'last_found_at': None,
+                        'division': d_val,
+                        'max_divisions': div_info.get('max_divisions', 1),
+                        'points': div_info.get('points', 0),
+                        'max_points': div_info.get('max_points', 0),
+                        'division_str': div_info.get('division_str', ''),
+                        'is_hard': td.is_word_hard_by_tally(w)
+                    })
+
+            return jsonify({
+                'success': True,
+                'username': canonical_username,
+                'country_flag': country_flag,
+                'total_unique_words': total_unique,
+                'total_finds': total_finds,
+                'filtered_count': total_matching,
+                'page': 1,
+                'limit': cap,
+                'total_pages': 1,
+                'rarest_division': max_div_found,
+                'words': words_data,
+                'top_players': top_players
+            })
         
         # Sorting
         if sort_by == 'recent':
