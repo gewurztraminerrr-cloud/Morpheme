@@ -4708,7 +4708,7 @@
                                     <div id="good-at-friends-dropdown" class="friends-invite-dropdown hidden" role="listbox"></div>
                                 </div>
                                 <input type="search" id="good-at-word-filter" name="good-at-filter" placeholder="Filter words..." oninput="window.debounceGoodAtFilter()" autocomplete="one-time-code" autocorrect="off" autocapitalize="characters" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="search">
-                                <select id="good-at-length-select" onchange="window.onGoodAtLengthChange()">
+                                <select id="good-at-length-select" onchange="window.updateGoodAtDivisionOptions()">
                                     <option value="all">Length: All</option>
                                     <option value="3">3 Letters</option>
                                     <option value="4">4 Letters</option>
@@ -4725,7 +4725,7 @@
                                     <option value="15">15 Letters</option>
                                     <option value="16+">16+ Letters</option>
                                 </select>
-                                <select id="good-at-division-select" onchange="window.loadWordsGoodAtTool(null, true)">
+                                <select id="good-at-division-select">
                                     <option value="all" selected>Division: All</option>
                                     <option value="1">Division 1</option>
                                     <option value="2">Division 2</option>
@@ -4733,13 +4733,13 @@
                                     <option value="4">Division 4</option>
                                     <option value="5">Division 5</option>
                                 </select>
-                                <select id="good-at-wordlist-select" onchange="window.loadWordsGoodAtTool(null, true)">
+                                <select id="good-at-wordlist-select">
                                     <option value="all" selected>WORD LIST: ALL</option>
                                     <option value="NWL">WORD LIST: NWL</option>
                                     <option value="CSW">WORD LIST: CSW</option>
                                     <option value="AW">WORD LIST: AW</option>
                                 </select>
-                                <select id="good-at-sort-select" onchange="window.loadWordsGoodAtTool(null, true)">
+                                <select id="good-at-sort-select">
                                     <option value="count" selected>Sort: Most Found</option>
                                     <option value="recent">Sort: Most Recent</option>
                                     <option value="never_found">Words user has never found</option>
