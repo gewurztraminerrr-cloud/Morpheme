@@ -14691,6 +14691,7 @@ window.loadWordsGoodAtTool = async function(targetUsername, resetPage) {
     const wordFilterInput = document.getElementById('good-at-word-filter');
     const lengthSelect = document.getElementById('good-at-length-select');
     const divisionSelect = document.getElementById('good-at-division-select');
+    const wordlistSelect = document.getElementById('good-at-wordlist-select');
     const sortSelect = document.getElementById('good-at-sort-select');
     const tbody = document.getElementById('good-at-table-body');
     const searchBtn = document.getElementById('good-at-search-btn');
@@ -14732,6 +14733,7 @@ window.loadWordsGoodAtTool = async function(targetUsername, resetPage) {
     const wordFilter = wordFilterInput ? wordFilterInput.value.trim() : '';
     const lengthFilter = lengthSelect ? lengthSelect.value : 'all';
     const divisionFilter = divisionSelect ? divisionSelect.value : 'all';
+    const wordlistFilter = wordlistSelect ? wordlistSelect.value : 'all';
     const sortBy = sortSelect ? sortSelect.value : 'count';
     const page = window.goodAtCurrentPage || 1;
 
@@ -14753,9 +14755,9 @@ window.loadWordsGoodAtTool = async function(targetUsername, resetPage) {
             search: wordFilter,
             length: lengthFilter,
             division: divisionFilter,
+            wordlist: wordlistFilter,
             sort: sortBy,
-            page: page,
-            limit: 50
+            all: '1'
         });
 
         const res = await fetch(`/api/tools/words-good-at?${queryParams.toString()}`);
@@ -14855,18 +14857,14 @@ window.loadWordsGoodAtTool = async function(targetUsername, resetPage) {
                 }).join('');
             }
 
-            // Pagination Controls
+            // Table Summary (all words shown in scrollable table)
             if (pagination) {
                 pagination.classList.remove('hidden-pagination');
                 pagination.style.display = 'flex';
-                const totalPages = data.total_pages || 1;
                 const totalWords = (typeof data.filtered_count === 'number') ? data.filtered_count : (data.total_unique_words || words.length);
-                const currentPage = data.page || 1;
                 if (pageInfo) {
-                    pageInfo.textContent = `Page ${currentPage} of ${totalPages} (${totalWords.toLocaleString()} words)`;
+                    pageInfo.textContent = `Showing all ${totalWords.toLocaleString()} words`;
                 }
-                if (prevBtn) prevBtn.disabled = (currentPage <= 1);
-                if (nextBtn) nextBtn.disabled = (currentPage >= totalPages);
             }
         }
     } catch (err) {

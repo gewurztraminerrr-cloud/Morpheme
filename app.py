@@ -15574,6 +15574,8 @@ def tools_words_good_at():
         search_filter = (request.args.get('search') or '').strip().upper()
         length_filter = (request.args.get('length') or 'all').strip().lower()
         division_filter = (request.args.get('division') or 'all').strip().lower()
+        wordlist_filter = (request.args.get('wordlist') or 'all').strip().upper()
+        show_all = str(request.args.get('all', '')).strip().lower() in ('1', 'true', 'yes')
         target_division = None
         if division_filter != 'all':
             try:
@@ -15623,14 +15625,15 @@ def tools_words_good_at():
             query_parts.append("ORDER BY uwt.find_count DESC, LENGTH(uwt.word) DESC")
             
         offset = (page - 1) * limit
-        if target_division is None:
+        need_python_filter = (target_division is not None) or (wordlist_filter in ('NWL', 'CSW', 'AW'))
+        if show_all or need_python_filter:
+            rows = conn.execute(" ".join(query_parts), params).fetchall()
+            filtered_count = len(rows)
+        else:
             count_sql = "SELECT COUNT(*) FROM (" + " ".join(query_parts) + ")"
             filtered_count = conn.execute(count_sql, params).fetchone()[0]
             query_parts.append(f"LIMIT {limit} OFFSET {offset}")
             rows = conn.execute(" ".join(query_parts), params).fetchall()
-        else:
-            rows = conn.execute(" ".join(query_parts), params).fetchall()
-            filtered_count = 0
         
         # Top 10 featured players who have recorded word tallies
         top_players_rows = conn.execute("""
@@ -15656,7 +15659,7 @@ def tools_words_good_at():
         words_data = []
         max_div_found = 1
         
-        if target_division is None:
+        if not need_python_filter:
             for r in rows:
                 w = r['word']
                 c = r['find_count']
@@ -15681,14 +15684,19 @@ def tools_words_good_at():
             matching_entries = []
             for r in rows:
                 w = r['word']
+                if wordlist_filter in ('NWL', 'CSW', 'AW'):
+                    if wordlist_filter not in get_word_dictionaries(w):
+                        continue
                 div_info = td.get_word_division_info(w)
                 d_val = div_info.get('division', 1)
-                if d_val == target_division:
-                    if d_val > max_div_found:
-                        max_div_found = d_val
-                    matching_entries.append((r, div_info))
+                if target_division is not None and d_val != target_division:
+                    continue
+                if d_val > max_div_found:
+                    max_div_found = d_val
+                matching_entries.append((r, div_info))
             filtered_count = len(matching_entries)
-            for r, div_info in matching_entries[offset:offset + limit]:
+            slice_entries = matching_entries if show_all else matching_entries[offset:offset + limit]
+            for r, div_info in slice_entries:
                 w = r['word']
                 c = r['find_count']
                 words_data.append({

@@ -15721,6 +15721,7 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     body.is-mobile #page-tools #tool-lists #list-update-btn,
     #page-tools #tool-good-at #good-at-search-btn,
     body.is-mobile #page-tools #tool-good-at #good-at-search-btn {
+        grid-column: 1 / -1 !important;
         width: 100% !important;
         max-width: 100% !important;
         height: 34px !important;
@@ -16713,22 +16714,23 @@ body.is-mobile #page-tools #seq-list-results::-webkit-scrollbar-thumb {
 
 body.is-mobile #page-tools #good-at-results-wrapper {
     scrollbar-width: thin !important;
-    scrollbar-color: rgba(var(--text-primary-rgb), 0.35) transparent !important;
+    scrollbar-color: rgba(var(--text-primary-rgb), 0.5) rgba(0, 0, 0, 0.15) !important;
     -ms-overflow-style: auto !important;
 }
 
 body.is-mobile #page-tools #good-at-results-wrapper::-webkit-scrollbar {
-    width: 4px !important;
-    height: 4px !important;
+    width: 8px !important;
+    height: 8px !important;
     display: block !important;
 }
 
 body.is-mobile #page-tools #good-at-results-wrapper::-webkit-scrollbar-track {
-    background: transparent !important;
+    background: rgba(0, 0, 0, 0.15) !important;
+    border-radius: 4px !important;
 }
 
 body.is-mobile #page-tools #good-at-results-wrapper::-webkit-scrollbar-thumb {
-    background: rgba(var(--text-primary-rgb), 0.35) !important;
+    background: rgba(var(--text-primary-rgb), 0.5) !important;
     border-radius: 4px !important;
 }
 
@@ -18159,8 +18161,8 @@ body.theme-white .find-count-division-badge,
     }
 
     #page-tools #tool-good-at #good-at-results-wrapper::-webkit-scrollbar {
-        width: 6px !important;
-        height: 6px !important;
+        width: 10px !important;
+        height: 10px !important;
         display: block !important;
     }
 
@@ -18170,7 +18172,7 @@ body.theme-white .find-count-division-badge,
     }
 
     #page-tools #tool-good-at #good-at-results-wrapper::-webkit-scrollbar-thumb {
-        background: rgba(var(--text-primary-rgb), 0.45) !important;
+        background: rgba(var(--text-primary-rgb), 0.55) !important;
         border-radius: 6px !important;
     }
 

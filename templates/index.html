@@ -260,10 +260,10 @@
     <link rel="preload" href="/music/lobby.mp3" as="fetch" crossorigin>
     <link rel="preload" href="/css/style.css?v=1795770004" as="style">
     <link rel="preload" href="/css/lobby.css?v=1795770031" as="style">
-    <link rel="preload" href="/css/play.css?v=1795770059" as="style">
+    <link rel="preload" href="/css/play.css?v=1795770060" as="style">
     <link rel="stylesheet" href="/css/style.css?v=1795770004" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1795770031" onerror="_handleStyleRetry(this)">
-    <link rel="stylesheet" href="/css/play.css?v=1795770059" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/play.css?v=1795770060" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795770031" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/forum.css?v=1795770046" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/donate.css?v=1791060000" onerror="_handleStyleRetry(this)">
@@ -4733,6 +4733,12 @@
                                     <option value="4">Division 4</option>
                                     <option value="5">Division 5</option>
                                 </select>
+                                <select id="good-at-wordlist-select" onchange="window.loadWordsGoodAtTool(null, true)">
+                                    <option value="all" selected>WORD LIST: ALL</option>
+                                    <option value="NWL">WORD LIST: NWL</option>
+                                    <option value="CSW">WORD LIST: CSW</option>
+                                    <option value="AW">WORD LIST: AW</option>
+                                </select>
                                 <select id="good-at-sort-select" onchange="window.loadWordsGoodAtTool(null, true)">
                                     <option value="count" selected>Sort: Most Found</option>
                                     <option value="recent">Sort: Most Recent</option>
@@ -4779,13 +4785,9 @@
                             </table>
                         </div>
 
-                        <!-- Pagination -->
+                        <!-- Table Summary (All words shown in scrollable table) -->
                         <div id="good-at-pagination" style="display: none; flex-direction: column; align-items: center; width: 100%; box-sizing: border-box; margin-top: 6px; gap: 6px;">
                             <div id="good-at-page-info" style="display: block; font-size: 0.92rem; font-weight: 700; color: var(--text-primary); text-align: center; width: 100%; margin-bottom: 4px; letter-spacing: 0.02em;"></div>
-                            <div id="good-at-pagination-buttons" style="display: flex; width: 100%; gap: 8px; box-sizing: border-box;">
-                                <button type="button" id="good-at-prev-btn" onclick="window.prevGoodAtPage()">&larr; Previous</button>
-                                <button type="button" id="good-at-next-btn" onclick="window.nextGoodAtPage()">Next &rarr;</button>
-                            </div>
                         </div>
                     </div>
 
@@ -11280,7 +11282,7 @@ Achievements Tables (Top to Bottom):
     <script src="/js/tournaments.js?v=1795770011"></script>
     <script src="/js/leaderboard.js?v=1793464001"></script>
     <script src="/js/mobile_scroller.js?v=1794073000"></script>
-    <script src="/js/tools.js?v=1795770053"></script>
+    <script src="/js/tools.js?v=1795770054"></script>
     <script src="/js/store.js?v=1794019000"></script>
     <script src="/js/mouse_selection.js?v=33806"></script>
     <script src="/js/mods.js?v=1795770047"></script>
