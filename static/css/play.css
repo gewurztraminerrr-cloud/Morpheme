@@ -11345,7 +11345,7 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
     #page-tools .tools-content,
     #page-mods .tools-content,
     #page-settings .tools-content {
-        padding: 12px !important;
+        padding: 6px 10px 12px 10px !important;
         box-sizing: border-box !important;
         height: auto !important;
         min-height: 0 !important;
@@ -12266,10 +12266,10 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
     #page-mods .page-title-header,
     #page-settings .page-title-header {
         flex: 0 0 auto !important;
-        margin: 0 0 3px 0 !important;
+        margin: 0 0 2px 0 !important;
         padding: 0 10px !important;
         font-size: 1.25rem !important;
-        line-height: 1.25 !important;
+        line-height: 1.2 !important;
     }
 
     #page-tools .tools-split-layout,
@@ -12492,10 +12492,8 @@ body.theme-white .m-scroller-thumb.dragging {
     #page-mods .tool-pane .tool-header {
         width: 100% !important;
         max-width: 100% !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
+        margin: 0 0 6px 0 !important;
+        padding: 0 !important;
         box-sizing: border-box !important;
     }
 
@@ -16026,6 +16024,7 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     body.is-mobile #page-tools #tool-unscramble .combo-control-panel {
         flex: 0 0 auto !important;
         padding: 8px 10px !important;
+        margin-top: 0 !important;
         margin-bottom: 8px !important;
         border-radius: 8px !important;
     }
@@ -16039,25 +16038,24 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     }
 
     #page-tools #tool-unscramble .combo-control-panel .input-row > select,
-    #page-tools #tool-unscramble .combo-control-panel .input-row > button,
     #page-tools #tool-unscramble #unscramble-length,
     #page-tools #tool-unscramble #unscramble-dict,
     #page-tools #tool-unscramble #unscramble-must-have,
-    #page-tools #tool-unscramble #unscramble-gen-btn,
     body.is-mobile #page-tools #tool-unscramble .combo-control-panel .input-row > select,
-    body.is-mobile #page-tools #tool-unscramble .combo-control-panel .input-row > button,
     body.is-mobile #page-tools #tool-unscramble #unscramble-length,
     body.is-mobile #page-tools #tool-unscramble #unscramble-dict,
-    body.is-mobile #page-tools #tool-unscramble #unscramble-must-have,
-    body.is-mobile #page-tools #tool-unscramble #unscramble-gen-btn {
+    body.is-mobile #page-tools #tool-unscramble #unscramble-must-have {
         width: 100% !important;
         max-width: 100% !important;
-        height: 36px !important;
-        min-height: 36px !important;
-        max-height: 36px !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
         padding: 0 8px !important;
         font-size: 0.82rem !important;
         border-radius: 6px !important;
+        border: 1px solid var(--input-border) !important;
+        background: var(--input-bg) !important;
+        color: var(--text-primary) !important;
         box-sizing: border-box !important;
         margin: 0 !important;
     }
@@ -16074,10 +16072,33 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
         max-width: 100% !important;
     }
 
+    #page-tools #tool-unscramble .combo-control-panel .input-row > button,
     #page-tools #tool-unscramble #unscramble-gen-btn,
+    body.is-mobile #page-tools #tool-unscramble .combo-control-panel .input-row > button,
     body.is-mobile #page-tools #tool-unscramble #unscramble-gen-btn {
         grid-column: 1 / -1 !important;
         width: 100% !important;
+        max-width: 100% !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        padding: 0 8px !important;
+        font-size: 0.85rem !important;
+        font-weight: 700 !important;
+        border-radius: 6px !important;
+        border: none !important;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3) !important;
+        box-sizing: border-box !important;
+        cursor: pointer !important;
+        margin: 0 !important;
+    }
+
+    #page-tools #tool-unscramble .unscramble-container,
+    body.is-mobile #page-tools #tool-unscramble .unscramble-container {
+        margin-top: 0 !important;
+        gap: 8px !important;
     }
 
     /* Is Valid Tool Mobile Controls: Compact 2-column grid matching Lists tool */
