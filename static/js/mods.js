@@ -2542,6 +2542,17 @@ async function loadTallyDivisionsStatus() {
                 }
             });
         }
+        // Populate Word List bonus inputs
+        if (data.list_bonuses) {
+            const cswInp = document.getElementById('tally-bonus-csw-only');
+            const awInp = document.getElementById('tally-bonus-aw');
+            if (cswInp && data.list_bonuses.CSW_ONLY !== undefined) {
+                cswInp.value = String(data.list_bonuses.CSW_ONLY);
+            }
+            if (awInp && data.list_bonuses.AW !== undefined) {
+                awInp.value = String(data.list_bonuses.AW);
+            }
+        }
     } catch (e) {
         console.error('[TallyDivisions] Error loading status:', e);
     }
@@ -2603,6 +2614,14 @@ async function saveTallyThresholds() {
         if (sel) thresholds[len] = parseInt(sel.value, 10);
     });
 
+    const cswInp = document.getElementById('tally-bonus-csw-only');
+    const awInp = document.getElementById('tally-bonus-aw');
+    const list_bonuses = {
+        NWL: 0,
+        CSW_ONLY: cswInp ? Math.max(0, parseInt(cswInp.value, 10) || 0) : 1,
+        AW: awInp ? Math.max(0, parseInt(awInp.value, 10) || 0) : 2
+    };
+
     try {
         const u = localStorage.getItem('morpheme_username') || '';
         const headers = { 'Content-Type': 'application/json' };
@@ -2610,11 +2629,14 @@ async function saveTallyThresholds() {
         const res = await fetch('/api/mods/tally-divisions/thresholds', {
             method: 'POST',
             headers,
-            body: JSON.stringify({ hard_thresholds: thresholds })
+            body: JSON.stringify({ hard_thresholds: thresholds, list_bonuses })
         });
         const data = await res.json();
         if (data.success) {
-            showTallyStatus('✓ Division thresholds saved successfully.', '#10b981');
+            showTallyStatus('✓ Division thresholds & Word List bonuses saved.', '#10b981');
+            window._tallyDivisionsExamplesCache = {};
+            if (window._wordChartCacheByDict) window._wordChartCacheByDict = {};
+            loadTallyDivisionsExamples(true);
         } else {
             showTallyStatus(`⚠️ Error: ${data.error || 'Failed to save'}`, '#ef4444');
         }

@@ -3802,6 +3802,7 @@ def get_tally_divisions_status():
     return jsonify({
         'use_tally_divisions': cfg.get('use_tally_divisions', False),
         'hard_thresholds': cfg.get('hard_thresholds', {}),
+        'list_bonuses': cfg.get('list_bonuses', {'NWL': 0, 'CSW_ONLY': 1, 'AW': 2}),
         'is_jeffb': current_user == 'jeffb'
     })
 
@@ -3826,12 +3827,36 @@ def update_tally_divisions_thresholds():
     if current_user != 'jeffb':
         return jsonify({'error': 'Unauthorized: Only jeffb can adjust division thresholds.'}), 403
     data = request.json or {}
-    thresholds = data.get('hard_thresholds', {})
+    payload = {}
+    if 'hard_thresholds' in data and isinstance(data['hard_thresholds'], dict):
+        payload['hard_thresholds'] = data['hard_thresholds']
+    if 'list_bonuses' in data and isinstance(data['list_bonuses'], dict):
+        payload['list_bonuses'] = data['list_bonuses']
     import tally_divisions as td
-    ok, msg = td.set_tally_config({'hard_thresholds': thresholds}, current_user)
+    ok, msg = td.set_tally_config(payload, current_user)
     if not ok:
         return jsonify({'error': msg}), 500
-    return jsonify({'success': True, 'hard_thresholds': td.get_tally_config().get('hard_thresholds', {}), 'message': msg})
+    cfg = td.get_tally_config()
+    return jsonify({
+        'success': True,
+        'hard_thresholds': cfg.get('hard_thresholds', {}),
+        'list_bonuses': cfg.get('list_bonuses', {'NWL': 0, 'CSW_ONLY': 1, 'AW': 2}),
+        'message': msg
+    })
+
+@app.route('/api/mods/tally-divisions/list-bonuses', methods=['POST'])
+@login_required
+def update_tally_divisions_list_bonuses():
+    current_user = (session.get('username') or '').strip().lower()
+    if current_user != 'jeffb':
+        return jsonify({'error': 'Unauthorized: Only jeffb can adjust word list bonus points.'}), 403
+    data = request.json or {}
+    bonuses = data.get('list_bonuses', {})
+    import tally_divisions as td
+    ok, msg = td.set_tally_config({'list_bonuses': bonuses}, current_user)
+    if not ok:
+        return jsonify({'error': msg}), 500
+    return jsonify({'success': True, 'list_bonuses': td.get_list_bonuses(), 'message': msg})
 
 @app.route('/api/mods/tally-divisions/examples', methods=['GET'])
 @login_required
@@ -16341,6 +16366,9 @@ def tools_word_chart():
                 lookup_result = {
                     'word': word_query,
                     'length': len(word_query),
+                    'word_list': div_info.get('word_list', 'NWL'),
+                    'list_bonus': div_info.get('list_bonus', 0),
+                    'div_points': div_info.get('div_points', div_info['points']),
                     'find_count': div_info['count'],
                     'max_count': div_info['max_count'],
                     'division': div_info['division'],
@@ -16367,6 +16395,7 @@ def tools_word_chart():
             'dict_totals': dict_totals,
             'dict_distributions': dict_distributions,
             'points_and_divisions': points_and_divisions,
+            'list_bonuses': td.get_list_bonuses(),
             'lookup': lookup_result,
             'examples': examples
         })
@@ -16393,6 +16422,9 @@ def tools_word_chart_lookup():
         return jsonify({
             'word': word_query,
             'length': len(word_query),
+            'word_list': div_info.get('word_list', 'NWL'),
+            'list_bonus': div_info.get('list_bonus', 0),
+            'div_points': div_info.get('div_points', div_info['points']),
             'find_count': div_info['count'],
             'max_count': div_info['max_count'],
             'division': div_info['division'],

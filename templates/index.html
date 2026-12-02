@@ -7000,10 +7000,31 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                                 </div>
                             </div>
                             <div style="font-size: 0.8rem; color: #a855f7; background: rgba(168, 85, 247, 0.1); padding: 8px 12px; border-radius: 6px; margin-bottom: 12px;">
-                                ℹ️ <strong>10+ Letter Rule:</strong> All 10-letter words and greater are automatically considered hard words (and counted in Highest Number of Hard Words Found). Words receive point values based on their tally division.
+                                ℹ️ <strong>10+ Letter &amp; Isolated Word List Rule:</strong> All 10-letter words and greater are automatically considered hard words. Divisions are isolated per Word List (<strong>NWL</strong>, <strong>CSW Only</strong>, <strong>AW</strong>) so each list's most commonly found words sit at Division 1 of that list, plus the configurable extra points below.
                             </div>
+
+                            <!-- Word List Extra Point Allocations (CSW Only & AW) -->
+                            <div style="background: var(--bg-surface); padding: 12px; border-radius: 6px; border: 1px solid var(--input-border); margin-bottom: 12px;">
+                                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-primary); margin-bottom: 4px;">
+                                    🏷️ Extra Points by Word List (on top of Division points)
+                                </div>
+                                <div style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 10px;">
+                                    NWL words receive +0 extra points. Configure extra points awarded for CSW Only and AW words:
+                                </div>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+                                    <div>
+                                        <label for="tally-bonus-csw-only" style="display: block; font-size: 0.78rem; font-weight: 700; color: #fbbf24; margin-bottom: 4px;">CSW Only Extra Points</label>
+                                        <input type="number" id="tally-bonus-csw-only" min="0" max="20" value="1" style="width: 100%; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-primary); font-weight: 700; box-sizing: border-box;">
+                                    </div>
+                                    <div>
+                                        <label for="tally-bonus-aw" style="display: block; font-size: 0.78rem; font-weight: 700; color: #c084fc; margin-bottom: 4px;">AW (Added Words) Extra Points</label>
+                                        <input type="number" id="tally-bonus-aw" min="0" max="20" value="2" style="width: 100%; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-primary); font-weight: 700; box-sizing: border-box;">
+                                    </div>
+                                </div>
+                            </div>
+
                             <button type="button" id="tally-save-thresholds-btn" class="mod-full-btn" style="background: #9333ea; border-color: #7e22ce; color: #fff; font-weight: 700; padding: 8px 16px; border-radius: 6px; cursor: pointer;">
-                                💾 Save Thresholds
+                                💾 Save Thresholds &amp; List Bonuses
                             </button>
                         </div>
 
@@ -11285,7 +11306,7 @@ Achievements Tables (Top to Bottom):
     <script src="/js/tools.js?v=1795770058"></script>
     <script src="/js/store.js?v=1794019000"></script>
     <script src="/js/mouse_selection.js?v=33806"></script>
-    <script src="/js/mods.js?v=1795770048"></script>
+    <script src="/js/mods.js?v=1795770049"></script>
     <script src="/js/private_matches.js?v=1795390031"></script>
     <script src="/js/donate.js?v=33806"></script>
     

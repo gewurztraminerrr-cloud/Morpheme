@@ -40,6 +40,11 @@ DEFAULT_CONFIG = {
         "13": 1,
         "14": 1,
         "15": 1
+    },
+    "list_bonuses": {
+        "NWL": 0,
+        "CSW_ONLY": 1,
+        "AW": 2
     }
 }
 
@@ -80,11 +85,44 @@ _STATS_CACHE = {}
 _STATS_MTIME = 0
 _STATS_MAX_BY_LEN = {}
 _STATS_BY_LEN = {}
+_STATS_MAX_BY_LIST_AND_LEN = {}
+_STATS_LIST_INDEXED_READY = False
+
+def _get_word_list_key(word: str) -> str:
+    """Return mutually exclusive Word List key ('NWL', 'CSW_ONLY', or 'AW') for a word."""
+    w = str(word or '').strip().upper()
+    if not w:
+        return 'NWL'
+    try:
+        from word_validator import word_validator
+        word_validator.ensure_csw_loaded()
+        if w in word_validator.nwl_words:
+            return 'NWL'
+        if w in word_validator.csw_words:
+            return 'CSW_ONLY'
+        if w in word_validator.added_words:
+            return 'AW'
+    except Exception:
+        pass
+    return 'NWL'
 
 def _rebuild_stats_indices(stats: dict):
-    global _STATS_MAX_BY_LEN, _STATS_BY_LEN
+    global _STATS_MAX_BY_LEN, _STATS_BY_LEN, _STATS_MAX_BY_LIST_AND_LEN, _STATS_LIST_INDEXED_READY
     max_counts = {}
     by_len = {}
+    max_by_list_len = {}
+    wv = None
+    try:
+        from word_validator import word_validator
+        word_validator.ensure_csw_loaded()
+        wv = word_validator
+    except Exception:
+        wv = None
+
+    nwl_set = wv.nwl_words if wv else None
+    csw_set = wv.csw_words if wv else None
+    aw_set = wv.added_words if wv else None
+
     for w, c in stats.items():
         if isinstance(c, (int, float)) and c > 0:
             l = len(w)
@@ -93,8 +131,22 @@ def _rebuild_stats_indices(stats: dict):
                 max_counts[l] = ic
             if 5 <= l <= 9:
                 by_len.setdefault(l, []).append(w)
+            if wv is not None:
+                if w in nwl_set:
+                    lk = 'NWL'
+                elif w in csw_set:
+                    lk = 'CSW_ONLY'
+                elif w in aw_set:
+                    lk = 'AW'
+                else:
+                    lk = 'NWL'
+                if ic > max_by_list_len.get((lk, l), 0):
+                    max_by_list_len[(lk, l)] = ic
+
     _STATS_MAX_BY_LEN = max_counts
     _STATS_BY_LEN = by_len
+    _STATS_MAX_BY_LIST_AND_LEN = max_by_list_len
+    _STATS_LIST_INDEXED_READY = (wv is not None)
 
 def _is_legit_word(w: str) -> bool:
     """Helper to verify if a word actually exists in any official dictionary (or added words)."""
@@ -122,9 +174,13 @@ def get_word_stats() -> dict:
         print(f"[TallyDivisions] Error reading word stats: {e}")
     return _STATS_CACHE
 
-def get_max_count_by_length(length: int) -> int:
-    """Get the highest find count among all words of the specified length."""
-    get_word_stats()
+def get_max_count_by_length(length: int, list_key: str = None) -> int:
+    """Get the highest find count among all words of the specified length (and optional word list)."""
+    stats = get_word_stats()
+    if list_key:
+        if not _STATS_LIST_INDEXED_READY and stats:
+            _rebuild_stats_indices(stats)
+        return _STATS_MAX_BY_LIST_AND_LEN.get((list_key, length), 0)
     return _STATS_MAX_BY_LEN.get(length, 0)
 
 def sync_word_stats_from_db(db_path: str = None, tally_log_path: str = None) -> int:
@@ -248,6 +304,12 @@ def get_tally_config() -> dict:
                 for k, v in DEFAULT_CONFIG['hard_thresholds'].items():
                     if k not in _CONFIG_CACHE['hard_thresholds']:
                         _CONFIG_CACHE['hard_thresholds'][k] = v
+            if 'list_bonuses' not in _CONFIG_CACHE or not isinstance(_CONFIG_CACHE['list_bonuses'], dict):
+                _CONFIG_CACHE['list_bonuses'] = dict(DEFAULT_CONFIG['list_bonuses'])
+            else:
+                for k, v in DEFAULT_CONFIG['list_bonuses'].items():
+                    if k not in _CONFIG_CACHE['list_bonuses']:
+                        _CONFIG_CACHE['list_bonuses'][k] = v
     except Exception as e:
         print(f"[TallyDivisions] Error reading config: {e}")
         return json.loads(json.dumps(DEFAULT_CONFIG))
@@ -269,6 +331,16 @@ def set_tally_config(new_config: dict, username: str) -> tuple[bool, str]:
                     cur_cfg['hard_thresholds'][str(k)] = int(v)
                 except (ValueError, TypeError):
                     pass
+        if 'list_bonuses' in new_config and isinstance(new_config['list_bonuses'], dict):
+            if 'list_bonuses' not in cur_cfg or not isinstance(cur_cfg['list_bonuses'], dict):
+                cur_cfg['list_bonuses'] = dict(DEFAULT_CONFIG['list_bonuses'])
+            for k, v in new_config['list_bonuses'].items():
+                key_norm = str(k).strip().upper()
+                if key_norm in ('NWL', 'CSW_ONLY', 'AW'):
+                    try:
+                        cur_cfg['list_bonuses'][key_norm] = max(0, int(v))
+                    except (ValueError, TypeError):
+                        pass
 
         with open(CONFIG_PATH, 'w') as f:
             fcntl.flock(f, fcntl.LOCK_EX)
@@ -306,23 +378,25 @@ def get_hard_threshold(length: int) -> int:
         return 2  # 2nd and 3rd divisions of 3
     return 3      # Rarest 3 divisions (3, 4, 5) for 7L+
 
+def get_list_bonuses() -> dict:
+    """Return configured extra points per mutually exclusive Word List (NWL, CSW_ONLY, AW)."""
+    cfg = get_tally_config()
+    bonuses = cfg.get('list_bonuses') or {}
+    return {
+        'NWL': max(0, int(bonuses.get('NWL', 0))),
+        'CSW_ONLY': max(0, int(bonuses.get('CSW_ONLY', 1))),
+        'AW': max(0, int(bonuses.get('AW', 2))),
+    }
+
+def get_list_bonus(list_key: str) -> int:
+    """Return configured extra points for the given Word List key."""
+    return get_list_bonuses().get(list_key, 0)
+
 def get_word_division_info(word: str) -> dict:
     """
-    Calculate division and point value for a specific word.
-    Returns:
-    {
-        'word': WORD,
-        'length': length,
-        'count': find_count,
-        'max_count': max_count_for_length,
-        'has_divisions': bool,
-        'division': division (1 to K),
-        'max_divisions': K,
-        'base_points': base_pts,
-        'points': calculated_pts,
-        'max_points': max_pts,
-        'division_str': "Division X of K (Y of Z pts)" or standard
-    }
+    Calculate per-Word-List division and point value for a specific word.
+    Each Word List (NWL, CSW Only, AW) has its own isolated Division structure,
+    plus an optional configurable Word List point bonus (default: +0 NWL, +1 CSW Only, +2 AW).
     """
     raw_word = str(word or '').strip().upper()
     length = len(raw_word)
@@ -330,66 +404,95 @@ def get_word_division_info(word: str) -> dict:
     max_pts = get_max_points(length)
     k_divisions = get_num_divisions(length)
 
+    list_key = _get_word_list_key(raw_word)
+    list_label = {'NWL': 'NWL', 'CSW_ONLY': 'CSW Only', 'AW': 'AW'}.get(list_key, 'NWL')
+    list_bonus = get_list_bonus(list_key) if length >= 3 else 0
+
     stats = get_word_stats()
     find_count = stats.get(raw_word, 0)
-    max_count = get_max_count_by_length(length)
+    max_count = get_max_count_by_length(length, list_key=list_key)
 
     if length <= 4:
         # User requirement: "Do not apply this concept of divisions to 3 letter words and 4 letter words."
+        total_pts = base_pts + list_bonus
+        div_str = (
+            f"{total_pts} pts ({base_pts} + {list_bonus} {list_label})"
+            if list_bonus > 0
+            else f"{total_pts} pt{'s' if total_pts != 1 else ''}"
+        )
         return {
             'word': raw_word,
             'length': length,
+            'word_list': list_label,
+            'list_key': list_key,
+            'list_bonus': list_bonus,
+            'div_points': base_pts,
             'count': find_count,
             'max_count': max_count,
             'has_divisions': False,
             'division': 1,
             'max_divisions': 1,
             'base_points': base_pts,
-            'points': base_pts,
-            'max_points': base_pts,
-            'division_str': f"{base_pts} pt{'s' if base_pts != 1 else ''}"
+            'points': total_pts,
+            'max_points': total_pts,
+            'division_str': div_str
         }
 
-    # If no words of this length have been found yet (max_count == 0):
-    # "If no one has played a game, all the words in the tally file are at 0: there is simply no 'division'
-    # to categorize the words based on difficulty... all words of a particular letter length are valued the same"
+    max_pts_for_list = max_pts + list_bonus
+
+    # If no words of this length in this Word List have been found yet (max_count == 0):
     if max_count <= 0:
-        # Every word is at 0 finds, so every word defaults to the maximum division.
+        total_pts = max_pts_for_list
+        div_str = (
+            f"{list_label} • Div {k_divisions}/{k_divisions} ({max_pts} + {list_bonus} {list_label} = {total_pts} pts)"
+            if list_bonus > 0
+            else f"{list_label} • Div {k_divisions}/{k_divisions} ({total_pts} of {max_pts_for_list} pts)"
+        )
         return {
             'word': raw_word,
             'length': length,
+            'word_list': list_label,
+            'list_key': list_key,
+            'list_bonus': list_bonus,
+            'div_points': max_pts,
             'count': find_count,
             'max_count': 0,
             'has_divisions': True,
             'division': k_divisions,
             'max_divisions': k_divisions,
             'base_points': base_pts,
-            'points': max_pts,
-            'max_points': max_pts,
-            'division_str': f"Division {k_divisions} of {k_divisions} ({max_pts} of {max_pts} pts)"
+            'points': total_pts,
+            'max_points': max_pts_for_list,
+            'division_str': div_str
         }
 
-    # Calculate division based on find count range:
-    # Division 1 = Most commonly found / Default for unplayed words (base + 0 pts)
-    # Division K = Rarest words with low find counts (base + (K-1) pts)
+    # Calculate division based on find count range within this Word List:
+    # Division 1 = Most commonly found in this Word List
+    # Division K = Rarest / unfound words in this Word List
     if find_count <= 0:
-        # Words found 0 times default to the MAXIMUM (rarest) division (e.g. Div 5 for 7L words).
         division = k_divisions
     elif find_count >= max_count:
-        # The most commonly found word(s) sit in Division 1.
         division = 1
     else:
-        # Distance from top divided by total span, mapped to 1..K
         frac = (max_count - find_count) / float(max_count)
         division = int(frac * k_divisions) + 1
         division = max(1, min(k_divisions, division))
 
-    pts = base_pts + (division - 1)
-    div_str = f"Division {division} of {k_divisions} ({pts} of {max_pts} pts)"
+    div_pts = base_pts + (division - 1)
+    pts = div_pts + list_bonus
+    div_str = (
+        f"{list_label} • Div {division}/{k_divisions} ({div_pts} + {list_bonus} {list_label} = {pts} pts)"
+        if list_bonus > 0
+        else f"{list_label} • Div {division}/{k_divisions} ({pts} of {max_pts_for_list} pts)"
+    )
 
     return {
         'word': raw_word,
         'length': length,
+        'word_list': list_label,
+        'list_key': list_key,
+        'list_bonus': list_bonus,
+        'div_points': div_pts,
         'count': find_count,
         'max_count': max_count,
         'has_divisions': True,
@@ -397,7 +500,7 @@ def get_word_division_info(word: str) -> dict:
         'max_divisions': k_divisions,
         'base_points': base_pts,
         'points': pts,
-        'max_points': max_pts,
+        'max_points': max_pts_for_list,
         'division_str': div_str
     }
 
@@ -545,56 +648,103 @@ def _load_dict_words_by_len(dict_name: str = 'ALL') -> dict:
 def get_division_examples(dict_name: str = 'ALL') -> dict:
     """
     Fetch five examples of words from every division within 5, 6, 7, 8, and 9 letter words
-    for the selected dictionary (default: ALL = NWL + CSW + AW).
+    for the selected dictionary (default: ALL = NWL + CSW + AW), using each Word List's
+    own isolated Division structure and configured Word List bonus points.
     """
     stats = get_word_stats()
+    if not _STATS_LIST_INDEXED_READY and stats:
+        _rebuild_stats_indices(stats)
     words_by_len, sets_by_len = _load_dict_words_by_len(dict_name)
+    bonuses = get_list_bonuses()
+
+    norm_lower = (dict_name or 'ALL').strip().lower()
+    if norm_lower in ('nwl', 'nwl (us)', 'uniquenwl', 'nwl uniques', 'unique_nwl', 'new_nwl', 'new nwl words'):
+        fixed_list_key = 'NWL'
+    elif norm_lower in ('csw_only', 'csw only', 'new_csw', 'new csw words'):
+        fixed_list_key = 'CSW_ONLY'
+    elif norm_lower in ('aw', 'added_words', 'added words', 'new_added', 'new aw words'):
+        fixed_list_key = 'AW'
+    else:
+        fixed_list_key = None
+
+    wv = None
+    if fixed_list_key is None:
+        try:
+            from word_validator import word_validator
+            word_validator.ensure_csw_loaded()
+            wv = word_validator
+        except Exception:
+            wv = None
+    nwl_set = wv.nwl_words if wv else set()
+    csw_set = wv.csw_words if wv else set()
+    aw_set = wv.added_words if wv else set()
+
+    def _fast_list_key(w):
+        if fixed_list_key is not None:
+            return fixed_list_key
+        if w in nwl_set:
+            return 'NWL'
+        if w in csw_set:
+            return 'CSW_ONLY'
+        if w in aw_set:
+            return 'AW'
+        return 'NWL'
+
     result = {}
 
     for length in [5, 6, 7, 8, 9]:
         k_divs = get_num_divisions(length)
         base_pts = get_base_points(length)
-        max_c = _STATS_MAX_BY_LEN.get(length, 0)
+        if fixed_list_key is not None:
+            max_c = get_max_count_by_length(length, list_key=fixed_list_key)
+            display_bonus = bonuses.get(fixed_list_key, 0)
+        else:
+            max_c = max(
+                get_max_count_by_length(length, 'NWL'),
+                get_max_count_by_length(length, 'CSW_ONLY'),
+                get_max_count_by_length(length, 'AW'),
+            )
+            display_bonus = 0
 
         div_buckets = {d: [] for d in range(1, k_divs + 1)}
         words_seen = set()
 
-        # 1. Count words per division using pre-indexed stats_by_len (only words with > 0 finds)
         dict_list = words_by_len.get(length, [])
         dict_set = sets_by_len.get(length, set())
         all_words_count = len(dict_list)
         stats_words = [w for w in _STATS_BY_LEN.get(length, ()) if w in dict_set]
         div_counts = {d: 0 for d in range(1, k_divs + 1)}
 
-        if max_c <= 0:
-            div_counts[k_divs] = all_words_count
-        else:
-            div_stats_buckets = {d: [] for d in range(1, k_divs + 1)}
-            for w in stats_words:
-                c_val = int(stats.get(w, 0))
-                if c_val >= max_c:
-                    d_calc = 1
-                else:
-                    frac = (max_c - c_val) / float(max_c)
-                    d_calc = max(1, min(k_divs, int(frac * k_divs) + 1))
-                div_counts[d_calc] += 1
-                div_stats_buckets[d_calc].append((w, c_val))
-            div_counts[k_divs] += max(0, all_words_count - len(stats_words))
+        div_stats_buckets = {d: [] for d in range(1, k_divs + 1)}
+        for w in stats_words:
+            c_val = int(stats.get(w, 0))
+            lk = _fast_list_key(w)
+            lm = get_max_count_by_length(length, list_key=lk)
+            if lm <= 0 or c_val <= 0:
+                d_calc = k_divs
+            elif c_val >= lm:
+                d_calc = 1
+            else:
+                frac = (lm - c_val) / float(lm)
+                d_calc = max(1, min(k_divs, int(frac * k_divs) + 1))
+            div_counts[d_calc] += 1
+            div_stats_buckets[d_calc].append((w, c_val, lk))
+        div_counts[k_divs] += max(0, all_words_count - len(stats_words))
 
-            # Sample up to 5 words per division directly from each division bucket
-            for d in range(1, k_divs + 1):
-                bucket = div_stats_buckets[d]
-                if not bucket:
-                    continue
-                chosen = bucket if len(bucket) <= 5 else random.sample(bucket, 5)
-                pts = base_pts + (d - 1)
-                for w, c_val in chosen:
-                    div_buckets[d].append({
-                        'word': w,
-                        'count': c_val,
-                        'points': pts
-                    })
-                    words_seen.add(w)
+        for d in range(1, k_divs + 1):
+            bucket = div_stats_buckets[d]
+            if not bucket:
+                continue
+            chosen = bucket if len(bucket) <= 5 else random.sample(bucket, 5)
+            for w, c_val, lk in chosen:
+                pts = base_pts + (d - 1) + bonuses.get(lk, 0)
+                div_buckets[d].append({
+                    'word': w,
+                    'count': c_val,
+                    'points': pts,
+                    'list_key': lk
+                })
+                words_seen.add(w)
 
         # 2. For any divisions not yet full (especially rare divisions with 0 finds), sample in O(1) directly from dict_list
         if all_words_count > 0 and any(len(div_buckets[d]) < 5 for d in range(1, k_divs + 1)):
@@ -604,20 +754,21 @@ def get_division_examples(dict_name: str = 'ALL') -> dict:
                 if w in words_seen:
                     continue
                 c_val = int(stats.get(w, 0))
-                if max_c <= 0:
+                lk = _fast_list_key(w)
+                lm = get_max_count_by_length(length, list_key=lk)
+                if lm <= 0 or c_val <= 0:
                     d = k_divs
-                elif c_val <= 0:
-                    d = k_divs
-                elif c_val >= max_c:
+                elif c_val >= lm:
                     d = 1
                 else:
-                    frac = (max_c - c_val) / float(max_c)
+                    frac = (lm - c_val) / float(lm)
                     d = max(1, min(k_divs, int(frac * k_divs) + 1))
                 if len(div_buckets[d]) < 5:
                     div_buckets[d].append({
                         'word': w,
                         'count': c_val,
-                        'points': base_pts + (d - 1)
+                        'points': base_pts + (d - 1) + bonuses.get(lk, 0),
+                        'list_key': lk
                     })
                     words_seen.add(w)
                     if all(len(div_buckets[dd]) >= 5 for dd in range(1, k_divs + 1)):
@@ -625,8 +776,7 @@ def get_division_examples(dict_name: str = 'ALL') -> dict:
 
         divisions_data = {}
         for d in range(1, k_divs + 1):
-            pts = base_pts + (d - 1)
-            # Find count range description
+            pts = base_pts + (d - 1) + display_bonus
             if max_c > 0:
                 if d == 1:
                     low = int(max_c * (k_divs - 1) / float(k_divs))
@@ -655,6 +805,7 @@ def get_division_examples(dict_name: str = 'ALL') -> dict:
             'max_divisions': k_divs,
             'base_points': base_pts,
             'max_count': max_c,
+            'list_bonus': display_bonus,
             'threshold': get_hard_threshold(length),
             'divisions': divisions_data
         }

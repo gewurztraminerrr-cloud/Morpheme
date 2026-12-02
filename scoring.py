@@ -84,7 +84,7 @@ def calculate_word_score(word, bonus_word=None, board_format='Normal', path=None
             try:
                 from tally_divisions import get_word_division_info
                 div_info = get_word_division_info(word)
-                if div_info and div_info.get('has_divisions'):
+                if div_info and (div_info.get('has_divisions') or div_info.get('list_bonus', 0) > 0):
                     score = div_info['points']
             except Exception:
                 pass
