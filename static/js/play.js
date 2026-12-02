@@ -5223,18 +5223,31 @@ window.handleUnscrambleGuessSubmit = handleUnscrambleGuessSubmit;
     let blurTimer = null;
     function syncDrawerBottom() {
         const drawer = document.getElementById('board-bottom-drawer');
+        const playGrid = document.querySelector('.play-grid');
         if (!drawer) return;
         if (!document.body.classList.contains('unscramble-keyboard-open')) {
+            drawer.style.position = '';
+            drawer.style.left = '';
+            drawer.style.right = '';
             drawer.style.bottom = '';
+            drawer.style.width = '';
+            drawer.style.zIndex = '';
+            if (playGrid) playGrid.style.transform = '';
             return;
         }
+        if (playGrid) playGrid.style.setProperty('transform', 'none', 'important');
+        drawer.style.setProperty('position', 'fixed', 'important');
+        drawer.style.setProperty('left', '0px', 'important');
+        drawer.style.setProperty('right', '0px', 'important');
+        drawer.style.setProperty('width', '100%', 'important');
+        drawer.style.setProperty('z-index', '9999', 'important');
         if (window.visualViewport) {
             const vv = window.visualViewport;
             const rawDiff = Math.round(window.innerHeight - (vv.height + vv.offsetTop));
-            // On iOS Safari (where layout viewport doesn't shrink), rawDiff is the full keyboard height (> 100px).
-            // On Android Chrome (interactive-widget=resizes-content), layout viewport already shrinks so bottom: 0 is flush.
             const kbBottom = rawDiff > 100 ? rawDiff : 0;
-            drawer.style.bottom = kbBottom + 'px';
+            drawer.style.setProperty('bottom', kbBottom + 'px', 'important');
+        } else {
+            drawer.style.setProperty('bottom', '0px', 'important');
         }
     }
     if (window.visualViewport) {

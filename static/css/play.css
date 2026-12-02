@@ -31726,6 +31726,12 @@ body.is-mobile #combo-explorer-explore-btn {
         font-size: 16px !important; /* Prevents iOS Safari / Android Chrome auto-zoom */
     }
 
+    body.unscramble-keyboard-open #game-board,
+    body.unscramble-keyboard-open .game-board {
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+
     body.unscramble-keyboard-open .play-grid {
         transform: none !important;
         -webkit-transform: none !important;
