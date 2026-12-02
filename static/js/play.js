@@ -5104,16 +5104,22 @@ function updateBoardBottomDrawer(state) {
 
     const boardPanel = document.getElementById('play-panel-board');
     const inputSec = document.querySelector('#play-panel-board .word-input-section');
+    const radarEl = document.getElementById('word-length-radar');
     if (boardPanel && inputSec) {
-        const panelRect = boardPanel.getBoundingClientRect();
-        const inputRect = inputSec.getBoundingClientRect();
-        const availBelow = panelRect.bottom - inputRect.bottom - 24;
         lastAutoRadarPhaseKey = phaseKey;
-        if (state.state === 'active' || availBelow >= 120) {
-            openBoardBottomTab('radar', false);
-        } else {
-            closeBoardBottomDrawer(false);
-        }
+        requestAnimationFrame(() => {
+            if (boardDrawerUserToggledPhaseKey === phaseKey) return;
+            const panelRect = boardPanel.getBoundingClientRect();
+            const inputRect = inputSec.getBoundingClientRect();
+            const availBelow = panelRect.bottom - inputRect.bottom - 32;
+            const rowCount = radarEl ? radarEl.querySelectorAll('.radar-row').length : 0;
+            const neededHeight = rowCount > 0 ? (58 + rowCount * 25) : 185;
+            if (availBelow >= neededHeight) {
+                openBoardBottomTab('radar', false);
+            } else {
+                closeBoardBottomDrawer(false);
+            }
+        });
     }
 }
 window.updateBoardBottomDrawer = updateBoardBottomDrawer;
