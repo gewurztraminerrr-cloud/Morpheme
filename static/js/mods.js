@@ -2625,11 +2625,119 @@ async function saveTallyThresholds() {
     }
 }
 
+window._tallyDivisionsExamplesCache = window._tallyDivisionsExamplesCache || {};
+window._tallyDivisionsPrefetchPromise = null;
+
+window.prefetchTallyDivisions = function() {
+    if (!window.currentUserIsMod) return;
+    if (!window._tallyDivisionsStatusLoaded) {
+        loadTallyDivisionsStatus();
+    }
+    if (!window._tallyDivisionsExamplesCache['ALL'] && !window._tallyDivisionsPrefetchPromise) {
+        const u = localStorage.getItem('morpheme_username') || '';
+        const headers = u ? { 'X-Username': u } : {};
+        window._tallyDivisionsPrefetchPromise = fetch('/api/mods/tally-divisions/examples?dict=ALL', { headers })
+            .then(res => res.ok ? res.json() : null)
+            .then(data => {
+                if (data && data.success && data.examples) {
+                    window._tallyDivisionsExamplesCache['ALL'] = data;
+                }
+                return data;
+            })
+            .catch(() => null)
+            .finally(() => {
+                window._tallyDivisionsPrefetchPromise = null;
+            });
+    }
+};
+
+function renderTallyDivisionsExamples(container, examples) {
+    let html = '';
+
+    ['5', '6', '7', '8', '9'].forEach(lenStr => {
+        const lData = examples[lenStr];
+        if (!lData) return;
+
+        const len = lData.length;
+        const maxDivs = lData.max_divisions;
+        const basePts = lData.base_points;
+        const maxFinds = lData.max_count;
+        const thresh = lData.threshold;
+
+        html += `
+        <div style="background: var(--bg-card); border: 1px solid var(--input-border); border-radius: 8px; padding: 14px; margin-bottom: 4px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px;">
+                <div>
+                    <span style="font-weight: 800; font-size: 1.05rem; color: #38bdf8;">${len}-Letter Words</span>
+                    <span style="font-size: 0.82rem; opacity: 0.75; margin-left: 8px;">(${maxDivs} Divisions | Base: ${basePts} pts | Top Find Count: ${maxFinds})</span>
+                </div>
+                <span style="font-size: 0.78rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35);">
+                    Hard Threshold: ≥ Div ${thresh}
+                </span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
+        `;
+
+        for (let d = 1; d <= maxDivs; d++) {
+            const dData = lData.divisions[String(d)] || { points: basePts + (d - 1), range_str: '', words: [] };
+            const isHard = d >= thresh;
+            const badgeColor = isHard ? '#ef4444' : '#10b981';
+            const cardBorder = isHard ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.25)';
+            const wcNum = (typeof dData.word_count === 'number') ? dData.word_count : null;
+            const wcLabel = wcNum !== null ? `${wcNum.toLocaleString()} word${wcNum === 1 ? '' : 's'}` : '';
+
+            html += `
+                <div style="background: var(--bg-surface); border: 1px solid ${cardBorder}; border-radius: 6px; padding: 10px; box-sizing: border-box;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 4px;">
+                        <span style="font-weight: 700; font-size: 0.85rem; color: ${badgeColor};">
+                            Div ${d} (${dData.points} pts)${wcLabel ? ` <span style="opacity: 0.85; font-weight: 600;">— ${wcLabel}</span>` : ''} ${isHard ? '🔥 Hard' : ''}
+                        </span>
+                        <span style="font-size: 0.74rem; opacity: 0.7;">${dData.range_str}</span>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+            `;
+
+            if (dData.words && dData.words.length > 0) {
+                dData.words.forEach(item => {
+                    const wSafe = item.word.replace(/'/g, "\\'");
+                    html += `
+                        <span class="clickable-word-link" onclick="if(window.lookupWord){window.lookupWord('${wSafe}',event);}else if(window.fetchDefinition){window.fetchDefinition('${wSafe}');}" 
+                              title="Click to view definition for ${item.word}" 
+                              style="display: inline-block; padding: 3px 7px; font-size: 0.78rem; font-weight: 700; border-radius: 4px; background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); cursor: pointer;">
+                            ${item.word} <span style="font-size: 0.68rem; opacity: 0.75;">(${item.count})</span>
+                        </span>
+                    `;
+                });
+            } else {
+                html += `<span style="font-size: 0.75rem; opacity: 0.5; font-style: italic;">No words in this count range yet</span>`;
+            }
+
+            html += `
+                    </div>
+                </div>
+            `;
+        }
+
+        html += `
+            </div>
+        </div>
+        `;
+    });
+
+    container.innerHTML = html;
+    window._tallyDivisionsExamplesLoaded = true;
+}
+
 async function loadTallyDivisionsExamples(isRepopulate = false) {
     const container = document.getElementById('tally-examples-container');
     const btn = document.getElementById('tally-repopulate-examples-btn');
     if (!container) return;
-    if (!isRepopulate && window._tallyDivisionsExamplesLoaded && container.querySelector('.clickable-word-link')) {
+
+    const dictSelect = document.getElementById('tally-examples-dict');
+    const dictVal = dictSelect ? dictSelect.value : 'ALL';
+
+    if (!isRepopulate && window._tallyDivisionsExamplesCache[dictVal]) {
+        renderTallyDivisionsExamples(container, window._tallyDivisionsExamplesCache[dictVal].examples);
         return;
     }
 
@@ -2639,92 +2747,23 @@ async function loadTallyDivisionsExamples(isRepopulate = false) {
     }
 
     try {
-        const dictSelect = document.getElementById('tally-examples-dict');
-        const dictVal = dictSelect ? dictSelect.value : 'ALL';
-        const u = localStorage.getItem('morpheme_username') || '';
-        const headers = u ? { 'X-Username': u } : {};
-        const res = await fetch(`/api/mods/tally-divisions/examples?dict=${encodeURIComponent(dictVal)}`, { headers });
-        const data = await res.json();
-        if (!data.success || !data.examples) {
+        let data = null;
+        if (!isRepopulate && dictVal === 'ALL' && window._tallyDivisionsPrefetchPromise) {
+            data = await window._tallyDivisionsPrefetchPromise;
+        }
+        if (!data) {
+            const u = localStorage.getItem('morpheme_username') || '';
+            const headers = u ? { 'X-Username': u } : {};
+            const res = await fetch(`/api/mods/tally-divisions/examples?dict=${encodeURIComponent(dictVal)}`, { headers });
+            data = await res.json();
+        }
+        if (!data || !data.success || !data.examples) {
             container.innerHTML = '<div style="color: #ef4444; padding: 12px;">Failed to load division examples.</div>';
             return;
         }
 
-        const examples = data.examples;
-        let html = '';
-
-        ['5', '6', '7', '8', '9'].forEach(lenStr => {
-            const lData = examples[lenStr];
-            if (!lData) return;
-
-            const len = lData.length;
-            const maxDivs = lData.max_divisions;
-            const basePts = lData.base_points;
-            const maxFinds = lData.max_count;
-            const thresh = lData.threshold;
-
-            html += `
-            <div style="background: var(--bg-card); border: 1px solid var(--input-border); border-radius: 8px; padding: 14px; margin-bottom: 4px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px;">
-                    <div>
-                        <span style="font-weight: 800; font-size: 1.05rem; color: #38bdf8;">${len}-Letter Words</span>
-                        <span style="font-size: 0.82rem; opacity: 0.75; margin-left: 8px;">(${maxDivs} Divisions | Base: ${basePts} pts | Top Find Count: ${maxFinds})</span>
-                    </div>
-                    <span style="font-size: 0.78rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35);">
-                        Hard Threshold: ≥ Div ${thresh}
-                    </span>
-                </div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
-            `;
-
-            for (let d = 1; d <= maxDivs; d++) {
-                const dData = lData.divisions[String(d)] || { points: basePts + (d - 1), range_str: '', words: [] };
-                const isHard = d >= thresh;
-                const badgeColor = isHard ? '#ef4444' : '#10b981';
-                const cardBorder = isHard ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.25)';
-                const wcNum = (typeof dData.word_count === 'number') ? dData.word_count : null;
-                const wcLabel = wcNum !== null ? `${wcNum.toLocaleString()} word${wcNum === 1 ? '' : 's'}` : '';
-
-                html += `
-                    <div style="background: var(--bg-surface); border: 1px solid ${cardBorder}; border-radius: 6px; padding: 10px; box-sizing: border-box;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 4px;">
-                            <span style="font-weight: 700; font-size: 0.85rem; color: ${badgeColor};">
-                                Div ${d} (${dData.points} pts)${wcLabel ? ` <span style="opacity: 0.85; font-weight: 600;">— ${wcLabel}</span>` : ''} ${isHard ? '🔥 Hard' : ''}
-                            </span>
-                            <span style="font-size: 0.74rem; opacity: 0.7;">${dData.range_str}</span>
-                        </div>
-                        <div style="display: flex; flex-wrap: wrap; gap: 5px;">
-                `;
-
-                if (dData.words && dData.words.length > 0) {
-                    dData.words.forEach(item => {
-                        const wSafe = item.word.replace(/'/g, "\\'");
-                        html += `
-                            <span class="clickable-word-link" onclick="if(window.lookupWord){window.lookupWord('${wSafe}',event);}else if(window.fetchDefinition){window.fetchDefinition('${wSafe}');}" 
-                                  title="Click to view definition for ${item.word}" 
-                                  style="display: inline-block; padding: 3px 7px; font-size: 0.78rem; font-weight: 700; border-radius: 4px; background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); cursor: pointer;">
-                                ${item.word} <span style="font-size: 0.68rem; opacity: 0.75;">(${item.count})</span>
-                            </span>
-                        `;
-                    });
-                } else {
-                    html += `<span style="font-size: 0.75rem; opacity: 0.5; font-style: italic;">No words in this count range yet</span>`;
-                }
-
-                html += `
-                        </div>
-                    </div>
-                `;
-            }
-
-            html += `
-                </div>
-            </div>
-            `;
-        });
-
-        container.innerHTML = html;
-        window._tallyDivisionsExamplesLoaded = true;
+        window._tallyDivisionsExamplesCache[dictVal] = data;
+        renderTallyDivisionsExamples(container, data.examples);
         if (isRepopulate) {
             showTallyStatus('✓ Division examples repopulated.', '#38bdf8');
         }

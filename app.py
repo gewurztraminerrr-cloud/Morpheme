@@ -16192,6 +16192,53 @@ def tools_new_users():
 
 _WORD_CHART_DIST_CACHE = {}
 
+def _compute_word_chart_distributions():
+    from word_validator import word_validator
+    word_validator.ensure_csw_loaded()
+
+    nwl_set = word_validator.nwl_words
+    csw_set = word_validator.csw_words
+    aw_set = word_validator.added_words
+    long_set = word_validator.long_words
+    cache_key = (len(nwl_set), len(csw_set), len(aw_set), len(long_set))
+    cached_dist = _WORD_CHART_DIST_CACHE.get(cache_key)
+    if cached_dist is not None:
+        return cached_dist
+
+    def get_dist(w_set):
+        dist = {str(i): 0 for i in range(2, 16)}
+        dist["16+"] = 0
+        for w in list(w_set):
+            l = len(w)
+            if l < 2: continue
+            elif l >= 16: dist["16+"] += 1
+            else: dist[str(l)] += 1
+        return dist
+
+    nwl_snap = set(nwl_set)
+    csw_snap = set(csw_set)
+    aw_snap = set(aw_set)
+    long_snap = set(long_set)
+    all_unique_set = nwl_snap | csw_snap | aw_snap | long_snap
+
+    dict_totals = {
+        'nwl': len(nwl_snap),
+        'csw': len(csw_snap),
+        'aw': len(aw_snap),
+        'long': len(long_snap),
+        'all': len(all_unique_set)
+    }
+    dict_distributions = {
+        'nwl': get_dist(nwl_snap),
+        'csw': get_dist(csw_snap),
+        'aw': get_dist(aw_snap),
+        'long': get_dist(long_snap),
+        'all': get_dist(all_unique_set)
+    }
+    _WORD_CHART_DIST_CACHE.clear()
+    _WORD_CHART_DIST_CACHE[cache_key] = (dict_totals, dict_distributions)
+    return dict_totals, dict_distributions
+
 @app.route('/api/tools/word-chart', methods=['GET'])
 def tools_word_chart():
     try:
@@ -16200,47 +16247,7 @@ def tools_word_chart():
         word_validator.ensure_csw_loaded()
 
         # 1. Total & length distribution per dictionary (cached by set sizes)
-        nwl_set = word_validator.nwl_words
-        csw_set = word_validator.csw_words
-        aw_set = word_validator.added_words
-        long_set = word_validator.long_words
-        cache_key = (len(nwl_set), len(csw_set), len(aw_set), len(long_set))
-        cached_dist = _WORD_CHART_DIST_CACHE.get(cache_key)
-        if cached_dist is not None:
-            dict_totals, dict_distributions = cached_dist
-        else:
-            def get_dist(w_set):
-                dist = {str(i): 0 for i in range(2, 16)}
-                dist["16+"] = 0
-                for w in list(w_set):
-                    l = len(w)
-                    if l < 2: continue
-                    elif l >= 16: dist["16+"] += 1
-                    else: dist[str(l)] += 1
-                return dist
-
-            nwl_snap = set(nwl_set)
-            csw_snap = set(csw_set)
-            aw_snap = set(aw_set)
-            long_snap = set(long_set)
-            all_unique_set = nwl_snap | csw_snap | aw_snap | long_snap
-
-            dict_totals = {
-                'nwl': len(nwl_snap),
-                'csw': len(csw_snap),
-                'aw': len(aw_snap),
-                'long': len(long_snap),
-                'all': len(all_unique_set)
-            }
-            dict_distributions = {
-                'nwl': get_dist(nwl_snap),
-                'csw': get_dist(csw_snap),
-                'aw': get_dist(aw_snap),
-                'long': get_dist(long_snap),
-                'all': get_dist(all_unique_set)
-            }
-            _WORD_CHART_DIST_CACHE.clear()
-            _WORD_CHART_DIST_CACHE[cache_key] = (dict_totals, dict_distributions)
+        dict_totals, dict_distributions = _compute_word_chart_distributions()
 
         # 2. Points & Divisions by letter length (2 to 16+)
         points_and_divisions = []
@@ -19292,6 +19299,24 @@ try:
     prewarm_subanagrams_bg()
 except Exception as e:
     print(f"[AppInit] Error starting subanagrams prewarm: {e}")
+
+def prewarm_word_charts_bg():
+    import threading, time
+    def _warm():
+        time.sleep(4)
+        try:
+            import tally_divisions as td
+            _compute_word_chart_distributions()
+            td.get_division_examples('ALL')
+            print("[Prewarm] Word Charts & Tally Division examples cache ready.")
+        except Exception as e:
+            print(f"[Prewarm] Error prewarming word charts: {e}")
+    threading.Thread(target=_warm, daemon=True).start()
+
+try:
+    prewarm_word_charts_bg()
+except Exception as e:
+    print(f"[AppInit] Error starting word charts prewarm: {e}")
 
 if __name__ == '__main__':
     # Background room advancer is now handled by RoomManager's internal thread

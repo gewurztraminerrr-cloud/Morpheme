@@ -2708,9 +2708,15 @@ window.showPage = showPage;
         if (typeof window.loadAddedWordsConfig === 'function') {
             window.loadAddedWordsConfig();
         }
+        if (typeof window.prefetchTallyDivisions === 'function') {
+            window.prefetchTallyDivisions();
+        }
     } else if (pageId === 'page-tools') {
         if (typeof window.refreshProfileTool === 'function') {
             window.refreshProfileTool(true); // Force refresh to current user
+        }
+        if (typeof window.prefetchWordChart === 'function') {
+            window.prefetchWordChart();
         }
         // Ensure manual tool state is correct
         if (typeof window.updateManualToolState === 'function') {

@@ -13848,6 +13848,25 @@ window.performReverseDictSearch = async function() {
 
 window._wordChartData = null;
 window._wordChartLoading = false;
+window._wordChartCacheByDict = window._wordChartCacheByDict || {};
+window._wordChartPrefetchPromise = null;
+
+window.prefetchWordChart = function() {
+    if (window._wordChartCacheByDict['ALL'] || window._wordChartPrefetchPromise) return;
+    window._wordChartPrefetchPromise = fetch('/api/tools/word-chart?dict=ALL')
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+            if (data) {
+                window._wordChartCacheByDict['ALL'] = data;
+                window._wordChartData = data;
+            }
+            return data;
+        })
+        .catch(() => null)
+        .finally(() => {
+            window._wordChartPrefetchPromise = null;
+        });
+};
 
 window.switchWordChartSubtab = function(tabKey) {
     const btnPoints = document.getElementById('subtab-btn-wc-points');
@@ -13902,7 +13921,10 @@ window.updateWordChartScrollbars = function() {
 };
 
 window.loadWordChartTool = async function(forceRefresh = false) {
-    if (window._wordChartData && !forceRefresh) {
+    const dictSelect = document.getElementById('wc-examples-dict');
+    const dictVal = dictSelect ? dictSelect.value : 'ALL';
+    if (!forceRefresh && window._wordChartCacheByDict[dictVal]) {
+        window._wordChartData = window._wordChartCacheByDict[dictVal];
         window.renderWordChartUI(window._wordChartData);
         return;
     }
@@ -13916,11 +13938,16 @@ window.loadWordChartTool = async function(forceRefresh = false) {
     }
 
     try {
-        const dictSelect = document.getElementById('wc-examples-dict');
-        const dictVal = dictSelect ? dictSelect.value : 'ALL';
-        const res = await fetch(`/api/tools/word-chart?dict=${encodeURIComponent(dictVal)}`);
-        const data = await res.json();
-        if (res.ok && data) {
+        let data = null;
+        if (!forceRefresh && dictVal === 'ALL' && window._wordChartPrefetchPromise) {
+            data = await window._wordChartPrefetchPromise;
+        }
+        if (!data) {
+            const res = await fetch(`/api/tools/word-chart?dict=${encodeURIComponent(dictVal)}`);
+            if (res.ok) data = await res.json();
+        }
+        if (data) {
+            window._wordChartCacheByDict[dictVal] = data;
             window._wordChartData = data;
             window.renderWordChartUI(data);
         }
@@ -13928,6 +13955,25 @@ window.loadWordChartTool = async function(forceRefresh = false) {
         console.error('[WordChart] Error loading data:', e);
     } finally {
         window._wordChartLoading = false;
+window._wordChartCacheByDict = window._wordChartCacheByDict || {};
+window._wordChartPrefetchPromise = null;
+
+window.prefetchWordChart = function() {
+    if (window._wordChartCacheByDict['ALL'] || window._wordChartPrefetchPromise) return;
+    window._wordChartPrefetchPromise = fetch('/api/tools/word-chart?dict=ALL')
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+            if (data) {
+                window._wordChartCacheByDict['ALL'] = data;
+                window._wordChartData = data;
+            }
+            return data;
+        })
+        .catch(() => null)
+        .finally(() => {
+            window._wordChartPrefetchPromise = null;
+        });
+};
         if (refreshBtn) {
             refreshBtn.disabled = false;
             refreshBtn.innerHTML = '🔄 Repopulate Examples';
