@@ -1420,7 +1420,7 @@
             'Tools - Word of the Day': "A new word to learn and master every 24 hours.",
             'Tools - Unscramble': "Solve word jumbles.",
             'Tools - Find Count': "Enter a word to see how many times it has been found since Morpheme began in 2026, as well as the 10 most recent users who found it.",
-            'Tools - Words User is Good at': "Look up any player's recorded word finds to see which words they spot most reliably.\n\n• Filters: Narrow results by word text, letter length, and Tally Division (dynamically adjusted to match the selected length: 1 division for 3–4L, 2 for 5L, 3 for 6L, and 5 for 7L+, or All).\n• Sort: Order by Most Found (highest find count) or Most Recent (last spotted date).\n• Table: Shows Times Found, the word's current Tally Division & Point value, and when it was Last Spotted. Click any word to view its definition.",
+            'Tools - Player Finds': "Look up any player's recorded word finds to see which words they spot most reliably or most recently.\n\n• Filters: Narrow results by word text, letter length, and Tally Division (dynamically adjusted to match the selected length: 1 division for 3–4L, 2 for 5L, 3 for 6L, and 5 for 7L+, or All).\n• Sort: Order by Most Found (highest find count) or Most Recent (last spotted date).\n• Table: Shows Times Found, the word's current Tally Division & Point value, and when it was Last Spotted. Click any word to view its definition.",
             'Tools - Personal Timer': "Set a timer for your play session. When time is up, a gong will alert you at the same time as the red-flashing “Time’s up!” notice across the definitions panel.",
             'Tools - Player Activity & Stats': "Live platform counts, daily user activity, and recently registered members.",
             'Tools - Word Charts': "Point values, dynamic divisions, and live dictionary counts.",
@@ -4596,8 +4596,8 @@
                         <div class="tool-btn-desc">See word find history</div>
                     </button>
                     <button class="tool-nav-btn" data-tool="good-at" onclick="window.showTool('good-at')">
-                        <div class="tool-btn-title">Words User is Good at</div>
-                        <div class="tool-btn-desc">Words that do not fool players</div>
+                        <div class="tool-btn-title">Player Finds</div>
+                        <div class="tool-btn-desc">Inspect any player's found words</div>
                     </button>
                     <button class="tool-nav-btn" data-tool="timer" onclick="window.showTool('timer')">
                         <div class="tool-btn-title">Personal Timer</div>
@@ -4690,13 +4690,13 @@
                         </div>
                     </div>
 
-                    <!-- Words User is Good at Interface -->
+                    <!-- Player Finds Interface -->
                     <div id="tool-good-at" class="tool-pane" style="display: none; flex-direction: column; width: 100%; box-sizing: border-box;">
                         <div class="tool-header">
-                            <h2>Words User is Good at</h2>
+                            <h2>Player Finds</h2>
                             <p>
-                                <span class="header-full">Discover what words do not fool players! Explore the words that experienced players consistently spot and master. Search for your own name to inspect your most reliable vocabulary, or search any player to study which challenging words never fool them.</span>
-                                <span class="header-compact">Explore words experienced players consistently spot and master. Search any player to inspect their mastered vocabulary.</span>
+                                <span class="header-full">Inspect any player's recorded word finds — explore the words they spot most often, never miss, or found most recently. Search your own name to review your vocabulary, or look up any player.</span>
+                                <span class="header-compact">Inspect any player's recorded word finds — most spotted, mastered, or most recent.</span>
                             </p>
                         </div>
 
