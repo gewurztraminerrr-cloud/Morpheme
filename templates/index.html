@@ -260,10 +260,10 @@
     <link rel="preload" href="/music/lobby.mp3" as="fetch" crossorigin>
     <link rel="preload" href="/css/style.css?v=1795770004" as="style">
     <link rel="preload" href="/css/lobby.css?v=1795770031" as="style">
-    <link rel="preload" href="/css/play.css?v=1795770055" as="style">
+    <link rel="preload" href="/css/play.css?v=1795770056" as="style">
     <link rel="stylesheet" href="/css/style.css?v=1795770004" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1795770031" onerror="_handleStyleRetry(this)">
-    <link rel="stylesheet" href="/css/play.css?v=1795770055" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/play.css?v=1795770056" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795770031" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/forum.css?v=1795770046" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/donate.css?v=1791060000" onerror="_handleStyleRetry(this)">
@@ -4069,8 +4069,53 @@
                             <button id="transpose-board-btn" class="rotate-btn timer-btn">Transpose</button>
                         </div>
                     </div>
-                    <!-- Word Length Radar (Desktop & Laptop Only) -->
-                    <div id="word-length-radar" class="word-length-radar" style="display: none;"></div>
+                    <!-- Bottom Sliding Drawer: RADAR & UNSCRAMBLE -->
+                    <div id="board-bottom-drawer" class="board-bottom-drawer">
+                        <div id="board-drawer-slide-panel" class="board-drawer-slide-panel">
+                            <div id="board-drawer-pane-radar" class="board-drawer-pane active">
+                                <!-- Word Length Radar (Desktop & Laptop Only) -->
+                                <div id="word-length-radar" class="word-length-radar" style="display: none;"></div>
+                            </div>
+                            <div id="board-drawer-pane-unscramble" class="board-drawer-pane">
+                                <div id="unscramble-game-panel" class="unscramble-game-panel">
+                                    <div class="unscramble-header">
+                                        <div class="unscramble-title-group">
+                                            <span class="unscramble-title">UNSCRAMBLE</span>
+                                            <span id="unscramble-length-pill" class="unscramble-length-pill"></span>
+                                        </div>
+                                        <span id="unscramble-timer-badge" class="unscramble-timer-badge"></span>
+                                    </div>
+                                    <div class="unscramble-body">
+                                        <div class="unscramble-left">
+                                            <div id="unscramble-status-banner" class="unscramble-status-banner">Available during intermission</div>
+                                            <div id="unscramble-scrambled-word" class="unscramble-scrambled-word"></div>
+                                            <div id="unscramble-answer-reveal" class="unscramble-answer-reveal" style="display: none;"></div>
+                                            <form id="unscramble-guess-form" class="unscramble-guess-form" onsubmit="window.handleUnscrambleGuessSubmit(event)" style="display: none;">
+                                                <input type="search" id="unscramble-guess-input" class="unscramble-guess-input" placeholder="Type word..." maxlength="15" autocomplete="one-time-code" autocorrect="off" autocapitalize="characters" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="go">
+                                                <button type="submit" id="unscramble-guess-btn" class="unscramble-guess-btn">Go</button>
+                                            </form>
+                                            <div id="unscramble-feedback" class="unscramble-feedback"></div>
+                                        </div>
+                                        <div class="unscramble-right">
+                                            <div class="unscramble-conveyor-header">Found By</div>
+                                            <div id="unscramble-conveyor-list" class="unscramble-conveyor-list"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="board-bottom-tabs">
+                            <button type="button" id="board-tab-radar" class="board-bottom-tab" onclick="window.toggleBoardBottomTab('radar')" style="touch-action: manipulation;">
+                                <span class="board-tab-label">RADAR</span>
+                                <span class="board-tab-arrow">▲</span>
+                            </button>
+                            <button type="button" id="board-tab-unscramble" class="board-bottom-tab board-tab-unscramble" onclick="window.toggleBoardBottomTab('unscramble')" style="touch-action: manipulation;">
+                                <span class="board-tab-label">UNSCRAMBLE</span>
+                                <span id="unscramble-tab-badge" class="unscramble-tab-badge" style="display: none;"></span>
+                                <span class="board-tab-arrow">▲</span>
+                            </button>
+                        </div>
+                    </div>
                     <div id="cube-rotate-hint" class="cube-rotate-hint hidden">ARROWS TO ROTATE</div>
                     <div class="mobile-nav-indicators">
                         <button class="nav-arrow nav-left" onclick="window.switchPlayPanel('players', true)"><span style="display: inline-block; transform: scaleX(-1);">➜</span> Players</button>
@@ -11231,7 +11276,7 @@ Achievements Tables (Top to Bottom):
     <script src="/js/forum.js?v=1795770044"></script>
     <script src="/js/app.js?v=1795770031"></script>
     <script src="/js/lobby.js?v=1795390032"></script>
-    <script src="/js/play.js?v=1795686001"></script>
+    <script src="/js/play.js?v=1795686002"></script>
     <script src="/js/tournaments.js?v=1795770011"></script>
     <script src="/js/leaderboard.js?v=1793464001"></script>
     <script src="/js/mobile_scroller.js?v=1794073000"></script>

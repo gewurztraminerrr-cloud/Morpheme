@@ -8508,6 +8508,194 @@ def send_lobby_chat():
         'messages': state['messages']
     })
 
+def _extract_board_letter_counts(board):
+    """Return (fixed_counter, choice_pairs, allowed_chars) from a 1D/2D/3D board."""
+    from collections import Counter
+    fixed = Counter()
+    choices = []
+    allowed = set()
+    if not board:
+        return fixed, choices, allowed
+
+    def _walk(node):
+        if isinstance(node, list):
+            for item in node:
+                _walk(item)
+        elif node is not None:
+            t = str(node).strip().upper()
+            if not t:
+                return
+            if '/' in t:
+                opts = [p.strip() for p in t.split('/') if p.strip()]
+                if opts:
+                    choices.append(opts)
+                    for o in opts:
+                        for ch in o:
+                            if ch.isalpha():
+                                allowed.add(ch)
+            else:
+                for ch in t:
+                    if ch.isalpha():
+                        fixed[ch] += 1
+                        allowed.add(ch)
+
+    _walk(board)
+    return fixed, choices, allowed
+
+
+def _can_form_from_board(word, fixed, choices):
+    """Return True if word can be formed from the multiset of letters on the board."""
+    from collections import Counter
+    wc = Counter(word)
+    deficit = []
+    for ch, cnt in wc.items():
+        short = cnt - fixed.get(ch, 0)
+        if short > 0:
+            for _ in range(short):
+                deficit.append(ch)
+    if not deficit:
+        return True
+    if len(deficit) > len(choices):
+        return False
+
+    def _match(idx, rem_choices):
+        if idx == len(deficit):
+            return True
+        needed = deficit[idx]
+        for ci, opts in enumerate(rem_choices):
+            if any(needed in o for o in opts):
+                if _match(idx + 1, rem_choices[:ci] + rem_choices[ci + 1:]):
+                    return True
+        return False
+
+    return _match(0, choices)
+
+
+def _get_or_build_intermission_unscramble(room):
+    """Build or return the intermission Unscramble sequence for the completed round."""
+    if not room or room.state != 'intermission' or getattr(room, 'time_limit', 0) >= 7200:
+        return None
+    cached = getattr(room, 'intermission_unscramble', None)
+    if isinstance(cached, dict) and cached.get('round') == room.current_round:
+        return cached
+
+    dims = str(getattr(room, 'board_dimensions', '4x4') or '4x4').lower()
+    lengths = [8, 7, 6, 5] if dims in ('4x4', '4x6') else [9, 8, 7, 6]
+    target_set = set(lengths)
+
+    board = getattr(room, 'previous_board', None) or getattr(room, 'board', None)
+    fixed, choices, allowed = _extract_board_letter_counts(board)
+    prev_all = {str(w).strip().upper() for w in (getattr(room, 'previous_all_words', None) or []) if w}
+
+    d_name = str(getattr(room, 'previous_dictionary', None) or getattr(room, 'current_dictionary', 'NWL'))
+    use_aw = bool(getattr(room, 'previous_use_added_words', False)) or ('+ AW' in d_name.upper()) or ('+AW' in d_name.upper())
+    dict_base = 'CSW' if 'CSW' in d_name.upper() else 'NWL'
+    valid_words = word_validator.load_dictionary(dict_base, use_added_words=use_aw)
+
+    by_len_sig = {L: {} for L in lengths}
+    if allowed:
+        for w in valid_words:
+            wl = len(w)
+            if wl not in target_set:
+                continue
+            if w in prev_all:
+                continue
+            if not set(w).issubset(allowed):
+                continue
+            if _can_form_from_board(w, fixed, choices):
+                sig = ''.join(sorted(w))
+                by_len_sig[wl].setdefault(sig, []).append(w)
+
+    slots = []
+    for L in lengths:
+        sigs = by_len_sig.get(L, {})
+        if sigs:
+            sig = random.choice(list(sigs.keys()))
+            cands = sigs[sig]
+            answer = random.choice(cands)
+            letters = list(answer)
+            scrambled = answer
+            for _ in range(15):
+                random.shuffle(letters)
+                cand_str = ''.join(letters)
+                if cand_str != answer:
+                    scrambled = cand_str
+                    break
+            slots.append({
+                'length': L,
+                'scrambled': scrambled,
+                'answer': answer,
+                'accepted': set(cands),
+                'solvers': [],
+                'solved_users': set(),
+            })
+        else:
+            slots.append({
+                'length': L,
+                'scrambled': '',
+                'answer': '',
+                'accepted': set(),
+                'solvers': [],
+                'solved_users': set(),
+            })
+
+    data = {'round': room.current_round, 'slots': slots}
+    room.intermission_unscramble = data
+    return data
+
+
+def _build_unscramble_payload(room, username):
+    """Return client-safe Unscramble state for the current intermission moment."""
+    if not room or room.state != 'intermission' or getattr(room, 'time_limit', 0) >= 7200:
+        return None
+    data = _get_or_build_intermission_unscramble(room)
+    if not data:
+        return None
+    slots = data.get('slots', [])
+    lengths = [s['length'] for s in slots]
+    start_ts = getattr(room, 'intermission_start_time', 0) or time.time()
+    elapsed = max(0.0, time.time() - start_ts)
+
+    if elapsed < 8.0:
+        return {
+            'round': data['round'],
+            'phase': 'waiting',
+            'wait_remaining': round(max(0.0, 8.0 - elapsed), 2),
+            'lengths': lengths,
+            'solvers': [],
+            'solved_by_me': False,
+        }
+
+    adj = elapsed - 8.0
+    slot_idx = int(adj // 13.0)
+    if slot_idx >= len(slots):
+        return {
+            'round': data['round'],
+            'phase': 'done',
+            'lengths': lengths,
+            'solvers': [],
+            'solved_by_me': False,
+        }
+
+    within = adj % 13.0
+    phase = 'guessing' if within < 10.0 else 'reveal'
+    slot = slots[slot_idx]
+    u_key = username.strip().lower() if username else ''
+    return {
+        'round': data['round'],
+        'phase': phase,
+        'slot_index': slot_idx,
+        'total_slots': len(slots),
+        'target_length': slot['length'],
+        'lengths': lengths,
+        'scrambled': slot['scrambled'],
+        'answer': slot['answer'] if phase == 'reveal' else None,
+        'phase_remaining': round(max(0.0, (10.0 - within) if phase == 'guessing' else (13.0 - within)), 2),
+        'solvers': list(slot['solvers'][:7]),
+        'solved_by_me': bool(u_key and u_key in slot['solved_users']),
+    }
+
+
 def get_room_state_dict(room_id, uid=None, is_bg_poll=False):
     in_req = has_request_context()
     if uid is None and in_req:
@@ -9367,6 +9555,10 @@ def get_room_state_dict(room_id, uid=None, is_bg_poll=False):
                 'daily_score_sums': getattr(room, 'daily_score_sums', []) or [] if room.time_limit >= 7200 else [],
                 'board_gen_failed': getattr(room, 'board_gen_failed', False),
                 'board_gen_error': getattr(room, 'board_gen_error', ''),
+                'unscramble': _build_unscramble_payload(
+                    room,
+                    (session.get('username') if in_req else None) or (getattr(requesting_player, 'username', None) if requesting_player else None)
+                ),
             }
         # END LOCK — JSON serialization happens outside to avoid holding lock during encoding
         return snapshot, None
@@ -9388,6 +9580,66 @@ def get_room_state(room_id):
     resp.headers['Pragma'] = 'no-cache'
     resp.headers['Expires'] = '0'
     return resp
+
+
+@app.route('/api/room/<room_id>/unscramble/guess', methods=['POST'])
+def submit_unscramble_guess(room_id):
+    if 'user_id' not in session:
+        return jsonify({'error': 'Unauthorized'}), 401
+    room = room_manager.get_room(room_id)
+    if not room:
+        return jsonify({'error': 'Room not found'}), 404
+    data = request.get_json(silent=True) or {}
+    guess = str(data.get('guess', '') or '').strip().upper()
+    if not guess:
+        return jsonify({'correct': False, 'message': 'Enter a word'}), 200
+
+    username = session.get('username') or 'Player'
+    u_key = username.strip().lower()
+
+    with room._state_lock:
+        if room.state != 'intermission' or getattr(room, 'time_limit', 0) >= 7200:
+            return jsonify({'correct': False, 'message': 'Intermission ended'}), 200
+        u_data = _get_or_build_intermission_unscramble(room)
+        if not u_data:
+            return jsonify({'correct': False, 'message': 'Not available'}), 200
+        start_ts = getattr(room, 'intermission_start_time', 0) or time.time()
+        elapsed = max(0.0, time.time() - start_ts)
+        if elapsed < 8.0:
+            return jsonify({'correct': False, 'message': 'Round not started yet'}), 200
+        adj = elapsed - 8.0
+        slot_idx = int(adj // 13.0)
+        slots = u_data.get('slots', [])
+        if slot_idx < 0 or slot_idx >= len(slots):
+            return jsonify({'correct': False, 'message': 'Unscramble finished'}), 200
+        within = adj % 13.0
+        if within >= 10.3:
+            return jsonify({'correct': False, 'message': 'Time up for this word'}), 200
+
+        slot = slots[slot_idx]
+        if u_key in slot['solved_users']:
+            return jsonify({
+                'correct': True,
+                'already_solved': True,
+                'solvers': list(slot['solvers'][:7]),
+            }), 200
+
+        if guess in slot['accepted']:
+            slot['solved_users'].add(u_key)
+            slot['solvers'].insert(0, {'username': username, 'word': guess})
+            slot['solvers'] = slot['solvers'][:7]
+            return jsonify({
+                'correct': True,
+                'already_solved': False,
+                'word': guess,
+                'solvers': list(slot['solvers']),
+            }), 200
+
+        return jsonify({
+            'correct': False,
+            'message': 'Incorrect',
+            'solvers': list(slot['solvers'][:7]),
+        }), 200
 
 @app.route('/api/room/<room_id>/propose-board', methods=['POST'])
 def propose_board(room_id):

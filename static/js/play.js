@@ -4637,9 +4637,12 @@ async function _doUpdateGameState(incomingState = null) {
             }
         }
 
-        // Update Desktop Word Length Radar
+        // Update Desktop Word Length Radar & Board Bottom Drawer
         if (typeof updateWordLengthRadar === 'function') {
             updateWordLengthRadar(state);
+        }
+        if (typeof updateBoardBottomDrawer === 'function') {
+            updateBoardBottomDrawer(state);
         }
 
         // Rapid retry if server is lagged (stayed in active or intermission state but time is up, or room is waiting)
@@ -4686,14 +4689,6 @@ async function _doUpdateGameState(incomingState = null) {
 function updateWordLengthRadar(state) {
     const radarEl = document.getElementById('word-length-radar');
     if (!radarEl) return;
-
-    // Strict desktop & laptop only check
-    const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-    const isDesktop = !isMobileUA && window.innerWidth > 992 && document.body.classList.contains('is-desktop');
-    if (!isDesktop) {
-        radarEl.style.display = 'none';
-        return;
-    }
 
     if (!state || (state.state !== 'active' && state.state !== 'intermission')) {
         radarEl.style.display = 'none';
@@ -4879,6 +4874,281 @@ function updateWordLengthRadar(state) {
     radarEl.style.display = 'flex';
 }
 window.updateWordLengthRadar = updateWordLengthRadar;
+
+// ==========================================================================
+// BOARD BOTTOM SLIDING DRAWER (RADAR & INTERMISSION UNSCRAMBLE)
+// ==========================================================================
+let boardDrawerOpenTab = null;
+let boardDrawerUserToggledPhaseKey = null;
+let lastAutoRadarPhaseKey = null;
+let lastUnscrambleSlotKey = null;
+let unscrambleTickInterval = null;
+
+function isDesktopOrLaptopDevice() {
+    const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    return !isMobileUA && window.innerWidth > 992 && document.body.classList.contains('is-desktop');
+}
+
+function applyBoardDrawerDOM() {
+    const drawer = document.getElementById('board-bottom-drawer');
+    const radarTab = document.getElementById('board-tab-radar');
+    const unscrTab = document.getElementById('board-tab-unscramble');
+    const radarPane = document.getElementById('board-drawer-pane-radar');
+    const unscrPane = document.getElementById('board-drawer-pane-unscramble');
+    if (!drawer) return;
+
+    const isOpen = !!boardDrawerOpenTab;
+    drawer.classList.toggle('open', isOpen);
+    if (radarTab) radarTab.classList.toggle('active-tab', boardDrawerOpenTab === 'radar');
+    if (unscrTab) unscrTab.classList.toggle('active-tab', boardDrawerOpenTab === 'unscramble');
+    if (radarPane) radarPane.classList.toggle('active', boardDrawerOpenTab === 'radar');
+    if (unscrPane) unscrPane.classList.toggle('active', boardDrawerOpenTab === 'unscramble');
+}
+
+function openBoardBottomTab(tabName, isUserAction = true) {
+    if (tabName === 'unscramble' && !isDesktopOrLaptopDevice()) return;
+    boardDrawerOpenTab = tabName;
+    if (isUserAction && window.lastGameState) {
+        boardDrawerUserToggledPhaseKey = `${window.lastGameState.current_round}_${window.lastGameState.state}`;
+    }
+    applyBoardDrawerDOM();
+    if (tabName === 'unscramble') {
+        setTimeout(() => {
+            const inp = document.getElementById('unscramble-guess-input');
+            const form = document.getElementById('unscramble-guess-form');
+            if (inp && form && form.style.display !== 'none') inp.focus();
+        }, 80);
+    }
+}
+
+function closeBoardBottomDrawer(isUserAction = true) {
+    boardDrawerOpenTab = null;
+    if (isUserAction && window.lastGameState) {
+        boardDrawerUserToggledPhaseKey = `${window.lastGameState.current_round}_${window.lastGameState.state}`;
+    }
+    applyBoardDrawerDOM();
+}
+
+function toggleBoardBottomTab(tabName) {
+    if (tabName === 'unscramble' && !isDesktopOrLaptopDevice()) return;
+    if (boardDrawerOpenTab === tabName) {
+        closeBoardBottomDrawer(true);
+    } else {
+        openBoardBottomTab(tabName, true);
+    }
+}
+window.toggleBoardBottomTab = toggleBoardBottomTab;
+
+function renderUnscrambleConveyor(solvers) {
+    const listEl = document.getElementById('unscramble-conveyor-list');
+    if (!listEl) return;
+    if (!Array.isArray(solvers) || solvers.length === 0) {
+        listEl.innerHTML = '<div class="unscramble-conveyor-empty">No solvers yet</div>';
+        return;
+    }
+    listEl.innerHTML = solvers.slice(0, 7).map((entry, idx) => {
+        const uname = typeof entry === 'string' ? entry : (entry.username || 'Player');
+        const safeName = String(uname).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        return `<div class="unscramble-conveyor-row${idx === 0 ? ' is-top' : ''}"><span>${safeName}</span><span>#${idx + 1}</span></div>`;
+    }).join('');
+}
+
+function clearUnscrambleUI() {
+    const statusEl = document.getElementById('unscramble-status-banner');
+    const scramEl = document.getElementById('unscramble-scrambled-word');
+    const ansEl = document.getElementById('unscramble-answer-reveal');
+    const formEl = document.getElementById('unscramble-guess-form');
+    const inpEl = document.getElementById('unscramble-guess-input');
+    const fbEl = document.getElementById('unscramble-feedback');
+    const lenEl = document.getElementById('unscramble-length-pill');
+    const timerEl = document.getElementById('unscramble-timer-badge');
+    const badgeEl = document.getElementById('unscramble-tab-badge');
+    if (statusEl) statusEl.textContent = 'Available during intermission';
+    if (scramEl) { scramEl.textContent = ''; scramEl.style.display = 'none'; }
+    if (ansEl) { ansEl.textContent = ''; ansEl.style.display = 'none'; }
+    if (formEl) formEl.style.display = 'none';
+    if (inpEl) inpEl.value = '';
+    if (fbEl) { fbEl.textContent = ''; fbEl.className = 'unscramble-feedback'; }
+    if (lenEl) lenEl.textContent = '';
+    if (timerEl) timerEl.textContent = '';
+    if (badgeEl) { badgeEl.textContent = ''; badgeEl.style.display = 'none'; }
+    renderUnscrambleConveyor([]);
+    lastUnscrambleSlotKey = null;
+}
+
+function updateIntermissionUnscramble(state) {
+    const isDesktop = isDesktopOrLaptopDevice();
+    if (!isDesktop || !state || state.state !== 'intermission' || !state.unscramble) {
+        clearUnscrambleUI();
+        if (unscrambleTickInterval) {
+            clearInterval(unscrambleTickInterval);
+            unscrambleTickInterval = null;
+        }
+        if (boardDrawerOpenTab === 'unscramble') {
+            boardDrawerOpenTab = null;
+            applyBoardDrawerDOM();
+        }
+        return;
+    }
+
+    const u = state.unscramble;
+    const statusEl = document.getElementById('unscramble-status-banner');
+    const scramEl = document.getElementById('unscramble-scrambled-word');
+    const ansEl = document.getElementById('unscramble-answer-reveal');
+    const formEl = document.getElementById('unscramble-guess-form');
+    const inpEl = document.getElementById('unscramble-guess-input');
+    const fbEl = document.getElementById('unscramble-feedback');
+    const lenEl = document.getElementById('unscramble-length-pill');
+    const timerEl = document.getElementById('unscramble-timer-badge');
+    const badgeEl = document.getElementById('unscramble-tab-badge');
+
+    if (u.phase === 'waiting') {
+        const waitSec = Math.max(1, Math.ceil(u.wait_remaining || 0));
+        if (lenEl) lenEl.textContent = 'Starting Soon';
+        if (timerEl) timerEl.textContent = `${waitSec}s`;
+        if (badgeEl) { badgeEl.textContent = `${waitSec}s`; badgeEl.style.display = 'inline-block'; }
+        if (statusEl) statusEl.textContent = `Unscramble begins in ${waitSec}s...`;
+        if (scramEl) scramEl.style.display = 'none';
+        if (ansEl) ansEl.style.display = 'none';
+        if (formEl) formEl.style.display = 'none';
+        renderUnscrambleConveyor([]);
+    } else if (u.phase === 'guessing' || u.phase === 'reveal') {
+        const slotKey = `${u.round}_${u.slot_index}`;
+        if (lastUnscrambleSlotKey !== slotKey) {
+            lastUnscrambleSlotKey = slotKey;
+            if (inpEl) inpEl.value = '';
+            if (fbEl) { fbEl.textContent = ''; fbEl.className = 'unscramble-feedback'; }
+        }
+        const remSec = Math.max(1, Math.ceil(u.phase_remaining || 0));
+        if (lenEl) lenEl.textContent = `${u.target_length}-LETTER`;
+        if (timerEl) timerEl.textContent = `${remSec}s`;
+        if (badgeEl) { badgeEl.textContent = `${u.target_length}L`; badgeEl.style.display = 'inline-block'; }
+
+        if (!u.scrambled) {
+            if (statusEl) statusEl.textContent = `No ${u.target_length}-letter board word outside All Words`;
+            if (scramEl) scramEl.style.display = 'none';
+            if (ansEl) ansEl.style.display = 'none';
+            if (formEl) formEl.style.display = 'none';
+        } else if (u.phase === 'guessing') {
+            if (statusEl) statusEl.textContent = 'Unscramble the word:';
+            if (scramEl) {
+                scramEl.textContent = u.scrambled.split('').join(' ');
+                scramEl.style.display = 'block';
+            }
+            if (ansEl) ansEl.style.display = 'none';
+            if (u.solved_by_me) {
+                if (formEl) formEl.style.display = 'none';
+                if (fbEl && !fbEl.textContent) {
+                    fbEl.textContent = 'Solved!';
+                    fbEl.className = 'unscramble-feedback is-success';
+                }
+            } else {
+                if (formEl) formEl.style.display = 'flex';
+            }
+        } else {
+            // Reveal phase (last 3 seconds, green answer)
+            if (statusEl) statusEl.textContent = 'Answer:';
+            if (scramEl) scramEl.style.display = 'none';
+            if (formEl) formEl.style.display = 'none';
+            if (ansEl) {
+                ansEl.textContent = (u.answer || '').split('').join(' ');
+                ansEl.style.display = 'block';
+            }
+        }
+        renderUnscrambleConveyor(u.solvers || []);
+    } else {
+        if (lenEl) lenEl.textContent = 'Complete';
+        if (timerEl) timerEl.textContent = '';
+        if (badgeEl) badgeEl.style.display = 'none';
+        if (statusEl) statusEl.textContent = 'New round starting soon...';
+        if (scramEl) scramEl.style.display = 'none';
+        if (ansEl) ansEl.style.display = 'none';
+        if (formEl) formEl.style.display = 'none';
+    }
+
+    if (!unscrambleTickInterval) {
+        unscrambleTickInterval = setInterval(() => {
+            if (window.lastGameState && window.lastGameState.state === 'intermission') {
+                if (typeof updateGameState === 'function') updateGameState();
+            } else {
+                clearInterval(unscrambleTickInterval);
+                unscrambleTickInterval = null;
+            }
+        }, 1000);
+    }
+}
+
+function updateBoardBottomDrawer(state) {
+    updateIntermissionUnscramble(state);
+
+    if (!state || (state.state !== 'active' && state.state !== 'intermission')) return;
+    if (!isDesktopOrLaptopDevice()) {
+        if (boardDrawerOpenTab === 'unscramble') {
+            boardDrawerOpenTab = null;
+            applyBoardDrawerDOM();
+        }
+        return;
+    }
+
+    const phaseKey = `${state.current_round}_${state.state}`;
+    if (lastAutoRadarPhaseKey === phaseKey || boardDrawerUserToggledPhaseKey === phaseKey) {
+        return;
+    }
+
+    const boardPanel = document.getElementById('play-panel-board');
+    const inputSec = document.querySelector('#play-panel-board .word-input-section');
+    if (boardPanel && inputSec) {
+        const panelRect = boardPanel.getBoundingClientRect();
+        const inputRect = inputSec.getBoundingClientRect();
+        const availBelow = panelRect.bottom - inputRect.bottom - 28;
+        lastAutoRadarPhaseKey = phaseKey;
+        if (availBelow >= 175) {
+            openBoardBottomTab('radar', false);
+        } else {
+            closeBoardBottomDrawer(false);
+        }
+    }
+}
+window.updateBoardBottomDrawer = updateBoardBottomDrawer;
+
+async function handleUnscrambleGuessSubmit(e) {
+    if (e) e.preventDefault();
+    const inp = document.getElementById('unscramble-guess-input');
+    const fb = document.getElementById('unscramble-feedback');
+    if (!inp || !window.currentRoomId) return;
+    const guess = inp.value.trim().toUpperCase();
+    if (!guess) return;
+
+    try {
+        const resp = await fetch(`/api/room/${window.currentRoomId}/unscramble/guess`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ guess })
+        });
+        const data = await resp.json();
+        if (data.correct) {
+            inp.value = '';
+            if (fb) {
+                fb.textContent = data.already_solved ? 'Already solved!' : 'Correct!';
+                fb.className = 'unscramble-feedback is-success';
+            }
+            const formEl = document.getElementById('unscramble-guess-form');
+            if (formEl) formEl.style.display = 'none';
+            if (Array.isArray(data.solvers)) {
+                renderUnscrambleConveyor(data.solvers);
+            }
+        } else {
+            if (fb) {
+                fb.textContent = data.message || 'Incorrect';
+                fb.className = 'unscramble-feedback is-error';
+            }
+            inp.select();
+        }
+    } catch (err) {
+        console.error('[Unscramble] submit error:', err);
+    }
+}
+window.handleUnscrambleGuessSubmit = handleUnscrambleGuessSubmit;
 
 function fetchDailyScoreSums(targetRoomId) {
     const roomId = targetRoomId || window.currentRoomId || (window.lastGameState ? window.lastGameState.room_id : '24h_4x4');

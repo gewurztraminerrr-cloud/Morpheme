@@ -9037,6 +9037,7 @@ class RoomManager:
              
         print(f"[RoomManager] start_next_round processing for room {room_id}")
         room._board_promoted_this_transition = False
+        room.intermission_unscramble = None
         
         try:
             # Calculate min_accept for safety check
