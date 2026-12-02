@@ -4963,6 +4963,7 @@ function clearUnscrambleUI() {
     const statusEl = document.getElementById('unscramble-status-banner');
     const scramEl = document.getElementById('unscramble-scrambled-word');
     const ansEl = document.getElementById('unscramble-answer-reveal');
+    const dictsEl = document.getElementById('unscramble-dict-badges');
     const formEl = document.getElementById('unscramble-guess-form');
     const inpEl = document.getElementById('unscramble-guess-input');
     const fbEl = document.getElementById('unscramble-feedback');
@@ -4972,6 +4973,7 @@ function clearUnscrambleUI() {
     if (statusEl) statusEl.textContent = 'Available during intermission';
     if (scramEl) { scramEl.textContent = ''; scramEl.style.display = 'none'; }
     if (ansEl) { ansEl.textContent = ''; ansEl.style.display = 'none'; }
+    if (dictsEl) { dictsEl.innerHTML = ''; dictsEl.style.display = 'none'; }
     if (formEl) formEl.style.display = 'none';
     if (inpEl) inpEl.value = '';
     if (fbEl) { fbEl.textContent = ''; fbEl.className = 'unscramble-feedback'; }
@@ -5003,6 +5005,7 @@ function updateIntermissionUnscramble(state) {
     const statusEl = document.getElementById('unscramble-status-banner');
     const scramEl = document.getElementById('unscramble-scrambled-word');
     const ansEl = document.getElementById('unscramble-answer-reveal');
+    const dictsEl = document.getElementById('unscramble-dict-badges');
     const formEl = document.getElementById('unscramble-guess-form');
     const inpEl = document.getElementById('unscramble-guess-input');
     const fbEl = document.getElementById('unscramble-feedback');
@@ -5018,6 +5021,7 @@ function updateIntermissionUnscramble(state) {
         if (statusEl) statusEl.textContent = `Unscramble begins in ${waitSec}s...`;
         if (scramEl) scramEl.style.display = 'none';
         if (ansEl) ansEl.style.display = 'none';
+        if (dictsEl) { dictsEl.innerHTML = ''; dictsEl.style.display = 'none'; }
         if (formEl) formEl.style.display = 'none';
         renderUnscrambleConveyor([]);
     } else if (u.phase === 'guessing' || u.phase === 'reveal') {
@@ -5036,6 +5040,7 @@ function updateIntermissionUnscramble(state) {
             if (statusEl) statusEl.textContent = `No ${u.target_length}-letter board word outside All Words`;
             if (scramEl) scramEl.style.display = 'none';
             if (ansEl) ansEl.style.display = 'none';
+            if (dictsEl) { dictsEl.innerHTML = ''; dictsEl.style.display = 'none'; }
             if (formEl) formEl.style.display = 'none';
         } else if (u.phase === 'guessing') {
             if (statusEl) statusEl.textContent = 'Unscramble the word:';
@@ -5044,6 +5049,7 @@ function updateIntermissionUnscramble(state) {
                 scramEl.style.display = 'block';
             }
             if (ansEl) ansEl.style.display = 'none';
+            if (dictsEl) { dictsEl.innerHTML = ''; dictsEl.style.display = 'none'; }
             if (u.solved_by_me) {
                 if (formEl) formEl.style.display = 'none';
                 if (fbEl && !fbEl.textContent) {
@@ -5054,13 +5060,22 @@ function updateIntermissionUnscramble(state) {
                 if (formEl) formEl.style.display = 'flex';
             }
         } else {
-            // Reveal phase (last 3 seconds, green answer)
+            // Reveal phase (last 3 seconds, green answer + smaller dictionary badges)
             if (statusEl) statusEl.textContent = 'Answer:';
             if (scramEl) scramEl.style.display = 'none';
             if (formEl) formEl.style.display = 'none';
             if (ansEl) {
                 ansEl.textContent = (u.answer || '').split('').join(' ');
                 ansEl.style.display = 'block';
+            }
+            if (dictsEl) {
+                const lists = Array.isArray(u.answer_lists) ? u.answer_lists : [];
+                const badges = ['NWL', 'CSW', 'AW']
+                    .filter(d => lists.includes(d))
+                    .map(d => `<span class="work-on-badge work-on-badge-${d.toLowerCase()}">${d}</span>`)
+                    .join('');
+                dictsEl.innerHTML = badges;
+                dictsEl.style.display = badges ? 'flex' : 'none';
             }
         }
         renderUnscrambleConveyor(u.solvers || []);
@@ -5071,6 +5086,7 @@ function updateIntermissionUnscramble(state) {
         if (statusEl) statusEl.textContent = 'New round starting soon...';
         if (scramEl) scramEl.style.display = 'none';
         if (ansEl) ansEl.style.display = 'none';
+        if (dictsEl) { dictsEl.innerHTML = ''; dictsEl.style.display = 'none'; }
         if (formEl) formEl.style.display = 'none';
     }
 

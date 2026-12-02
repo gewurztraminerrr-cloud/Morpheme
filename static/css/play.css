@@ -31444,6 +31444,23 @@ body.is-mobile #combo-explorer-explore-btn {
     border: 1px solid rgba(34, 197, 94, 0.45);
 }
 
+.unscramble-dict-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+}
+
+.unscramble-dict-badges .work-on-badge {
+    font-size: 0.62rem !important;
+    padding: 1px 6px !important;
+    min-height: 0 !important;
+    line-height: 1.25 !important;
+    border-radius: 4px !important;
+}
+
 .unscramble-guess-form {
     display: flex;
     gap: 6px;

@@ -8579,8 +8579,7 @@ def _get_or_build_intermission_unscramble(room):
     if isinstance(cached, dict) and cached.get('round') == room.current_round:
         return cached
 
-    dims = str(getattr(room, 'board_dimensions', '4x4') or '4x4').lower()
-    lengths = [8, 7, 6, 5] if dims in ('4x4', '4x6') else [9, 8, 7, 6]
+    lengths = [9, 8, 7, 6]
     target_set = set(lengths)
 
     board = getattr(room, 'previous_board', None) or getattr(room, 'board', None)
@@ -8690,6 +8689,7 @@ def _build_unscramble_payload(room, username):
         'lengths': lengths,
         'scrambled': slot['scrambled'],
         'answer': slot['answer'] if phase == 'reveal' else None,
+        'answer_lists': get_word_dictionaries(slot['answer']) if (phase == 'reveal' and slot.get('answer')) else [],
         'phase_remaining': round(max(0.0, (10.0 - within) if phase == 'guessing' else (13.0 - within)), 2),
         'solvers': list(slot['solvers'][:7]),
         'solved_by_me': bool(u_key and u_key in slot['solved_users']),
