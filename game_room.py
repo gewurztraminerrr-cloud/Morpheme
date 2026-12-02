@@ -1800,7 +1800,7 @@ class GameRoom:
 
         if getattr(self, 'starting_round', False):
             curr_init = getattr(self, '_round_start_init_time', 0)
-            timeout = 3.0
+            timeout = 70.0
             if curr_init > 0 and (time.time() - curr_init > timeout):
                 self.starting_round = False
                 print(f"[RoomManager] STALE starting_round detected for {self.room_id} (>{timeout}s). Resetting.")
@@ -9022,7 +9022,7 @@ class RoomManager:
                  
             if getattr(room, 'starting_round', False):
                 curr_init = getattr(room, '_round_start_init_time', 0)
-                timeout = 3.0
+                timeout = 70.0
                 if curr_init > 0 and (time.time() - curr_init > timeout):
                      print(f"[RoomManager] Stale start detected (>{timeout}s) for {room_id}, resetting guard.")
                      room.starting_round = False
