@@ -4882,6 +4882,7 @@ let boardDrawerOpenTab = null;
 let boardDrawerUserToggledPhaseKey = null;
 let lastAutoRadarPhaseKey = null;
 let lastUnscrambleSlotKey = null;
+let lastUnscrambleGameState = null;
 let unscrambleTickInterval = null;
 
 function isDesktopOrLaptopDevice() {
@@ -4982,13 +4983,16 @@ function clearUnscrambleUI() {
 }
 
 function updateIntermissionUnscramble(state) {
+    const prevState = lastUnscrambleGameState;
+    lastUnscrambleGameState = state ? state.state : null;
+
     if (!state || state.state !== 'intermission' || !state.unscramble) {
         clearUnscrambleUI();
         if (unscrambleTickInterval) {
             clearInterval(unscrambleTickInterval);
             unscrambleTickInterval = null;
         }
-        if (boardDrawerOpenTab === 'unscramble') {
+        if (prevState === 'intermission' && state && state.state === 'active' && boardDrawerOpenTab === 'unscramble') {
             boardDrawerOpenTab = null;
             applyBoardDrawerDOM();
         }
@@ -5087,10 +5091,6 @@ function updateBoardBottomDrawer(state) {
 
     if (!state || (state.state !== 'active' && state.state !== 'intermission')) return;
     if (!isDesktopOrLaptopDevice()) {
-        if (boardDrawerOpenTab === 'unscramble') {
-            boardDrawerOpenTab = null;
-            applyBoardDrawerDOM();
-        }
         return;
     }
 
