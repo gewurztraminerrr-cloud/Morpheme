@@ -80,7 +80,7 @@ def calculate_word_score(word, bonus_word=None, board_format='Normal', path=None
         elif length == 14: score = 33
         elif length >= 15: score = 37
 
-        if kwargs.get('apply_divisions'):
+        if kwargs.get('apply_divisions', True):
             try:
                 from tally_divisions import get_word_division_info
                 div_info = get_word_division_info(word)
