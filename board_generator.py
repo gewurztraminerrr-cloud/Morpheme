@@ -374,8 +374,8 @@ def pop_any_cached_board(dimensions, min_word_length=3, target_format=None, excl
         # Tier 0: exact match (format, min_len, dict, aw, word_count_range, difficulty)
         # Tier 1: relax word_count_range
         # Tier 2: relax target_format (only if allow_format_relaxation=True)
-        # Tier 3: relax min_word_length (allow any min_len for this dimension)
-        # Tier 4: relax dictionary & aw (allow ANY valid board for this dimension)
+        # Tier 3: relax dictionary & aw while STRICTLY preserving min_word_length
+        # Tier 4: allow ANY valid board for this dimension with matching min_word_length
         for tier in range(5):
             attempts = 0
             while attempts < 8:
@@ -383,8 +383,8 @@ def pop_any_cached_board(dimensions, min_word_length=3, target_format=None, excl
                 where_clauses = ["param_key LIKE ?"]
                 query_params = [f'%"dimensions": "{dimensions}"%']
 
-                # Minimum word length filter (Tiers 0-2 strictly enforce; Tiers 3-4 allow any)
-                if tier < 3 and min_word_length is not None:
+                # Minimum word length filter: NEVER relax min_word_length (keeps 5L as 5L)
+                if min_word_length is not None:
                     where_clauses.append("param_key LIKE ?")
                     query_params.append(f'%"min_word_length": {int(min_word_length)},%')
 

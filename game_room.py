@@ -3785,8 +3785,6 @@ def get_emergency_fallback_board(dimensions, board_format='Normal', time_limit=6
         if is_aw:
             use_added_words = True
             if '4x4' in dimensions:
-                if min_word_length > 4:
-                    min_l = 4  # 5L cannot physically reach 300 words on 4x4
                 target_range_resolved = target_range if target_range in ['300-400', '400-500', '500+'] else '300-400'
                 if target_range_resolved == '300-400':
                     min_accept, max_accept = 300, 399
@@ -3824,7 +3822,7 @@ def get_emergency_fallback_board(dimensions, board_format='Normal', time_limit=6
         elif target_range:
             target_range_resolved = target_range
             if '4x4' in dimensions:
-                if min_word_length >= 4 and target_range_resolved not in ['50-100', '100-200']:
+                if min_word_length >= 4 and target_range_resolved not in ['50-100', '100-200', '200-300', '300-400']:
                     target_range_resolved = '100-200'
                     min_accept, max_accept = 100, 199
                 elif min_word_length == 3 and target_range_resolved in ['400-500', '500+']:
