@@ -16457,19 +16457,21 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     #page-tools #tool-good-at .good-at-scroll-area-wrapper,
     body.is-mobile #page-tools #tool-good-at .good-at-scroll-area-wrapper {
         flex: 1 1 0px !important;
+        width: 100% !important;
         min-height: 220px !important;
         height: 100% !important;
         max-height: 100% !important;
         display: flex !important;
         position: relative !important;
         margin: 0 !important;
-        padding: 0 20px 0 0 !important;
+        padding: 0 !important;
         box-sizing: border-box !important;
     }
 
     #page-tools #tool-good-at #good-at-results-wrapper,
     body.is-mobile #page-tools #tool-good-at #good-at-results-wrapper {
         flex: 1 1 0px !important;
+        width: 100% !important;
         min-height: 220px !important;
         height: 100% !important;
         max-height: 100% !important;
