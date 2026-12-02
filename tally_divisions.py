@@ -406,7 +406,7 @@ def get_word_division_info(word: str) -> dict:
 
     list_key = _get_word_list_key(raw_word)
     list_label = {'NWL': 'NWL', 'CSW_ONLY': 'CSW Only', 'AW': 'AW'}.get(list_key, 'NWL')
-    list_bonus = get_list_bonus(list_key) if length >= 3 else 0
+    list_bonus = get_list_bonus(list_key) if length >= 5 else 0
 
     stats = get_word_stats()
     find_count = stats.get(raw_word, 0)
@@ -414,12 +414,9 @@ def get_word_division_info(word: str) -> dict:
 
     if length <= 4:
         # User requirement: "Do not apply this concept of divisions to 3 letter words and 4 letter words."
-        total_pts = base_pts + list_bonus
-        div_str = (
-            f"{total_pts} pts ({base_pts} + {list_bonus} {list_label})"
-            if list_bonus > 0
-            else f"{total_pts} pt{'s' if total_pts != 1 else ''}"
-        )
+        # All 3- and 4-letter words are worth 1 point (no divisions or word-list bonus).
+        total_pts = base_pts
+        div_str = f"{total_pts} pt{'s' if total_pts != 1 else ''}"
         return {
             'word': raw_word,
             'length': length,
