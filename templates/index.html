@@ -4091,8 +4091,8 @@
                                             <div id="unscramble-scrambled-word" class="unscramble-scrambled-word"></div>
                                             <div id="unscramble-answer-reveal" class="unscramble-answer-reveal" style="display: none;"></div>
                                             <form id="unscramble-guess-form" class="unscramble-guess-form" onsubmit="window.handleUnscrambleGuessSubmit(event)" style="display: none;">
-                                                <input type="search" id="unscramble-guess-input" class="unscramble-guess-input" placeholder="Type word..." maxlength="15" autocomplete="one-time-code" autocorrect="off" autocapitalize="characters" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="go">
-                                                <button type="submit" id="unscramble-guess-btn" class="unscramble-guess-btn">Go</button>
+                                                <input type="search" id="unscramble-guess-input" class="unscramble-guess-input" placeholder="Type word..." maxlength="15" autocomplete="one-time-code" autocorrect="off" autocapitalize="characters" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="go" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();window.handleUnscrambleGuessSubmit(event);}">
+                                                <button type="submit" id="unscramble-guess-btn" class="unscramble-guess-btn" ontouchend="event.preventDefault(); event.stopPropagation(); window.handleUnscrambleGuessSubmit(event);" style="touch-action: manipulation;">Go</button>
                                             </form>
                                             <div id="unscramble-feedback" class="unscramble-feedback"></div>
                                         </div>
@@ -11276,7 +11276,7 @@ Achievements Tables (Top to Bottom):
     <script src="/js/forum.js?v=1795770044"></script>
     <script src="/js/app.js?v=1795770031"></script>
     <script src="/js/lobby.js?v=1795390032"></script>
-    <script src="/js/play.js?v=1795686006"></script>
+    <script src="/js/play.js?v=1795686007"></script>
     <script src="/js/tournaments.js?v=1795770011"></script>
     <script src="/js/leaderboard.js?v=1793464001"></script>
     <script src="/js/mobile_scroller.js?v=1794073000"></script>

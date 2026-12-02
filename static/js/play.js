@@ -5123,12 +5123,14 @@ window.updateBoardBottomDrawer = updateBoardBottomDrawer;
 
 async function handleUnscrambleGuessSubmit(e) {
     if (e) e.preventDefault();
+    if (window._unscrambleSubmitting) return;
     const inp = document.getElementById('unscramble-guess-input');
     const fb = document.getElementById('unscramble-feedback');
     if (!inp || !window.currentRoomId) return;
     const guess = inp.value.trim().toUpperCase();
     if (!guess) return;
 
+    window._unscrambleSubmitting = true;
     try {
         const resp = await fetch(`/api/room/${window.currentRoomId}/unscramble/guess`, {
             method: 'POST',
@@ -5156,6 +5158,8 @@ async function handleUnscrambleGuessSubmit(e) {
         }
     } catch (err) {
         console.error('[Unscramble] submit error:', err);
+    } finally {
+        window._unscrambleSubmitting = false;
     }
 }
 window.handleUnscrambleGuessSubmit = handleUnscrambleGuessSubmit;
