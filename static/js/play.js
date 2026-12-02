@@ -5230,7 +5230,10 @@ window.handleUnscrambleGuessSubmit = handleUnscrambleGuessSubmit;
         }
         if (window.visualViewport) {
             const vv = window.visualViewport;
-            const kbBottom = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
+            const rawDiff = Math.round(window.innerHeight - (vv.height + vv.offsetTop));
+            // On iOS Safari (where layout viewport doesn't shrink), rawDiff is the full keyboard height (> 100px).
+            // On Android Chrome (interactive-widget=resizes-content), layout viewport already shrinks so bottom: 0 is flush.
+            const kbBottom = rawDiff > 100 ? rawDiff : 0;
             drawer.style.bottom = kbBottom + 'px';
         }
     }
