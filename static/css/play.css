@@ -3195,7 +3195,6 @@ body.is-mobile .words-panel #remaining-words-table .count-cell {
     box-shadow: 0 0 20px rgba(50, 255, 50, 0.7) !important;
     color: var(--text-primary);
     text-shadow: 0 0 8px rgba(0, 0, 0, 0.8), 0 0 4px #000;
-    animation: bonusPulse 1.5s infinite;
     z-index: 5;
 }
 
@@ -3306,7 +3305,6 @@ body.theme-light-gray .notepad-item.bonus-word:not(.finder-active) .word-text {
     color: #ffffff !important;
     font-weight: 700 !important;
     text-shadow: 0 0 8px rgba(0, 0, 0, 0.8), 0 0 4px #000 !important;
-    animation: bonusPulse 1.5s infinite;
     z-index: 5;
 }
 
@@ -21865,7 +21863,6 @@ body.theme-light-pink #submitted-words-list .word-item.player-word.bonus-word:no
     color: #052e16 !important;
     font-weight: 800 !important;
     text-shadow: none !important;
-    animation: bonusPulse 1.5s infinite;
 }
 
 [class*="theme-white"] .word-item.bonus-word:not(.finder-active) span,
