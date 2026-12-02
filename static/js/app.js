@@ -4195,12 +4195,6 @@ function _restoreAllMobilePanels() {
     if (playGrid && typeof window._restorePlayPanel === 'function') {
         window._restorePlayPanel();
     }
-    const playPage = document.getElementById('page-play');
-    if (playPage && playPage.classList.contains('active')) {
-        if (typeof window.hideGameRoomTopMenu === 'function') {
-            window.hideGameRoomTopMenu(true);
-        }
-    }
 
     // 2. Tools / Settings / Mods (.tools-split-layout)
     const activePage = document.querySelector('.page.active');
@@ -4209,7 +4203,9 @@ function _restoreAllMobilePanels() {
         if (layoutEl) {
             const activePane = layoutEl.querySelector('.tools-content .tool-pane.active, .mod-details.active');
             const targetLeft = activePane ? (layoutEl.clientWidth || layoutEl.scrollWidth) : 0;
-            layoutEl.scrollLeft = targetLeft;
+            if (Math.abs(layoutEl.scrollLeft - targetLeft) > 2) {
+                layoutEl.scrollLeft = targetLeft;
+            }
         }
     }
 
@@ -4245,21 +4241,21 @@ window.scheduleMobileViewportRecovery = function() {
 
 // Initialize immediately and bind across system lifecycle events
 _updateVhVariable();
+let _lastRecoveryW = window.innerWidth;
+let _lastRecoveryH = window.innerHeight;
 window.addEventListener('resize', () => {
     if (_isKeyboardOpen()) return;
     _updateVhVariable();
-    if (!_isUserTouching) {
+    const wChanged = Math.abs(window.innerWidth - _lastRecoveryW) > 2;
+    const hJump = Math.abs(window.innerHeight - _lastRecoveryH) > 100;
+    if (!_isUserTouching && (wChanged || hJump)) {
+        _lastRecoveryW = window.innerWidth;
+        _lastRecoveryH = window.innerHeight;
         scheduleMobileViewportRecovery();
     }
 }, { passive: true });
 window.addEventListener('orientationchange', () => {
     _updateVhVariable();
-    scheduleMobileViewportRecovery();
-}, { passive: true });
-window.addEventListener('focus', (e) => {
-    if (_isKeyboardOpen() || (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT'))) {
-        return;
-    }
     scheduleMobileViewportRecovery();
 }, { passive: true });
 window.addEventListener('pageshow', scheduleMobileViewportRecovery, { passive: true });

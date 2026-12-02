@@ -445,9 +445,6 @@ window.toggleGameRoomTopMenu = function() {
                 if (panelAtTop && (touchStartY <= 140 || e.target.closest('.play-header, .spinner-set-label, .game-params'))) {
                     isTracking = true;
                 }
-            } else {
-                // Top menu is currently visible: allow swiping up from header/page to hide it
-                isTracking = true;
             }
         }
     }, { passive: true });
@@ -468,20 +465,12 @@ window.toggleGameRoomTopMenu = function() {
         const currentX = e.touches[0].clientX;
         const diffY = currentY - touchStartY;
         const diffX = Math.abs(currentX - touchStartX);
-        const headerH = getTopHeaderHeight();
 
-        // 1. Swiping down over Spinner Set to REVEAL top menu (diffY > 20, dominant vertical movement)
+        // Swiping down over Spinner Set to REVEAL top menu (diffY > 20, dominant vertical movement)
         if (diffY > 20 && diffY > diffX * 1.2) {
             if (window.scrollY > 0) {
                 isTracking = false;
                 window.showGameRoomTopMenu(false);
-            }
-        }
-        // 2. Swiping up to HIDE top menu (diffY < -20, dominant vertical movement)
-        else if (diffY < -20 && Math.abs(diffY) > diffX * 1.2) {
-            if (window.scrollY < headerH - 5) {
-                isTracking = false;
-                window.hideGameRoomTopMenu(false);
             }
         }
     }, { passive: true });
