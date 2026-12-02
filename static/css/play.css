@@ -765,34 +765,21 @@ body[class*="theme-light-"] .player-rank.rank-bronze {
 }
 
 .player-item.bonus-finder {
-    background: rgba(50, 205, 50, 0.3) !important;
-    /* Lime green with transparency */
-    border: 2px solid #32cd32;
-    /* Lime green border */
-    box-shadow: 0 0 15px rgba(50, 205, 50, 0.6);
-    /* Glowing effect */
-    animation: bonusPulse 2s ease-in-out infinite;
-    /* Subtle pulsing */
+    background: #4cd950 !important;
+    background-color: #4cd950 !important;
+    border: 2px solid #2eb832 !important;
+    box-shadow: none !important;
+    animation: none !important;
+    color: #052e16 !important;
 }
 
-@keyframes bonusPulse {
-
-    0%,
-    100% {
-        box-shadow: 0 0 15px rgba(50, 205, 50, 0.6);
-    }
-
-    50% {
-        box-shadow: 0 0 25px rgba(50, 205, 50, 0.8);
-    }
-
-    50% {
-        box-shadow: 0 0 25px rgba(50, 205, 50, 0.8);
-    }
-}
-
-.player-item.bonus-finder {
-    will-change: box-shadow;
+.player-item.bonus-finder .player-name,
+.player-item.bonus-finder .player-score-val,
+.player-item.bonus-finder .player-words-count,
+.player-item.bonus-finder .player-rank,
+.player-item.bonus-finder .player-stat-item {
+    color: #052e16 !important;
+    text-shadow: none !important;
 }
 
 .player-item.current-user {
