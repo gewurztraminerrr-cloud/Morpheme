@@ -9454,14 +9454,6 @@ function setupSubanagramsTool() {
     if (lengthSelect) {
         lengthSelect.addEventListener('change', () => {
             clampMinLen();
-            const len = parseInt(lengthSelect.value) || 8;
-            const dict = getDict();
-            const mode = modeSelect ? modeSelect.value : 'word';
-            const minLen = getMinLen();
-            const mustHave = getMustHave();
-            const lettersDisplay = document.getElementById('sub-letters-display');
-            if (lettersDisplay) window.applyDynamicSequenceStyle(lettersDisplay, len);
-            generateRandomSubanagrams(len, dict, mode, _subIsRevealed, minLen, mustHave);
         });
     }
     clampMinLen();
@@ -9552,49 +9544,7 @@ function setupSubanagramsTool() {
         });
     }
 
-    if (modeSelect) {
-        modeSelect.addEventListener('change', () => {
-            const len = lengthSelect ? parseInt(lengthSelect.value) || 8 : 8;
-            const dict = getDict();
-            const mode = modeSelect.value;
-            const minLen = getMinLen();
-            const mustHave = getMustHave();
-            generateRandomSubanagrams(len, dict, mode, _subIsRevealed, minLen, mustHave);
-        });
-    }
-
-    if (mustHaveSelectRandom) {
-        mustHaveSelectRandom.addEventListener('change', () => {
-            const len = lengthSelect ? parseInt(lengthSelect.value) || 8 : 8;
-            const dict = getDict();
-            const mode = modeSelect ? modeSelect.value : 'word';
-            const minLen = getMinLen();
-            const mustHave = getMustHave();
-            generateRandomSubanagrams(len, dict, mode, _subIsRevealed, minLen, mustHave);
-        });
-    }
-
-    // Dict change listeners for both tabs
-    function onDictChange() {
-        const dict = getDict();
-        const mode = modeSelect ? modeSelect.value : 'word';
-        const minLen = getMinLen();
-        const mustHave = getMustHave();
-        if (_subCurrentLetters) {
-            if (_subIsRevealed) {
-                findAndRevealAllSubanagrams(_subCurrentLetters, dict, minLen);
-            } else {
-                loadCustomSubanagrams(_subCurrentLetters, dict, minLen);
-            }
-        } else {
-            const len = lengthSelect ? parseInt(lengthSelect.value) || 8 : 8;
-            generateRandomSubanagrams(len, dict, mode, _subIsRevealed, minLen, mustHave);
-        }
-    }
-    if (dictSelect) dictSelect.addEventListener('change', onDictChange);
-    if (dictSelectRandom) dictSelectRandom.addEventListener('change', onDictChange);
-    if (minLenSelect) minLenSelect.addEventListener('change', onDictChange);
-    if (minLenSelectRandom) minLenSelectRandom.addEventListener('change', onDictChange);
+    // Dropdowns do not auto-generate or reload; user presses Random / Find All Words / Practice.
 
     if (submitBtn) {
         submitBtn.addEventListener('pointerdown', (e) => {
