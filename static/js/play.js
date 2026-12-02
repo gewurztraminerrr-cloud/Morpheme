@@ -5221,11 +5221,29 @@ window.handleUnscrambleGuessSubmit = handleUnscrambleGuessSubmit;
 
 (function _setupMobileUnscrambleKeyboardDock() {
     let blurTimer = null;
+    function syncDrawerBottom() {
+        const drawer = document.getElementById('board-bottom-drawer');
+        if (!drawer) return;
+        if (!document.body.classList.contains('unscramble-keyboard-open')) {
+            drawer.style.bottom = '';
+            return;
+        }
+        if (window.visualViewport) {
+            const vv = window.visualViewport;
+            const kbBottom = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
+            drawer.style.bottom = kbBottom + 'px';
+        }
+    }
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncDrawerBottom, { passive: true });
+        window.visualViewport.addEventListener('scroll', syncDrawerBottom, { passive: true });
+    }
     document.addEventListener('focusin', (e) => {
         if (e.target && e.target.id === 'unscramble-guess-input') {
             if (blurTimer) { clearTimeout(blurTimer); blurTimer = null; }
             if (window.innerWidth <= 992 || document.body.classList.contains('is-mobile')) {
                 document.body.classList.add('unscramble-keyboard-open');
+                requestAnimationFrame(syncDrawerBottom);
             }
         }
     });
@@ -5235,6 +5253,7 @@ window.handleUnscrambleGuessSubmit = handleUnscrambleGuessSubmit;
             blurTimer = setTimeout(() => {
                 if (document.activeElement?.id !== 'unscramble-guess-input') {
                     document.body.classList.remove('unscramble-keyboard-open');
+                    syncDrawerBottom();
                 }
             }, 120);
         }
