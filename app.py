@@ -8625,7 +8625,7 @@ def _get_or_build_intermission_unscramble(room):
                 'length': L,
                 'scrambled': scrambled,
                 'answer': answer,
-                'accepted': set(cands),
+                'accepted': {answer},
                 'solvers': [],
                 'solved_users': set(),
             })
@@ -9624,7 +9624,7 @@ def submit_unscramble_guess(room_id):
                 'solvers': list(slot['solvers'][:7]),
             }), 200
 
-        if guess in slot['accepted']:
+        if guess == slot.get('answer'):
             slot['solved_users'].add(u_key)
             slot['solvers'].insert(0, {'username': username, 'word': guess})
             slot['solvers'] = slot['solvers'][:7]
