@@ -31726,7 +31726,7 @@ body.is-mobile #combo-explorer-explore-btn {
         font-size: 16px !important; /* Prevents iOS Safari / Android Chrome auto-zoom */
     }
 
-    body.is-mobile.unscramble-keyboard-open #board-bottom-drawer {
+    body.unscramble-keyboard-open #board-bottom-drawer {
         position: fixed !important;
         left: 0 !important;
         right: 0 !important;
@@ -31736,14 +31736,14 @@ body.is-mobile #combo-explorer-explore-btn {
         z-index: 9999 !important;
     }
 
-    body.is-mobile.unscramble-keyboard-open #board-drawer-slide-panel {
+    body.unscramble-keyboard-open #board-drawer-slide-panel {
         border-radius: 12px 12px 0 0 !important;
         margin-bottom: 0 !important;
     }
 
-    body.is-mobile.unscramble-keyboard-open #board-bottom-drawer .board-bottom-tabs,
-    body.is-mobile.unscramble-keyboard-open #play-panel-board .mobile-nav-indicators,
-    body.is-mobile.unscramble-keyboard-open .board-panel .mobile-nav-indicators {
+    body.unscramble-keyboard-open #board-bottom-drawer .board-bottom-tabs,
+    body.unscramble-keyboard-open #play-panel-board .mobile-nav-indicators,
+    body.unscramble-keyboard-open .board-panel .mobile-nav-indicators {
         max-height: 0 !important;
         min-height: 0 !important;
         height: 0 !important;
@@ -31756,15 +31756,15 @@ body.is-mobile #combo-explorer-explore-btn {
         pointer-events: none !important;
     }
 
-    body.is-mobile.unscramble-keyboard-open .unscramble-game-panel {
+    body.unscramble-keyboard-open .unscramble-game-panel {
         padding-bottom: 6px !important;
     }
 
-    body.is-mobile.unscramble-keyboard-open .unscramble-feedback {
+    body.unscramble-keyboard-open .unscramble-feedback {
         min-height: 0 !important;
     }
 
-    body.is-mobile.unscramble-keyboard-open .unscramble-feedback:empty {
+    body.unscramble-keyboard-open .unscramble-feedback:empty {
         display: none !important;
     }
 
