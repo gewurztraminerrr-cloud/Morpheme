@@ -31244,6 +31244,14 @@ body.is-mobile #combo-explorer-explore-btn {
     bottom: 0;
     z-index: 120;
     box-sizing: border-box;
+    border-radius: 0 0 12px 12px;
+}
+
+@media (min-width: 993px) {
+    #play-panel-board,
+    .board-panel {
+        padding-bottom: 0 !important;
+    }
 }
 
 .board-bottom-drawer.open {
