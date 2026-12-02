@@ -765,12 +765,13 @@ body[class*="theme-light-"] .player-rank.rank-bronze {
 }
 
 .player-item.bonus-finder {
-    background: #4cd950 !important;
-    background-color: #4cd950 !important;
-    border: 2px solid #2eb832 !important;
-    box-shadow: none !important;
+    background: rgba(34, 197, 94, 0.4) !important;
+    border: 2px solid #22c55e !important;
+    box-shadow: 0 0 16px rgba(34, 197, 94, 0.6) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    text-shadow: 0 0 8px rgba(0, 0, 0, 0.8), 0 0 4px #000 !important;
     animation: none !important;
-    color: #052e16 !important;
 }
 
 .player-item.bonus-finder .player-name,
@@ -778,6 +779,41 @@ body[class*="theme-light-"] .player-rank.rank-bronze {
 .player-item.bonus-finder .player-words-count,
 .player-item.bonus-finder .player-rank,
 .player-item.bonus-finder .player-stat-item {
+    color: #ffffff !important;
+}
+
+[class*="theme-white"] .player-item.bonus-finder,
+[class*="theme-light-"] .player-item.bonus-finder,
+body.theme-white .player-item.bonus-finder,
+body[class*="theme-light-"] .player-item.bonus-finder {
+    background: rgba(34, 197, 94, 0.35) !important;
+    border: 2px solid #16a34a !important;
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.45) !important;
+    color: #052e16 !important;
+    font-weight: 800 !important;
+    text-shadow: none !important;
+}
+
+[class*="theme-white"] .player-item.bonus-finder .player-name,
+[class*="theme-white"] .player-item.bonus-finder .player-score-val,
+[class*="theme-white"] .player-item.bonus-finder .player-words-count,
+[class*="theme-white"] .player-item.bonus-finder .player-rank,
+[class*="theme-white"] .player-item.bonus-finder .player-stat-item,
+[class*="theme-light-"] .player-item.bonus-finder .player-name,
+[class*="theme-light-"] .player-item.bonus-finder .player-score-val,
+[class*="theme-light-"] .player-item.bonus-finder .player-words-count,
+[class*="theme-light-"] .player-item.bonus-finder .player-rank,
+[class*="theme-light-"] .player-item.bonus-finder .player-stat-item,
+body.theme-white .player-item.bonus-finder .player-name,
+body.theme-white .player-item.bonus-finder .player-score-val,
+body.theme-white .player-item.bonus-finder .player-words-count,
+body.theme-white .player-item.bonus-finder .player-rank,
+body.theme-white .player-item.bonus-finder .player-stat-item,
+body[class*="theme-light-"] .player-item.bonus-finder .player-name,
+body[class*="theme-light-"] .player-item.bonus-finder .player-score-val,
+body[class*="theme-light-"] .player-item.bonus-finder .player-words-count,
+body[class*="theme-light-"] .player-item.bonus-finder .player-rank,
+body[class*="theme-light-"] .player-item.bonus-finder .player-stat-item {
     color: #052e16 !important;
     text-shadow: none !important;
 }
@@ -3774,12 +3810,62 @@ body[class*="theme-light-"] #submitted-words-list .word-item.player-word.bonus-w
 }
 
 /* Golden Highlight for Players who found a word */
-.player-item.finder-highlight {
-    border-color: #ffd700 !important;
-    box-shadow: 0 0 15px rgba(255, 215, 0, 0.6) !important;
-    background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(255, 215, 0, 0.05) 100%) !important;
-    transform: scale(1.02);
+.player-item.finder-highlight,
+.player-item.finder-highlight.bonus-finder,
+.player-item.finder-highlight.current-user {
+    background: rgba(234, 179, 8, 0.28) !important;
+    background-image: none !important;
+    border: 2px solid #facc15 !important;
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.35) !important;
+    color: #ffffff !important;
+    text-shadow: none !important;
+    transform: none !important;
     z-index: 5;
+}
+
+.player-item.finder-highlight .player-name,
+.player-item.finder-highlight .player-score-val,
+.player-item.finder-highlight .player-words-count,
+.player-item.finder-highlight .player-rank,
+.player-item.finder-highlight .player-stat-item {
+    color: #ffffff !important;
+    text-shadow: none !important;
+}
+
+[class*="theme-white"] .player-item.finder-highlight,
+[class*="theme-light-"] .player-item.finder-highlight,
+body.theme-white .player-item.finder-highlight,
+body[class*="theme-light-"] .player-item.finder-highlight {
+    background: rgba(250, 204, 21, 0.35) !important;
+    background-image: none !important;
+    border: 2px solid #d97706 !important;
+    box-shadow: 0 2px 8px rgba(217, 119, 6, 0.22) !important;
+    color: #451a03 !important;
+    text-shadow: none !important;
+}
+
+[class*="theme-white"] .player-item.finder-highlight .player-name,
+[class*="theme-white"] .player-item.finder-highlight .player-score-val,
+[class*="theme-white"] .player-item.finder-highlight .player-words-count,
+[class*="theme-white"] .player-item.finder-highlight .player-rank,
+[class*="theme-white"] .player-item.finder-highlight .player-stat-item,
+[class*="theme-light-"] .player-item.finder-highlight .player-name,
+[class*="theme-light-"] .player-item.finder-highlight .player-score-val,
+[class*="theme-light-"] .player-item.finder-highlight .player-words-count,
+[class*="theme-light-"] .player-item.finder-highlight .player-rank,
+[class*="theme-light-"] .player-item.finder-highlight .player-stat-item,
+body.theme-white .player-item.finder-highlight .player-name,
+body.theme-white .player-item.finder-highlight .player-score-val,
+body.theme-white .player-item.finder-highlight .player-words-count,
+body.theme-white .player-item.finder-highlight .player-rank,
+body.theme-white .player-item.finder-highlight .player-stat-item,
+body[class*="theme-light-"] .player-item.finder-highlight .player-name,
+body[class*="theme-light-"] .player-item.finder-highlight .player-score-val,
+body[class*="theme-light-"] .player-item.finder-highlight .player-words-count,
+body[class*="theme-light-"] .player-item.finder-highlight .player-rank,
+body[class*="theme-light-"] .player-item.finder-highlight .player-stat-item {
+    color: #451a03 !important;
+    text-shadow: none !important;
 }
 
 /* Missed by User (Red) */
