@@ -5055,7 +5055,8 @@ function updateIntermissionUnscramble(state) {
         renderUnscrambleConveyor([]);
     } else if (u.phase === 'guessing' || u.phase === 'reveal') {
         const slotKey = `${u.round}_${u.slot_index}`;
-        if (lastUnscrambleSlotKey !== slotKey) {
+        const isNewSlot = (lastUnscrambleSlotKey !== slotKey);
+        if (isNewSlot) {
             lastUnscrambleSlotKey = slotKey;
             if (inpEl) inpEl.value = '';
             if (fbEl) { fbEl.textContent = ''; fbEl.className = 'unscramble-feedback'; }
@@ -5081,12 +5082,20 @@ function updateIntermissionUnscramble(state) {
             if (dictsEl) { dictsEl.innerHTML = ''; dictsEl.style.display = 'none'; }
             if (u.solved_by_me) {
                 if (formEl) formEl.style.display = 'none';
+                document.body.classList.remove('unscramble-keyboard-open');
                 if (fbEl && !fbEl.textContent) {
                     fbEl.textContent = 'Solved!';
                     fbEl.className = 'unscramble-feedback is-success';
                 }
             } else {
                 if (formEl) formEl.style.display = 'flex';
+                if (isNewSlot && boardDrawerOpenTab === 'unscramble' && inpEl) {
+                    setTimeout(() => {
+                        if (boardDrawerOpenTab === 'unscramble' && formEl && formEl.style.display !== 'none') {
+                            try { inpEl.focus({ preventScroll: true }); } catch (_) { inpEl.focus(); }
+                        }
+                    }, 30);
+                }
             }
         } else {
             // Reveal phase (last 3 seconds, green answer + smaller dictionary badges)
@@ -5191,6 +5200,7 @@ async function handleUnscrambleGuessSubmit(e) {
             }
             const formEl = document.getElementById('unscramble-guess-form');
             if (formEl) formEl.style.display = 'none';
+            document.body.classList.remove('unscramble-keyboard-open');
             if (Array.isArray(data.solvers)) {
                 renderUnscrambleConveyor(data.solvers);
             }
@@ -5208,6 +5218,28 @@ async function handleUnscrambleGuessSubmit(e) {
     }
 }
 window.handleUnscrambleGuessSubmit = handleUnscrambleGuessSubmit;
+
+(function _setupMobileUnscrambleKeyboardDock() {
+    let blurTimer = null;
+    document.addEventListener('focusin', (e) => {
+        if (e.target && e.target.id === 'unscramble-guess-input') {
+            if (blurTimer) { clearTimeout(blurTimer); blurTimer = null; }
+            if (window.innerWidth <= 992 || document.body.classList.contains('is-mobile')) {
+                document.body.classList.add('unscramble-keyboard-open');
+            }
+        }
+    });
+    document.addEventListener('focusout', (e) => {
+        if (e.target && e.target.id === 'unscramble-guess-input') {
+            if (blurTimer) clearTimeout(blurTimer);
+            blurTimer = setTimeout(() => {
+                if (document.activeElement?.id !== 'unscramble-guess-input') {
+                    document.body.classList.remove('unscramble-keyboard-open');
+                }
+            }, 120);
+        }
+    });
+})();
 
 function fetchDailyScoreSums(targetRoomId) {
     const roomId = targetRoomId || window.currentRoomId || (window.lastGameState ? window.lastGameState.room_id : '24h_4x4');
