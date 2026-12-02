@@ -14856,16 +14856,6 @@ window.loadWordsGoodAtTool = async function(targetUsername, resetPage) {
                     `;
                 }).join('');
             }
-
-            // Table Summary (all words shown in scrollable table)
-            if (pagination) {
-                pagination.classList.remove('hidden-pagination');
-                pagination.style.display = 'flex';
-                const totalWords = (typeof data.filtered_count === 'number') ? data.filtered_count : (data.total_unique_words || words.length);
-                if (pageInfo) {
-                    pageInfo.textContent = `Showing all ${totalWords.toLocaleString()} words`;
-                }
-            }
         }
     } catch (err) {
         if (tbody) {

@@ -16457,14 +16457,14 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     #page-tools #tool-good-at #good-at-results-wrapper,
     body.is-mobile #page-tools #tool-good-at #good-at-results-wrapper {
         flex: 1 1 0px !important;
-        min-height: 200px !important;
+        min-height: 220px !important;
         height: 100% !important;
         max-height: 100% !important;
         display: block !important;
-        overflow-y: auto !important;
+        overflow-y: scroll !important;
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch !important;
-        margin: 0 0 6px 0 !important;
+        margin: 0 !important;
         padding: 0 !important;
         border-radius: 8px !important;
         border: 1px solid var(--input-border) !important;
@@ -16713,8 +16713,8 @@ body.is-mobile #page-tools #seq-list-results::-webkit-scrollbar-thumb {
 }
 
 body.is-mobile #page-tools #good-at-results-wrapper {
-    scrollbar-width: thin !important;
-    scrollbar-color: rgba(var(--text-primary-rgb), 0.5) rgba(0, 0, 0, 0.15) !important;
+    scrollbar-width: auto !important;
+    scrollbar-color: auto !important;
     -ms-overflow-style: auto !important;
 }
 
@@ -16722,16 +16722,18 @@ body.is-mobile #page-tools #good-at-results-wrapper::-webkit-scrollbar {
     width: 8px !important;
     height: 8px !important;
     display: block !important;
+    -webkit-appearance: none !important;
 }
 
 body.is-mobile #page-tools #good-at-results-wrapper::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.15) !important;
+    background: rgba(0, 0, 0, 0.18) !important;
     border-radius: 4px !important;
 }
 
 body.is-mobile #page-tools #good-at-results-wrapper::-webkit-scrollbar-thumb {
-    background: rgba(var(--text-primary-rgb), 0.5) !important;
+    background: rgba(var(--text-primary-rgb), 0.55) !important;
     border-radius: 4px !important;
+    min-height: 32px !important;
 }
 
 /* Find Count Tool Styles */
@@ -18141,17 +18143,17 @@ body.theme-white .find-count-division-badge,
     #page-tools #tool-good-at #good-at-results-wrapper,
     body.is-desktop #page-tools #tool-good-at #good-at-results-wrapper {
         flex: 1 1 0px !important;
-        min-height: 200px !important;
+        min-height: 220px !important;
         height: 100% !important;
         max-height: 100% !important;
         display: block !important;
-        overflow-y: auto !important;
+        overflow-y: scroll !important;
         overflow-x: auto !important;
-        margin: 0 0 14px 0 !important;
+        margin: 0 !important;
         padding: 0 !important;
         box-sizing: border-box !important;
-        scrollbar-width: thin !important;
-        scrollbar-color: rgba(var(--text-primary-rgb), 0.45) rgba(0, 0, 0, 0.15) !important;
+        scrollbar-width: auto !important;
+        scrollbar-color: auto !important;
         -ms-overflow-style: auto !important;
     }
 
@@ -18164,16 +18166,18 @@ body.theme-white .find-count-division-badge,
         width: 10px !important;
         height: 10px !important;
         display: block !important;
+        -webkit-appearance: none !important;
     }
 
     #page-tools #tool-good-at #good-at-results-wrapper::-webkit-scrollbar-track {
-        background: rgba(0, 0, 0, 0.15) !important;
+        background: rgba(0, 0, 0, 0.2) !important;
         border-radius: 6px !important;
     }
 
     #page-tools #tool-good-at #good-at-results-wrapper::-webkit-scrollbar-thumb {
-        background: rgba(var(--text-primary-rgb), 0.55) !important;
+        background: rgba(var(--text-primary-rgb), 0.6) !important;
         border-radius: 6px !important;
+        min-height: 36px !important;
     }
 
     #page-tools #tool-good-at #good-at-results-wrapper::-webkit-scrollbar-thumb:hover {
