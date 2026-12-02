@@ -16190,6 +16190,8 @@ def tools_new_users():
         return jsonify({'error': str(e)}), 500
 
 
+_WORD_CHART_DIST_CACHE = {}
+
 @app.route('/api/tools/word-chart', methods=['GET'])
 def tools_word_chart():
     try:
@@ -16197,41 +16199,48 @@ def tools_word_chart():
         from word_validator import word_validator
         word_validator.ensure_csw_loaded()
 
-        # 1. Total & length distribution per dictionary
-        try:
-            nwl_words = list(word_validator.nwl_words)
-        except RuntimeError:
-            nwl_words = list(word_validator.nwl_words)
-        try:
-            csw_words = list(word_validator.csw_words)
-        except RuntimeError:
-            csw_words = list(word_validator.csw_words)
-        try:
-            aw_words = list(word_validator.added_words)
-        except RuntimeError:
-            aw_words = list(word_validator.added_words)
-        try:
-            long_words = list(word_validator.long_words)
-        except RuntimeError:
-            long_words = list(word_validator.long_words)
+        # 1. Total & length distribution per dictionary (cached by set sizes)
+        nwl_set = word_validator.nwl_words
+        csw_set = word_validator.csw_words
+        aw_set = word_validator.added_words
+        long_set = word_validator.long_words
+        cache_key = (len(nwl_set), len(csw_set), len(aw_set), len(long_set))
+        cached_dist = _WORD_CHART_DIST_CACHE.get(cache_key)
+        if cached_dist is not None:
+            dict_totals, dict_distributions = cached_dist
+        else:
+            def get_dist(w_set):
+                dist = {str(i): 0 for i in range(2, 16)}
+                dist["16+"] = 0
+                for w in list(w_set):
+                    l = len(w)
+                    if l < 2: continue
+                    elif l >= 16: dist["16+"] += 1
+                    else: dist[str(l)] += 1
+                return dist
 
-        all_unique_set = set(nwl_words) | set(csw_words) | set(aw_words) | set(long_words)
+            nwl_snap = set(nwl_set)
+            csw_snap = set(csw_set)
+            aw_snap = set(aw_set)
+            long_snap = set(long_set)
+            all_unique_set = nwl_snap | csw_snap | aw_snap | long_snap
 
-        def get_dist(w_set):
-            dist = {str(i): 0 for i in range(2, 16)}
-            dist["16+"] = 0
-            for w in w_set:
-                l = len(w)
-                if l < 2: continue
-                elif l >= 16: dist["16+"] += 1
-                else: dist[str(l)] += 1
-            return dist
-
-        nwl_dist = get_dist(nwl_words)
-        csw_dist = get_dist(csw_words)
-        aw_dist = get_dist(aw_words)
-        long_dist = get_dist(long_words)
-        all_dist = get_dist(all_unique_set)
+            dict_totals = {
+                'nwl': len(nwl_snap),
+                'csw': len(csw_snap),
+                'aw': len(aw_snap),
+                'long': len(long_snap),
+                'all': len(all_unique_set)
+            }
+            dict_distributions = {
+                'nwl': get_dist(nwl_snap),
+                'csw': get_dist(csw_snap),
+                'aw': get_dist(aw_snap),
+                'long': get_dist(long_snap),
+                'all': get_dist(all_unique_set)
+            }
+            _WORD_CHART_DIST_CACHE.clear()
+            _WORD_CHART_DIST_CACHE[cache_key] = (dict_totals, dict_distributions)
 
         # 2. Points & Divisions by letter length (2 to 16+)
         points_and_divisions = []
@@ -16348,20 +16357,8 @@ def tools_word_chart():
             examples = {}
 
         return jsonify({
-            'dict_totals': {
-                'nwl': len(nwl_words),
-                'csw': len(csw_words),
-                'aw': len(aw_words),
-                'long': len(long_words),
-                'all': len(all_unique_set)
-            },
-            'dict_distributions': {
-                'nwl': nwl_dist,
-                'csw': csw_dist,
-                'aw': aw_dist,
-                'long': long_dist,
-                'all': all_dist
-            },
+            'dict_totals': dict_totals,
+            'dict_distributions': dict_distributions,
             'points_and_divisions': points_and_divisions,
             'lookup': lookup_result,
             'examples': examples

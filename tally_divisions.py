@@ -79,6 +79,22 @@ def get_max_points(length: int) -> int:
 _STATS_CACHE = {}
 _STATS_MTIME = 0
 _STATS_MAX_BY_LEN = {}
+_STATS_BY_LEN = {}
+
+def _rebuild_stats_indices(stats: dict):
+    global _STATS_MAX_BY_LEN, _STATS_BY_LEN
+    max_counts = {}
+    by_len = {}
+    for w, c in stats.items():
+        if isinstance(c, (int, float)) and c > 0:
+            l = len(w)
+            ic = int(c)
+            if ic > max_counts.get(l, 0):
+                max_counts[l] = ic
+            if 5 <= l <= 9:
+                by_len.setdefault(l, []).append(w)
+    _STATS_MAX_BY_LEN = max_counts
+    _STATS_BY_LEN = by_len
 
 def _is_legit_word(w: str) -> bool:
     """Helper to verify if a word actually exists in any official dictionary (or added words)."""
@@ -101,14 +117,7 @@ def get_word_stats() -> dict:
             with open(STATS_PATH, 'r') as f:
                 _STATS_CACHE = json.load(f)
             _STATS_MTIME = mtime
-            # Precompute max count by word length
-            max_counts = {}
-            for w, c in _STATS_CACHE.items():
-                if isinstance(c, (int, float)) and c > 0:
-                    l = len(w)
-                    if c > max_counts.get(l, 0):
-                        max_counts[l] = int(c)
-            _STATS_MAX_BY_LEN = max_counts
+            _rebuild_stats_indices(_STATS_CACHE)
     except Exception as e:
         print(f"[TallyDivisions] Error reading word stats: {e}")
     return _STATS_CACHE
@@ -202,15 +211,7 @@ def rebuild_word_stats_from_db(db_path: str = None) -> int:
             os.fsync(f.fileno())
             _STATS_CACHE = stats
             _STATS_MTIME = os.path.getmtime(STATS_PATH)
-            
-            # Recompute max counts
-            max_counts = {}
-            for w, c in stats.items():
-                if isinstance(c, (int, float)) and c > 0:
-                    l = len(w)
-                    if c > max_counts.get(l, 0):
-                        max_counts[l] = int(c)
-            _STATS_MAX_BY_LEN = max_counts
+            _rebuild_stats_indices(stats)
             fcntl.flock(f, fcntl.LOCK_UN)
             print(f"[TallyDivisions] Rebuilt word_stats.json with {len(target_counts)} authentic words.")
             return len(target_counts)
@@ -421,8 +422,15 @@ def is_word_hard_by_tally(word: str) -> bool:
     thresh = get_hard_threshold(length)
     return div_info['division'] >= thresh
 
-# Cached dictionary words by length for fast sampling
+# Cached dictionary words by length for fast sampling:
+# key -> (mtimes_tuple, by_len_lists, by_len_sets)
 _DICT_WORDS_BY_LEN = {}
+
+def _safe_mtime(path: str) -> float:
+    try:
+        return os.path.getmtime(path) if path and os.path.exists(path) else 0.0
+    except Exception:
+        return 0.0
 
 def _read_words_file(path: str) -> set:
     words = set()
@@ -441,7 +449,7 @@ def _read_words_file(path: str) -> set:
     return words
 
 def _load_dict_words_by_len(dict_name: str = 'ALL') -> dict:
-    """Return {length: [words...]} for lengths 5..9 in the requested dictionary."""
+    """Return (by_len_lists, by_len_sets) for lengths 5..9 in the requested dictionary, cached by file mtimes."""
     norm = (dict_name or 'ALL').strip()
     norm_lower = norm.lower()
     if norm_lower in ('all', 'all (full)', 'full'):
@@ -467,11 +475,6 @@ def _load_dict_words_by_len(dict_name: str = 'ALL') -> dict:
     else:
         key = 'ALL'
 
-    # Don't permanently cache added_words/ALL/new_* so newly added AW words appear immediately
-    cacheable = key in ('NWL', 'CSW', 'csw_only', 'uniqueNWL')
-    if cacheable and key in _DICT_WORDS_BY_LEN:
-        return _DICT_WORDS_BY_LEN[key]
-
     base_dir = os.path.dirname(os.path.abspath(__file__))
     dicts_dir = os.path.join(base_dir, 'dictionaries')
     aw_path = os.path.join(dicts_dir, 'added_words.txt')
@@ -480,6 +483,32 @@ def _load_dict_words_by_len(dict_name: str = 'ALL') -> dict:
     unique_nwl_path = os.path.join(dicts_dir, 'uniqueNWL.txt')
     new_nwl_path = os.path.join(dicts_dir, 'new_NWL.txt')
     new_csw_path = os.path.join(dicts_dir, 'new_CSW.txt')
+
+    if key == 'NWL':
+        dep_paths = (NWL_PATH,)
+    elif key == 'CSW':
+        dep_paths = (csw_path,)
+    elif key == 'added_words':
+        dep_paths = (aw_path,)
+    elif key == 'csw_only':
+        dep_paths = (csw_path, NWL_PATH)
+    elif key == 'uniqueNWL':
+        dep_paths = (unique_nwl_path,)
+    elif key == 'new_nwl':
+        dep_paths = (new_nwl_path,)
+    elif key == 'new_csw':
+        dep_paths = (new_csw_path,)
+    elif key == 'new_added':
+        dep_paths = (aw_dates_path, aw_path)
+    elif key == 'all_new':
+        dep_paths = (new_nwl_path, new_csw_path, aw_dates_path)
+    else: # ALL
+        dep_paths = (NWL_PATH, csw_path, aw_path)
+
+    mtimes = tuple(_safe_mtime(p) for p in dep_paths)
+    cached = _DICT_WORDS_BY_LEN.get(key)
+    if cached and cached[0] == mtimes:
+        return cached[1], cached[2]
 
     if key == 'NWL':
         word_set = _read_words_file(NWL_PATH)
@@ -502,15 +531,16 @@ def _load_dict_words_by_len(dict_name: str = 'ALL') -> dict:
     else: # ALL
         word_set = _read_words_file(NWL_PATH) | _read_words_file(csw_path) | _read_words_file(aw_path)
 
-    by_len = {}
+    by_len_lists = {}
+    by_len_sets = {}
     for w in word_set:
         l = len(w)
         if 5 <= l <= 9:
-            by_len.setdefault(l, []).append(w)
+            by_len_lists.setdefault(l, []).append(w)
+            by_len_sets.setdefault(l, set()).add(w)
 
-    if cacheable:
-        _DICT_WORDS_BY_LEN[key] = by_len
-    return by_len
+    _DICT_WORDS_BY_LEN[key] = (mtimes, by_len_lists, by_len_sets)
+    return by_len_lists, by_len_sets
 
 def get_division_examples(dict_name: str = 'ALL') -> dict:
     """
@@ -518,66 +548,80 @@ def get_division_examples(dict_name: str = 'ALL') -> dict:
     for the selected dictionary (default: ALL = NWL + CSW + AW).
     """
     stats = get_word_stats()
-    words_by_len = _load_dict_words_by_len(dict_name)
+    words_by_len, sets_by_len = _load_dict_words_by_len(dict_name)
     result = {}
 
     for length in [5, 6, 7, 8, 9]:
         k_divs = get_num_divisions(length)
         base_pts = get_base_points(length)
-        max_c = get_max_count_by_length(length)
+        max_c = _STATS_MAX_BY_LEN.get(length, 0)
 
         div_buckets = {d: [] for d in range(1, k_divs + 1)}
         words_seen = set()
 
-        # 1. Count words per division and sample non-zero words from stats within the selected dictionary
+        # 1. Count words per division using pre-indexed stats_by_len (only words with > 0 finds)
         dict_list = words_by_len.get(length, [])
-        dict_set = set(dict_list)
-        stats_words = [w for w in dict_set if stats.get(w, 0) > 0]
-        all_words_count = len(dict_set)
+        dict_set = sets_by_len.get(length, set())
+        all_words_count = len(dict_list)
+        stats_words = [w for w in _STATS_BY_LEN.get(length, ()) if w in dict_set]
         div_counts = {d: 0 for d in range(1, k_divs + 1)}
 
         if max_c <= 0:
             div_counts[k_divs] = all_words_count
         else:
+            div_stats_buckets = {d: [] for d in range(1, k_divs + 1)}
             for w in stats_words:
-                c_val = stats.get(w, 0)
+                c_val = int(stats.get(w, 0))
                 if c_val >= max_c:
                     d_calc = 1
                 else:
                     frac = (max_c - c_val) / float(max_c)
                     d_calc = max(1, min(k_divs, int(frac * k_divs) + 1))
                 div_counts[d_calc] += 1
+                div_stats_buckets[d_calc].append((w, c_val))
             div_counts[k_divs] += max(0, all_words_count - len(stats_words))
 
-        random.shuffle(stats_words)
-        for w in stats_words:
-            d_info = get_word_division_info(w)
-            d = d_info['division']
-            if len(div_buckets[d]) < 5 and w not in words_seen:
-                div_buckets[d].append({
-                    'word': w,
-                    'count': d_info['count'],
-                    'points': d_info['points']
-                })
-                words_seen.add(w)
-
-        # 2. For any divisions not yet full (especially rare divisions with 0 finds), sample from the selected dictionary
-        eligible_words = [w for w in dict_list if w not in words_seen]
-        if eligible_words:
-            sample_size = min(len(eligible_words), 3000)
-            sample_pool = random.sample(eligible_words, sample_size)
-            for w in sample_pool:
-                d_info = get_word_division_info(w)
-                d = d_info['division']
-                if len(div_buckets[d]) < 5 and w not in words_seen:
+            # Sample up to 5 words per division directly from each division bucket
+            for d in range(1, k_divs + 1):
+                bucket = div_stats_buckets[d]
+                if not bucket:
+                    continue
+                chosen = bucket if len(bucket) <= 5 else random.sample(bucket, 5)
+                pts = base_pts + (d - 1)
+                for w, c_val in chosen:
                     div_buckets[d].append({
                         'word': w,
-                        'count': d_info['count'],
-                        'points': d_info['points']
+                        'count': c_val,
+                        'points': pts
                     })
                     words_seen.add(w)
-                if all(len(div_buckets[d]) >= 5 for d in range(1, k_divs + 1)):
-                    break
+
+        # 2. For any divisions not yet full (especially rare divisions with 0 finds), sample in O(1) directly from dict_list
+        if all_words_count > 0 and any(len(div_buckets[d]) < 5 for d in range(1, k_divs + 1)):
+            tries = min(all_words_count * 2, 1500)
+            for _ in range(tries):
+                w = dict_list[random.randrange(all_words_count)]
+                if w in words_seen:
+                    continue
+                c_val = int(stats.get(w, 0))
+                if max_c <= 0:
+                    d = k_divs
+                elif c_val <= 0:
+                    d = k_divs
+                elif c_val >= max_c:
+                    d = 1
+                else:
+                    frac = (max_c - c_val) / float(max_c)
+                    d = max(1, min(k_divs, int(frac * k_divs) + 1))
+                if len(div_buckets[d]) < 5:
+                    div_buckets[d].append({
+                        'word': w,
+                        'count': c_val,
+                        'points': base_pts + (d - 1)
+                    })
+                    words_seen.add(w)
+                    if all(len(div_buckets[dd]) >= 5 for dd in range(1, k_divs + 1)):
+                        break
 
         divisions_data = {}
         for d in range(1, k_divs + 1):
