@@ -31550,16 +31550,8 @@ body.is-mobile #combo-explorer-explore-btn {
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* Mobile & Tablet: Tabs sit directly above <- Players   Words -> at the true bottom; UNSCRAMBLE desktop/laptop only */
-body.is-mobile .board-tab-unscramble {
-    display: none !important;
-}
-
+/* Mobile & Tablet: Tabs sit directly above <- Players   Words -> at the true bottom */
 @media (max-width: 992px) {
-    .board-tab-unscramble {
-        display: none !important;
-    }
-
     .board-bottom-drawer {
         width: 100% !important;
         margin-left: 0 !important;
@@ -31578,5 +31570,20 @@ body.is-mobile .board-tab-unscramble {
     #play-panel-board .mobile-nav-indicators,
     .board-panel .mobile-nav-indicators {
         margin-top: 0 !important;
+    }
+
+    .unscramble-body {
+        gap: 8px;
+    }
+
+    .unscramble-scrambled-word,
+    .unscramble-answer-reveal {
+        font-size: 0.98rem;
+        letter-spacing: 1.5px;
+        padding: 5px 6px;
+    }
+
+    .unscramble-conveyor-list {
+        height: 120px;
     }
 }

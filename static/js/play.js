@@ -4906,7 +4906,6 @@ function applyBoardDrawerDOM() {
 }
 
 function openBoardBottomTab(tabName, isUserAction = true) {
-    if (tabName === 'unscramble' && !isDesktopOrLaptopDevice()) return;
     boardDrawerOpenTab = tabName;
     if (isUserAction && window.lastGameState) {
         boardDrawerUserToggledPhaseKey = `${window.lastGameState.current_round}_${window.lastGameState.state}`;
@@ -4916,7 +4915,7 @@ function openBoardBottomTab(tabName, isUserAction = true) {
         setTimeout(() => {
             const inp = document.getElementById('unscramble-guess-input');
             const form = document.getElementById('unscramble-guess-form');
-            if (inp && form && form.style.display !== 'none') inp.focus();
+            if (inp && form && form.style.display !== 'none' && isDesktopOrLaptopDevice()) inp.focus();
         }, 80);
     }
 }
@@ -4930,7 +4929,6 @@ function closeBoardBottomDrawer(isUserAction = true) {
 }
 
 function toggleBoardBottomTab(tabName) {
-    if (tabName === 'unscramble' && !isDesktopOrLaptopDevice()) return;
     if (boardDrawerOpenTab === tabName) {
         closeBoardBottomDrawer(true);
     } else {
@@ -4984,8 +4982,7 @@ function clearUnscrambleUI() {
 }
 
 function updateIntermissionUnscramble(state) {
-    const isDesktop = isDesktopOrLaptopDevice();
-    if (!isDesktop || !state || state.state !== 'intermission' || !state.unscramble) {
+    if (!state || state.state !== 'intermission' || !state.unscramble) {
         clearUnscrambleUI();
         if (unscrambleTickInterval) {
             clearInterval(unscrambleTickInterval);
