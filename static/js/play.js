@@ -4942,11 +4942,18 @@ window.toggleBoardBottomTab = toggleBoardBottomTab;
 function renderUnscrambleConveyor(solvers) {
     const listEl = document.getElementById('unscramble-conveyor-list');
     if (!listEl) return;
-    if (!Array.isArray(solvers) || solvers.length === 0) {
+    const list = Array.isArray(solvers) ? solvers.slice(0, 7) : [];
+    const nextKey = list.map(entry => (typeof entry === 'string' ? entry : (entry.username || 'Player'))).join('|');
+    if (listEl.dataset.conveyorKey === nextKey) {
+        return;
+    }
+    listEl.dataset.conveyorKey = nextKey;
+
+    if (list.length === 0) {
         listEl.innerHTML = '<div class="unscramble-conveyor-empty">No solvers yet</div>';
         return;
     }
-    listEl.innerHTML = solvers.slice(0, 7).map((entry, idx) => {
+    listEl.innerHTML = list.map((entry, idx) => {
         const uname = typeof entry === 'string' ? entry : (entry.username || 'Player');
         const safeName = String(uname).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         return `<div class="unscramble-conveyor-row${idx === 0 ? ' is-top' : ''}"><span>${safeName}</span><span>#${idx + 1}</span></div>`;
@@ -5100,9 +5107,9 @@ function updateBoardBottomDrawer(state) {
     if (boardPanel && inputSec) {
         const panelRect = boardPanel.getBoundingClientRect();
         const inputRect = inputSec.getBoundingClientRect();
-        const availBelow = panelRect.bottom - inputRect.bottom - 28;
+        const availBelow = panelRect.bottom - inputRect.bottom - 24;
         lastAutoRadarPhaseKey = phaseKey;
-        if (availBelow >= 175) {
+        if (state.state === 'active' || availBelow >= 120) {
             openBoardBottomTab('radar', false);
         } else {
             closeBoardBottomDrawer(false);

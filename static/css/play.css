@@ -31337,7 +31337,7 @@ body.is-mobile #combo-explorer-explore-btn {
 }
 
 .board-bottom-drawer.open .board-drawer-slide-panel {
-    max-height: 290px;
+    max-height: 340px;
     opacity: 1;
     pointer-events: auto;
 }
