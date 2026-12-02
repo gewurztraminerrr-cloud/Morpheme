@@ -288,11 +288,8 @@ class SpinnerSet:
 
             # Enforce physical ceilings and Odds Window boundaries for standard dictionaries:
             if '4x4' in dims:
-                if min_word_length >= 5:
-                    if wc_range not in ['50-100', '100-200']:
-                        wc_range = '100-200'
-                elif min_word_length == 4:
-                    if wc_range not in ['50-100', '100-200', '200-300']:
+                if min_word_length >= 4:
+                    if wc_range not in ['50-100', '100-200', '200-300', '300-400']:
                         wc_range = '100-200'
                 elif min_word_length == 3:
                     if wc_range in ['50-100']:
@@ -300,27 +297,20 @@ class SpinnerSet:
                     elif wc_range in ['400-500', '500+']:
                         wc_range = '300-400'
             elif '4x6' in dims:
-                if min_word_length >= 6:
-                    if wc_range not in ['50-100', '100-200']:
+                if min_word_length >= 5:
+                    if wc_range not in ['50-100', '100-200', '200-300', '300-400']:
                         wc_range = '100-200'
-                elif min_word_length == 5:
-                    if wc_range in ['400-500', '500+']:
-                        wc_range = '200-300'
                 elif min_word_length == 4:
                     if wc_range in ['50-100']:
                         wc_range = '100-200'
                     elif wc_range in ['400-500', '500+']:
                         wc_range = '300-400'
             elif '5x7' in dims:
-                if min_word_length >= 7 and wc_range not in ['50-100', '100-200']:
+                if min_word_length >= 6 and wc_range not in ['50-100', '100-200', '200-300', '300-400']:
                     wc_range = '100-200'
-                elif min_word_length == 6 and wc_range in ['400-500', '500+']:
-                    wc_range = '200-300'
             else:
-                if min_word_length >= 8 and wc_range not in ['50-100', '100-200']:
+                if min_word_length >= 7 and wc_range not in ['50-100', '100-200', '200-300', '300-400']:
                     wc_range = '100-200'
-                elif min_word_length == 7 and wc_range in ['400-500', '500+']:
-                    wc_range = '200-300'
 
         p['min_word_length'] = min_word_length
         p['word_count_range'] = wc_range
@@ -452,32 +442,32 @@ class SpinnerSet:
             # - 200 – 300 Words: Spun across high-density min-lengths (4x4 → 3L, 4x6 → 4-6L, etc.)
             if '4x4' in dims:
                 if mwl >= 5:
-                    return _rng.choices(['50-100', '100-200'], weights=[50, 50])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[20, 35, 25, 20])[0]
                 elif mwl == 4:
-                    return _rng.choices(['50-100', '100-200', '200-300'], weights=[20, 50, 30])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[15, 35, 30, 20])[0]
                 else:  # 3L
                     return _rng.choices(['100-200', '200-300', '300-400'], weights=[20, 40, 40])[0]
             elif '4x6' in dims:
                 if mwl >= 6:
-                    return _rng.choices(['50-100', '100-200'], weights=[50, 50])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[20, 35, 25, 20])[0]
                 elif mwl == 5:
-                    return _rng.choices(['50-100', '100-200', '200-300'], weights=[20, 45, 35])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[15, 35, 30, 20])[0]
                 else:  # 4L
                     return _rng.choices(['100-200', '200-300', '300-400'], weights=[20, 40, 40])[0]
             elif '5x7' in dims:
                 if mwl >= 7:
-                    return _rng.choices(['50-100', '100-200', '200-300'], weights=[40, 40, 20])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[20, 35, 25, 20])[0]
                 elif mwl == 6:
-                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[15, 35, 35, 15])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[15, 35, 30, 20])[0]
                 else:  # 5L
-                    return _rng.choices(['100-200', '200-300', '300-400', '500+'], weights=[25, 36, 36, 3])[0]
+                    return _rng.choices(['100-200', '200-300', '300-400', '500+'], weights=[20, 38, 39, 3])[0]
             else:  # 6x8, 3x3x3
                 if mwl >= 8:
-                    return _rng.choices(['50-100', '100-200', '200-300'], weights=[40, 40, 20])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[20, 35, 25, 20])[0]
                 elif mwl == 7:
-                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[15, 35, 35, 15])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[15, 35, 30, 20])[0]
                 else:  # 6L
-                    return _rng.choices(['100-200', '200-300', '300-400', '500+'], weights=[25, 36, 36, 3])[0]
+                    return _rng.choices(['100-200', '200-300', '300-400', '500+'], weights=[20, 38, 39, 3])[0]
 
     @staticmethod
     def _spin_dictionary():
