@@ -2652,10 +2652,12 @@ body.is-subanagrams .timer-display #transpose-board-btn {
     flex-shrink: 0;
 }
 
-.board-cell.dual-letter {
+.board-cell.dual-letter,
+.board-cell.dual-letter.bonus-highlight {
     display: flex;
     align-items: center;
     justify-content: center;
+    animation: none !important;
 }
 
 /* Deactivate events on visual typography elements to prevent hit-testing confusion */
@@ -2725,7 +2727,7 @@ body.is-subanagrams .timer-display #transpose-board-btn {
     color: #fff !important;
     box-shadow: 0 0 15px rgba(50, 205, 50, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.8) !important;
     border: 2px solid #fff !important;
-    animation: bonusPulse 2s ease-in-out infinite;
+    animation: none !important;
     z-index: 5; /* Ensure it stays above other decorations */
 }
 
