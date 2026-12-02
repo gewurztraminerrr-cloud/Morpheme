@@ -330,6 +330,12 @@ window.showTool = function(toolId) {
         }
         if (toolId === 'good-at') {
             content.classList.add('has-good-at-active');
+            if (typeof initCustomScrollbarForElement === 'function') {
+                initCustomScrollbarForElement('good-at-results-wrapper', 'good-at-scrollbar-track', 'good-at-scrollbar-thumb');
+                requestAnimationFrame(() => {
+                    initCustomScrollbarForElement('good-at-results-wrapper', 'good-at-scrollbar-track', 'good-at-scrollbar-thumb');
+                });
+            }
         } else {
             content.classList.remove('has-good-at-active');
         }
@@ -14855,6 +14861,12 @@ window.loadWordsGoodAtTool = async function(targetUsername, resetPage) {
                         </tr>
                     `;
                 }).join('');
+            }
+            if (typeof initCustomScrollbarForElement === 'function') {
+                initCustomScrollbarForElement('good-at-results-wrapper', 'good-at-scrollbar-track', 'good-at-scrollbar-thumb');
+                requestAnimationFrame(() => {
+                    initCustomScrollbarForElement('good-at-results-wrapper', 'good-at-scrollbar-track', 'good-at-scrollbar-thumb');
+                });
             }
         }
     } catch (err) {

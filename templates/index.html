@@ -260,10 +260,10 @@
     <link rel="preload" href="/music/lobby.mp3" as="fetch" crossorigin>
     <link rel="preload" href="/css/style.css?v=1795770004" as="style">
     <link rel="preload" href="/css/lobby.css?v=1795770031" as="style">
-    <link rel="preload" href="/css/play.css?v=1795770061" as="style">
+    <link rel="preload" href="/css/play.css?v=1795770063" as="style">
     <link rel="stylesheet" href="/css/style.css?v=1795770004" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1795770031" onerror="_handleStyleRetry(this)">
-    <link rel="stylesheet" href="/css/play.css?v=1795770061" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/play.css?v=1795770063" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795770031" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/forum.css?v=1795770046" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/donate.css?v=1791060000" onerror="_handleStyleRetry(this)">
@@ -4763,26 +4763,31 @@
                             </div>
                         </div>
 
-                        <!-- Table Results Container -->
-                        <div id="good-at-results-wrapper" class="history-table-wrapper" style="overflow-y: scroll; overflow-x: auto; background: rgba(0, 0, 0, 0.15); border-radius: 10px; border: 1px solid rgba(var(--text-primary-rgb), 0.1); margin-bottom: 0;">
-                            <table class="history-table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem;">
-                                <thead>
-                                    <tr style="border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); background: rgba(var(--text-primary-rgb), 0.03);">
-                                        <th style="padding: 10px 14px; font-weight: 700; color: var(--muted-text);">Word</th>
-                                        <th style="padding: 10px 14px; font-weight: 700; color: var(--muted-text); text-align: center;">Length</th>
-                                        <th style="padding: 10px 14px; font-weight: 700; color: var(--muted-text); text-align: center;">Times Found</th>
-                                        <th style="padding: 10px 14px; font-weight: 700; color: var(--muted-text); text-align: center;">Tally Division &amp; Points</th>
-                                        <th style="padding: 10px 14px; font-weight: 700; color: var(--muted-text); text-align: right;">Last Spotted</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="good-at-table-body">
-                                    <tr>
-                                        <td colspan="5" style="padding: 30px; text-align: center; color: var(--muted-text);">
-                                            Enter a player's username or select a featured player above to see what words do not fool them.
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <!-- Table Results Container with Custom Scrollbar Thumb -->
+                        <div class="list-scroll-area-wrapper good-at-scroll-area-wrapper">
+                            <div id="good-at-results-wrapper" class="history-table-wrapper" style="overflow-y: auto; overflow-x: auto; background: rgba(0, 0, 0, 0.15); border-radius: 10px; border: 1px solid rgba(var(--text-primary-rgb), 0.1); margin-bottom: 0;">
+                                <table class="history-table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem;">
+                                    <thead>
+                                        <tr style="border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.1); background: rgba(var(--text-primary-rgb), 0.03);">
+                                            <th style="padding: 10px 14px; font-weight: 700; color: var(--muted-text);">Word</th>
+                                            <th style="padding: 10px 14px; font-weight: 700; color: var(--muted-text); text-align: center;">Length</th>
+                                            <th style="padding: 10px 14px; font-weight: 700; color: var(--muted-text); text-align: center;">Times Found</th>
+                                            <th style="padding: 10px 14px; font-weight: 700; color: var(--muted-text); text-align: center;">Tally Division &amp; Points</th>
+                                            <th style="padding: 10px 14px; font-weight: 700; color: var(--muted-text); text-align: right;">Last Spotted</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="good-at-table-body">
+                                        <tr>
+                                            <td colspan="5" style="padding: 30px; text-align: center; color: var(--muted-text);">
+                                                Enter a player's username or select a featured player above to see what words do not fool them.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="custom-scrollbar-track" id="good-at-scrollbar-track">
+                                <div class="custom-scrollbar-thumb" id="good-at-scrollbar-thumb"></div>
+                            </div>
                         </div>
                     </div>
 
@@ -11277,7 +11282,7 @@ Achievements Tables (Top to Bottom):
     <script src="/js/tournaments.js?v=1795770011"></script>
     <script src="/js/leaderboard.js?v=1793464001"></script>
     <script src="/js/mobile_scroller.js?v=1794073000"></script>
-    <script src="/js/tools.js?v=1795770055"></script>
+    <script src="/js/tools.js?v=1795770056"></script>
     <script src="/js/store.js?v=1794019000"></script>
     <script src="/js/mouse_selection.js?v=33806"></script>
     <script src="/js/mods.js?v=1795770047"></script>

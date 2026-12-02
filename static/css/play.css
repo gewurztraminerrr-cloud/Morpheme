@@ -5714,7 +5714,7 @@ body.theme-white #page-settings .mobile-bottom-nav {
         max-width: 100% !important;
         width: 100% !important;
         margin: 0 !important;
-        padding: 0 !important;
+        padding: 0 20px 0 0 !important;
         box-sizing: border-box !important;
     }
 }
@@ -14259,7 +14259,7 @@ body[class*="theme-light-"] #store-scrollbar-thumb,
         width: 100% !important;
         max-width: 100% !important;
         margin: 0 !important;
-        padding: 0 !important;
+        padding: 0 20px 0 0 !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
         display: flex !important;
@@ -16454,6 +16454,19 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
         text-overflow: ellipsis !important;
     }
 
+    #page-tools #tool-good-at .good-at-scroll-area-wrapper,
+    body.is-mobile #page-tools #tool-good-at .good-at-scroll-area-wrapper {
+        flex: 1 1 0px !important;
+        min-height: 220px !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        display: flex !important;
+        position: relative !important;
+        margin: 0 !important;
+        padding: 0 20px 0 0 !important;
+        box-sizing: border-box !important;
+    }
+
     #page-tools #tool-good-at #good-at-results-wrapper,
     body.is-mobile #page-tools #tool-good-at #good-at-results-wrapper {
         flex: 1 1 0px !important;
@@ -16461,7 +16474,7 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
         height: 100% !important;
         max-height: 100% !important;
         display: block !important;
-        overflow-y: scroll !important;
+        overflow-y: auto !important;
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch !important;
         margin: 0 !important;
@@ -16713,27 +16726,14 @@ body.is-mobile #page-tools #seq-list-results::-webkit-scrollbar-thumb {
 }
 
 body.is-mobile #page-tools #good-at-results-wrapper {
-    scrollbar-width: auto !important;
-    scrollbar-color: auto !important;
-    -ms-overflow-style: auto !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
 }
 
 body.is-mobile #page-tools #good-at-results-wrapper::-webkit-scrollbar {
-    width: 8px !important;
-    height: 8px !important;
-    display: block !important;
-    -webkit-appearance: none !important;
-}
-
-body.is-mobile #page-tools #good-at-results-wrapper::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.18) !important;
-    border-radius: 4px !important;
-}
-
-body.is-mobile #page-tools #good-at-results-wrapper::-webkit-scrollbar-thumb {
-    background: rgba(var(--text-primary-rgb), 0.55) !important;
-    border-radius: 4px !important;
-    min-height: 32px !important;
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
 }
 
 /* Find Count Tool Styles */
@@ -17242,7 +17242,7 @@ body.theme-white .find-count-division-badge,
         display: flex !important;
         flex-direction: column !important;
         margin: 0 !important;
-        padding: 0 !important;
+        padding: 0 20px 0 0 !important;
         box-sizing: border-box !important;
     }
     #page-tools .tools-content {
@@ -18140,6 +18140,19 @@ body.theme-white .find-count-division-badge,
         padding: 8px 14px !important;
     }
 
+    #page-tools #tool-good-at .good-at-scroll-area-wrapper,
+    body.is-desktop #page-tools #tool-good-at .good-at-scroll-area-wrapper {
+        flex: 1 1 0px !important;
+        min-height: 220px !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        display: flex !important;
+        position: relative !important;
+        margin: 0 !important;
+        padding: 0 20px 0 0 !important;
+        box-sizing: border-box !important;
+    }
+
     #page-tools #tool-good-at #good-at-results-wrapper,
     body.is-desktop #page-tools #tool-good-at #good-at-results-wrapper {
         flex: 1 1 0px !important;
@@ -18147,14 +18160,13 @@ body.theme-white .find-count-division-badge,
         height: 100% !important;
         max-height: 100% !important;
         display: block !important;
-        overflow-y: scroll !important;
+        overflow-y: auto !important;
         overflow-x: auto !important;
         margin: 0 !important;
-        padding: 0 !important;
+        padding: 0 20px 0 0 !important;
         box-sizing: border-box !important;
-        scrollbar-width: auto !important;
-        scrollbar-color: auto !important;
-        -ms-overflow-style: auto !important;
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
     }
 
     #page-tools #tool-good-at .history-table tbody td,
@@ -18163,25 +18175,9 @@ body.theme-white .find-count-division-badge,
     }
 
     #page-tools #tool-good-at #good-at-results-wrapper::-webkit-scrollbar {
-        width: 10px !important;
-        height: 10px !important;
-        display: block !important;
-        -webkit-appearance: none !important;
-    }
-
-    #page-tools #tool-good-at #good-at-results-wrapper::-webkit-scrollbar-track {
-        background: rgba(0, 0, 0, 0.2) !important;
-        border-radius: 6px !important;
-    }
-
-    #page-tools #tool-good-at #good-at-results-wrapper::-webkit-scrollbar-thumb {
-        background: rgba(var(--text-primary-rgb), 0.6) !important;
-        border-radius: 6px !important;
-        min-height: 36px !important;
-    }
-
-    #page-tools #tool-good-at #good-at-results-wrapper::-webkit-scrollbar-thumb:hover {
-        background: rgba(var(--text-primary-rgb), 0.75) !important;
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
     }
 
     /* Words User is Good at Desktop & Laptop Pagination */
@@ -19025,7 +19021,7 @@ body.theme-white .find-count-division-badge,
         display: flex !important;
         flex-direction: column !important;
         margin: 0 !important;
-        padding: 0 !important;
+        padding: 0 20px 0 0 !important;
         box-sizing: border-box !important;
     }
     #page-settings .tools-content {
