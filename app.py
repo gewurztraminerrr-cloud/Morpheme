@@ -13022,14 +13022,8 @@ def warm_up_server_resources():
         load_definitions()
         load_pronunciations()
         
-        # 3. Pre-load Tools dictionary caches (NWL, CSW, ALL, added_words, subsets, new lists)
-        print("[Warmup] Pre-building Tools dictionary caches...")
-        for dict_name in ['NWL', 'CSW', 'ALL', 'added_words', 'csw_only', 'uniqueNWL']:
-            try:
-                load_tools_dictionary(dict_name)
-            except Exception as e:
-                print(f"[Warmup] Error pre-building tools dict {dict_name}: {e}")
-                
+        # 3. Tools dictionary caches (NWL, CSW, ALL, added_words, ...) are NOT pre-loaded: they cost ~600MB RAM
+        #    and are loaded lazily by load_tools_dictionary() the first time the Tools page needs them.
         # 4. Pre-initialize native C morpheme metric engine
         _init_c_morpheme_metric()
 
@@ -19368,6 +19362,31 @@ try:
     prewarm_subanagrams_bg()
 except Exception as e:
     print(f"[AppInit] Error starting subanagrams prewarm: {e}")
+
+def memory_trim_bg():
+    """Linux only: periodically hand freed heap pages back to the OS (glibc malloc_trim) to cap RSS growth."""
+    import sys
+    if not sys.platform.startswith('linux'):
+        return
+    def _trim():
+        import time, ctypes, gc
+        try:
+            libc = ctypes.CDLL('libc.so.6')
+        except Exception as e:
+            print(f"[MemTrim] libc unavailable: {e}")
+            return
+        while True:
+            time.sleep(45)
+            try:
+                libc.malloc_trim(0)
+            except Exception as e:
+                print(f"[MemTrim] error: {e}")
+    threading.Thread(target=_trim, daemon=True).start()
+
+try:
+    memory_trim_bg()
+except Exception as e:
+    print(f"[AppInit] Error starting memory trim: {e}")
 
 def prewarm_public_rooms_bg():
     """Create the default public accumulative rooms at boot so the first user doesn't wait on cold board generation."""
