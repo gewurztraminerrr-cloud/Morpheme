@@ -7632,6 +7632,29 @@ function displayAllWords(allWords, bonusWord, targetUserWords = [], allFoundWord
             const rB = window._intermissionRandomOrderMap.get(b.wordUpper) || 0;
             return rA - rB;
         });
+    } else if (currentOrder === 'point_value') {
+        // Point Value sort (Highest total points first, then longer words, then alphabetical)
+        filteredWords.sort((a, b) => {
+            // Secret bonus word priority (if present)
+            if (a.isBonus && !b.isBonus) return -1;
+            if (!a.isBonus && b.isBonus) return 1;
+
+            const ptsA = Number(a.totalPts) || 0;
+            const ptsB = Number(b.totalPts) || 0;
+            if (ptsB !== ptsA) {
+                return ptsB - ptsA;
+            }
+
+            const lenA = Number(a.len) || 0;
+            const lenB = Number(b.len) || 0;
+            if (lenB !== lenA) {
+                return lenB - lenA;
+            }
+
+            if (a.wordUpper < b.wordUpper) return -1;
+            if (a.wordUpper > b.wordUpper) return 1;
+            return 0;
+        });
     } else {
         // Alphabetical sort (Higher word lengths first, alphabetically within each length)
         filteredWords.sort((a, b) => {
