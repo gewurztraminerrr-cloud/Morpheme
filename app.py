@@ -19369,6 +19369,25 @@ try:
 except Exception as e:
     print(f"[AppInit] Error starting subanagrams prewarm: {e}")
 
+def prewarm_public_rooms_bg():
+    """Create the default public accumulative rooms at boot so the first user doesn't wait on cold board generation."""
+    def _warm():
+        import time
+        time.sleep(6.0)
+        for rid, dims in (('pub_v2_accumulative_4x4_45', '4x4'), ('pub_v2_accumulative_4x6_45', '4x6')):
+            try:
+                room_manager.create_room(rid, 'accumulative', 45, dims, 0, 9999, is_private=False)
+                print(f"[Prewarm] {rid} ready.")
+            except Exception as e:
+                print(f"[Prewarm] Error prewarming {rid}: {e}")
+            time.sleep(3.0)
+    threading.Thread(target=_warm, daemon=True).start()
+
+try:
+    prewarm_public_rooms_bg()
+except Exception as e:
+    print(f"[AppInit] Error starting public rooms prewarm: {e}")
+
 def prewarm_word_charts_bg():
     import threading, time
     def _warm():
