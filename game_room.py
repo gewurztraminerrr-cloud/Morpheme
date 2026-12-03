@@ -4846,7 +4846,10 @@ class RoomManager:
                                 if not pre_pop:
                                     pre_pop = pop_any_cached_board(existing_room.board_dimensions)
                                 if not pre_pop:
-                                    pre_pop = get_emergency_fallback_board(existing_room.board_dimensions, f_fmt, existing_room.time_limit, dictionary=f_dict, use_added_words=f_aw, target_range=f_wc, min_word_length=f_min)
+                                    # Never block inside _state_lock generating a board synchronously;
+                                    # hand off to app.py's async _bg_start() via state='loading'.
+                                    existing_room.board = None
+                                    existing_room.state = 'loading'
                             if pre_pop:
                                 if len(pre_pop) >= 9:
                                     r_board, r_words, r_bonus_c, r_fmt, r_dict, r_ratio, r_bonus_word, _, r_params = pre_pop
