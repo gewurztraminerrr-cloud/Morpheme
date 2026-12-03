@@ -4430,9 +4430,11 @@ class RoomManager:
                                     room.board_search_loading = True 
                                     threading.Thread(target=self.start_board_search, args=(room_id,), daemon=True).start()
                         elif milestone == 'start':
-                            # ATOMIC LOCK check only; start_next_round handles state management
-                            if not getattr(room, 'starting_round', False):
-                                threading.Thread(target=self.start_next_round, args=(room_id,), daemon=True).start()
+                            # ATOMIC LOCK: Set launch guard immediately inside _state_lock so 0.25s ticks never spawn duplicate threads
+                            with room._state_lock:
+                                if not getattr(room, 'starting_round', False) and not getattr(room, '_start_round_thread_launched', False):
+                                    room._start_round_thread_launched = True
+                                    threading.Thread(target=self.start_next_round, args=(room_id,), daemon=True).start()
                     except Exception as tick_err:
                         import traceback
                         print(f"[Heartbeat] Error on {room_id}: {tick_err}\n{traceback.format_exc()}")
@@ -10428,6 +10430,7 @@ class RoomManager:
             # ABSOLUTE SAFETY: The flag MUST be cleared so the room can try again if we failed.
             with room._state_lock:
                  room.starting_round = False
+                 room._start_round_thread_launched = False
     
     def force_instant_board(self, room_id):
         """Force an instant pregenerated board delivery for a room to break any stall or loading hang (<1ms)."""
