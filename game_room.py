@@ -9119,6 +9119,16 @@ class RoomManager:
                             room.board_dimensions, min_word_length=m_len, target_format=fmt_val,
                             dictionary=dict_val, use_added_words=use_aw_val, word_count_range=target_range, difficulty=sp_diff
                         )
+                    if not candidate:
+                        candidate = pop_any_cached_board(
+                            room.board_dimensions, min_word_length=m_len, target_format=fmt_val,
+                            dictionary=dict_val, use_added_words=use_aw_val, difficulty=sp_diff
+                        )
+                    if not candidate:
+                        candidate = pop_any_cached_board(
+                            room.board_dimensions, min_word_length=m_len, target_format=fmt_val,
+                            dictionary=dict_val, use_added_words=use_aw_val
+                        )
                     # Only fall back to unconstrained pop if difficulty and format were random/flexible
                     if not candidate and (not sp_diff or str(sp_diff).lower() == 'random') and (not fmt_val or str(fmt_val).lower() == 'normal'):
                         candidate = pop_any_cached_board(room.board_dimensions, min_word_length=m_len)

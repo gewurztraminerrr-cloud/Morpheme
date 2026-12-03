@@ -161,6 +161,7 @@ LETTER_FREQ_SPARSE = [
 ACTIVE_REFILLS = set()
 ACTIVE_REFILLS_LOCK = threading.Lock()
 _BOARD_GEN_SERIAL_LOCK = threading.Lock()
+_BOARD_GEN_TLS = threading.local()
 
 # Bump this version whenever the solver logic changes in a way that affects
 # board word lists (e.g. AW inclusion, trie changes). This automatically
@@ -2887,6 +2888,7 @@ class BoardGenerator:
         # USER MANDATE: Do not distribute until criteria is met. We increase timeout and attempts.
         if timeout is None:
             timeout = 5.0 if is_emergency else 15.0
+        _BOARD_GEN_TLS.deadline = start_time + float(timeout)
         attempts = 0
         
         # For Equality Freq format, track the best board found in case of fallback
@@ -5321,6 +5323,10 @@ class BoardGenerator:
                 # CRITICAL: Total timeout for all passes combined to prevent background thread stalls
                 # For large grids, 15s of optimization is plenty; if not met, fallback is better.
                 # USER REQUEST: For high-density 4x4 (200+), we need more time for 4 passes.
+                tls_deadline = getattr(_BOARD_GEN_TLS, 'deadline', None)
+                if tls_deadline and time.time() > tls_deadline:
+                    print(f"[BoardGen] IO Caller Deadline reached. Returning current state.")
+                    return board
                 io_timeout = 15 if rows * cols >= 35 else 40 if (is_4x4 and min_words >= 100) else 18
                 elapsed_io = time.time() - start_overall_io_time
                 if elapsed_io > io_timeout:
