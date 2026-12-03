@@ -7946,12 +7946,15 @@ def create_room():
             generated_id = f"pub_v2_{game_type}_{board_dimensions}_{time_limit}".replace(' ', '_').lower()
         else:
             generated_id = f"room_{game_type}_{board_dimensions}_{time_limit}_{uuid.uuid4().hex[:8]}".replace(' ', '_').lower()
+        _tc0 = time.time()
         print(f"[app.py] Generated ID for room: {generated_id}")
             
         room = room_manager.create_room(generated_id, game_type, time_limit, board_dimensions, min_rating, max_rating, is_private=False)
+        _tc1 = time.time()
         
         # Ensure user is not in any other room
         cleanup_user_rooms(session['user_id'], exclude_room_id=room.room_id)
+        _tc2 = time.time()
         
         # Use the actual ID (could be existing one if singleton)
         room_id = room.room_id
@@ -7964,6 +7967,7 @@ def create_room():
                         provisional_ratings_sum=r_info['provisional_ratings_sum'],
                         provisional_rating=r_info['provisional_rating'],
                         config_games_played=r_info.get('config_games_played', 0))
+        _tc3 = time.time()
         
         # Room creator is present from the inception of round 1 and never joined mid-round
         creator_player = room.get_player(session['user_id'])
@@ -8003,6 +8007,8 @@ def create_room():
             state, _ = get_room_state_dict(room_id, uid=session.get('user_id'))
         except Exception as se:
             print(f"[create_room] warning getting state: {se}")
+        _tc4 = time.time()
+        print(f"[CreateTiming] uid={session.get('user_id')} room={room_id} total={_tc4-_tc0:.3f}s (rm={_tc1-_tc0:.3f}s clean={_tc2-_tc1:.3f}s add={_tc3-_tc2:.3f}s state={_tc4-_tc3:.3f}s)")
 
         return jsonify({'success': True, 'room_id': room_id, 'state': state})
     except Exception as e:
