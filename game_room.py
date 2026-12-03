@@ -4391,11 +4391,11 @@ class RoomManager:
                         spectators = [s for s in room.spectators if not getattr(s, 'is_ai', False)]
                         all_humans = humans + spectators
                         now_t = time.time()
-                        active_humans = [p for p in all_humans if (now_t - getattr(p, 'last_active', 0)) < 30.0]
+                        active_humans = [p for p in all_humans if (now_t - getattr(p, 'last_active', 0)) < 120.0]
                         if len(active_humans) == 0 and not is_daily:
-                            # Let active rounds and initial loading finish, but pause intermission or idle rooms immediately
-                            # so empty public rooms don't generate new boards and peg CPU on a 1-vCPU server.
-                            if room.state in ['active', 'loading'] or getattr(room, 'starting_round', False):
+                            # NEVER pause or wipe a room during an active round, intermission, or initial loading!
+                            # Let active play, intermission, and round start run cleanly to completion.
+                            if room.state in ['active', 'intermission', 'loading'] or getattr(room, 'starting_round', False):
                                 pass
                             elif room.state != 'waiting':
                                 print(f"[Heartbeat] Pausing inactive room {room_id} (0 active humans for >120s). Setting state to 'waiting'.")
