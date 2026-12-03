@@ -2103,7 +2103,16 @@ function hedgedFetchRoomState(urlBuilder, staggerMs = 400, maxParallel = 3, over
                 }
             }, perAttemptMs);
 
-            fetch(urlBuilder(), { cache: 'no-store', signal: c.signal }).then(r => {
+            // Attempts 2+ go to an alternate origin (port 8443) so the browser opens a FRESH connection
+            // instead of queueing behind a silently-dead HTTP/2 connection after a mobile wake-up.
+            let _u = urlBuilder();
+            let _opts = { cache: 'no-store', signal: c.signal };
+            if (idx >= 2 && location.hostname === 'morpheme.games') {
+                _u = 'https://morpheme.games:8443' + _u;
+                _opts.credentials = 'include';
+                _opts.mode = 'cors';
+            }
+            fetch(_u, _opts).then(r => {
                 clearTimeout(attemptTimer);
                 _rl('resp' + idx + ':' + (r ? r.status : '?'));
                 if (r && (r.ok || r.status === 401 || r.status === 403 || r.status === 404)) {
