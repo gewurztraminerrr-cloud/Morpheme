@@ -4735,7 +4735,9 @@ class RoomManager:
                     self.rooms[room_id] = room
 
             if existing_room:
+                _rmt0 = time.time()
                 with existing_room._state_lock:
+                    _rmt1 = time.time()
                     # WAKE UP CHECK: If room is in waiting state or empty of active human players, wake it up to active Round 1!
                     humans = [p for p in existing_room.players if not p.is_ai]
                     now_t = time.time()
@@ -4850,6 +4852,7 @@ class RoomManager:
                                     # hand off to app.py's async _bg_start() via state='loading'.
                                     existing_room.board = None
                                     existing_room.state = 'loading'
+                            _rmt2 = time.time()
                             if pre_pop:
                                 if len(pre_pop) >= 9:
                                     r_board, r_words, r_bonus_c, r_fmt, r_dict, r_ratio, r_bonus_word, _, r_params = pre_pop
@@ -4946,6 +4949,9 @@ class RoomManager:
                                 existing_room.board_search_started_actual = False
                                 self.pre_generate_next_round(existing_room.room_id)
 
+                _rmt3 = time.time()
+                if (_rmt3 - _rmt0) > 0.3:
+                    print(f"[RMCreateTiming] room={existing_room.room_id} total={_rmt3-_rmt0:.3f}s lock_wait={_rmt1-_rmt0:.3f}s after_lock={_rmt3-_rmt1:.3f}s")
                 print(f"[RoomManager] Singleton: Returning existing {game_type} room {existing_room.room_id}")
                 return existing_room
 
