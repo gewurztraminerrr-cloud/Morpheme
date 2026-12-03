@@ -1969,6 +1969,7 @@ function handleResumeWakeUp(source) {
 
     // Flag wake-up fetch to enable fast socket-thaw detection
     window._isWakeUpFetch = true;
+    window._wakeRetryCount = 0;
     updateGameState();
     refreshPollInterval();
 }
@@ -2231,11 +2232,22 @@ async function _doUpdateGameState(incomingState = null) {
             if (isWakeUpThaw) {
                 try {
                     response = await hedgedFetchRoomState(() => `/api/room/${roomId}/state?_t=${Date.now()}${wakeParam}`);
+                    window._wakeRetryCount = 0;
                     _rl('won wake=' + (wakeParam.includes('wake_up') ? 1 : 0));
                     _flushResumeLog('ok');
                     tBefore = response._tBefore || (Date.now() / 1000);
                 } catch (err) {
-                    console.log(`[play.js] Hedged wake-up state fetch failed (${err.message}). Retrying on next poll tick.`);
+                    console.log(`[play.js] Hedged wake-up state fetch failed (${err.message}). Retrying immediately.`);
+                    _rl('wake-retry');
+                    window._wakeRetryCount = (window._wakeRetryCount || 0) + 1;
+                    if (window._wakeRetryCount <= 6) {
+                        setTimeout(() => {
+                            if (document.hidden || !isOnPlayPage()) return;
+                            window._isWakeUpFetch = true;
+                            lastStateFetchTime = 0;
+                            updateGameState();
+                        }, 300);
+                    }
                     return;
                 }
             } else {

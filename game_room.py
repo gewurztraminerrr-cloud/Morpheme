@@ -5384,51 +5384,55 @@ class RoomManager:
                                     dictionary=s_dict, use_added_words=False if is_24h_room else s_use_aw, target_range='300-400' if is_24h_room else s_wc, min_word_length=grid_floor if is_24h_room else s_min_len, difficulty=s_diff
                                 )
                         else:
-                            sp_kick = SpinnerSet.generate_params(room.board_dimensions, is_24h=is_24h_room)
-                            k_dict = sp_kick.get('dictionary', 'NWL')
-                            k_aw = sp_kick.get('use_added_words', False)
-                            k_fmt = sp_kick.get('board_format', 'Normal')
-                            k_min = sp_kick.get('min_word_length', 3)
-                            k_wc = sp_kick.get('word_count_range')
-                            if is_24h_room:
-                                k_dict = 'CSW' if 'CSW' in str(k_dict).upper() else 'NWL'
-                                k_aw = False
-                                k_fmt = 'Valued Letters'
-                                k_min = grid_floor
-                                k_wc = '300-400'
-                                pre_pop = pop_compatible_cached_board(room.board_dimensions, k_dict, 'Valued Letters', grid_floor, False, word_count_range='300-400')
-                                if not pre_pop:
-                                    pre_pop = pop_any_cached_board(room.board_dimensions, min_word_length=grid_floor, target_format='Valued Letters', dictionary=k_dict, use_added_words=False, word_count_range='300-400')
-                                if not pre_pop:
-                                    pre_pop = pop_any_cached_board(room.board_dimensions, min_word_length=grid_floor, word_count_range='300-400')
-                                if not pre_pop:
-                                    pre_pop = pop_any_cached_board(room.board_dimensions, word_count_range='300-400')
-                                if pre_pop:
-                                    _cand_words = pre_pop[1] if len(pre_pop) > 1 else []
-                                    _cand_cnt = sum(1 for w in _cand_words if len(w) >= grid_floor)
-                                    if not (300 <= _cand_cnt <= 399):
-                                        print(f"[RoomManager] Popped candidate discarded for 24h room {room_id}: had {_cand_cnt} words (needed 300-399).")
-                                        pre_pop = None
-                                if not pre_pop:
-                                    pre_pop = get_emergency_fallback_board(
-                                        room.board_dimensions, 'Valued Letters', room.time_limit,
-                                        dictionary=k_dict, use_added_words=False, target_range='300-400', min_word_length=grid_floor, difficulty=sp_kick.get('difficulty', 'Medium')
-                                    )
-                            else:
-                                pre_pop = pop_compatible_cached_board(room.board_dimensions, k_dict, k_fmt, k_min, k_aw, word_count_range=k_wc)
-                                if not pre_pop:
-                                    pre_pop = pop_any_cached_board(room.board_dimensions, min_word_length=k_min, target_format=k_fmt, dictionary=k_dict, use_added_words=k_aw, word_count_range=k_wc)
-                                if not pre_pop:
-                                    pre_pop = pop_any_cached_board(room.board_dimensions, min_word_length=k_min, target_format=k_fmt, dictionary=k_dict, use_added_words=k_aw)
-                                if not pre_pop:
-                                    pre_pop = pop_any_cached_board(room.board_dimensions, min_word_length=k_min)
-                                if not pre_pop:
-                                    pre_pop = pop_any_cached_board(room.board_dimensions)
-                                if not pre_pop:
-                                    pre_pop = get_emergency_fallback_board(
-                                        room.board_dimensions, k_fmt, room.time_limit,
-                                        dictionary=k_dict, use_added_words=k_aw, target_range=k_wc, min_word_length=k_min, difficulty=sp_kick.get('difficulty', 'Medium')
-                                    )
+                            room._state_lock.release()  # never hold _state_lock during board pop/generation
+                            try:
+                                sp_kick = SpinnerSet.generate_params(room.board_dimensions, is_24h=is_24h_room)
+                                k_dict = sp_kick.get('dictionary', 'NWL')
+                                k_aw = sp_kick.get('use_added_words', False)
+                                k_fmt = sp_kick.get('board_format', 'Normal')
+                                k_min = sp_kick.get('min_word_length', 3)
+                                k_wc = sp_kick.get('word_count_range')
+                                if is_24h_room:
+                                    k_dict = 'CSW' if 'CSW' in str(k_dict).upper() else 'NWL'
+                                    k_aw = False
+                                    k_fmt = 'Valued Letters'
+                                    k_min = grid_floor
+                                    k_wc = '300-400'
+                                    pre_pop = pop_compatible_cached_board(room.board_dimensions, k_dict, 'Valued Letters', grid_floor, False, word_count_range='300-400')
+                                    if not pre_pop:
+                                        pre_pop = pop_any_cached_board(room.board_dimensions, min_word_length=grid_floor, target_format='Valued Letters', dictionary=k_dict, use_added_words=False, word_count_range='300-400')
+                                    if not pre_pop:
+                                        pre_pop = pop_any_cached_board(room.board_dimensions, min_word_length=grid_floor, word_count_range='300-400')
+                                    if not pre_pop:
+                                        pre_pop = pop_any_cached_board(room.board_dimensions, word_count_range='300-400')
+                                    if pre_pop:
+                                        _cand_words = pre_pop[1] if len(pre_pop) > 1 else []
+                                        _cand_cnt = sum(1 for w in _cand_words if len(w) >= grid_floor)
+                                        if not (300 <= _cand_cnt <= 399):
+                                            print(f"[RoomManager] Popped candidate discarded for 24h room {room_id}: had {_cand_cnt} words (needed 300-399).")
+                                            pre_pop = None
+                                    if not pre_pop:
+                                        pre_pop = get_emergency_fallback_board(
+                                            room.board_dimensions, 'Valued Letters', room.time_limit,
+                                            dictionary=k_dict, use_added_words=False, target_range='300-400', min_word_length=grid_floor, difficulty=sp_kick.get('difficulty', 'Medium')
+                                        )
+                                else:
+                                    pre_pop = pop_compatible_cached_board(room.board_dimensions, k_dict, k_fmt, k_min, k_aw, word_count_range=k_wc)
+                                    if not pre_pop:
+                                        pre_pop = pop_any_cached_board(room.board_dimensions, min_word_length=k_min, target_format=k_fmt, dictionary=k_dict, use_added_words=k_aw, word_count_range=k_wc)
+                                    if not pre_pop:
+                                        pre_pop = pop_any_cached_board(room.board_dimensions, min_word_length=k_min, target_format=k_fmt, dictionary=k_dict, use_added_words=k_aw)
+                                    if not pre_pop:
+                                        pre_pop = pop_any_cached_board(room.board_dimensions, min_word_length=k_min)
+                                    if not pre_pop:
+                                        pre_pop = pop_any_cached_board(room.board_dimensions)
+                                    if not pre_pop:
+                                        pre_pop = get_emergency_fallback_board(
+                                            room.board_dimensions, k_fmt, room.time_limit,
+                                            dictionary=k_dict, use_added_words=k_aw, target_range=k_wc, min_word_length=k_min, difficulty=sp_kick.get('difficulty', 'Medium')
+                                        )
+                            finally:
+                                room._state_lock.acquire()
 
                         if pre_pop:
                             if len(pre_pop) >= 9:
