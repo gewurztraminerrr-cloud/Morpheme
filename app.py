@@ -8921,25 +8921,27 @@ def get_room_state_dict(room_id, uid=None, is_bg_poll=False):
 
         # Safeguard: if room is active but has no board/letters, or stuck in loading, force instant board immediately!
         has_letters = bool(room.board and len(room.board) > 0 and any(any(c and str(c).strip() for c in row) for row in room.board))
-        is_stuck_loading = (room.state == 'loading') and (time.time() - getattr(room, '_round_start_init_time', 0) > 3.0)
+        is_stuck_loading = (room.state == 'loading') and (time.time() - getattr(room, '_round_start_init_time', 0) > 45.0)
         if (room.state == 'active' and not has_letters and not getattr(room, 'starting_round', False)) or is_stuck_loading:
             print(f"[get_room_state] Room {room_id} is {room.state} but has empty board / stuck. Force-loading instant board now...")
             room_manager.force_instant_board(room_id)
 
-        # Safeguard: if room is intermission and time is up, trigger next round or break stall immediately
+        # Safeguard: if room is intermission and time is up, trigger next round asynchronously (never block HTTP thread)
         if room.state == 'intermission' and room.time_remaining <= 0:
-            is_stale_start = getattr(room, 'starting_round', False) and (time.time() - getattr(room, '_round_start_init_time', 0) > 3.0)
+            is_stale_start = getattr(room, 'starting_round', False) and (time.time() - getattr(room, '_round_start_init_time', 0) > 45.0)
             if is_stale_start:
-                print(f"[get_room_state] TR=0 for {room_id} with STALE starting_round (>3s). Force-resetting and delivering instant board.")
-                room.starting_round = False
+                print(f"[get_room_state] TR=0 for {room_id} with STALE starting_round (>45s). Force-resetting and delivering instant board.")
+                with room._state_lock:
+                    room.starting_round = False
+                    room._start_round_thread_launched = False
                 if room.state == 'intermission':
                     room_manager.force_instant_board(room_id)
-            elif not getattr(room, 'starting_round', False):
-                print(f"[get_room_state] TR=0 for {room_id} — running start_next_round synchronously")
-                try:
-                    room_manager.start_next_round(room.room_id)
-                except Exception as _snr_err:
-                    print(f"[get_room_state] Error running start_next_round: {_snr_err}")
+            else:
+                with room._state_lock:
+                    if not getattr(room, 'starting_round', False) and not getattr(room, '_start_round_thread_launched', False):
+                        room._start_round_thread_launched = True
+                        print(f"[get_room_state] TR=0 for {room_id} — launching start_next_round asynchronously")
+                        threading.Thread(target=room_manager.start_next_round, args=(room.room_id,), daemon=True).start()
 
         # 2. On-demand database backfill for previous day's board/history
         if room.time_limit >= 7200:
