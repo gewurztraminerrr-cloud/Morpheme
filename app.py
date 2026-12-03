@@ -19376,6 +19376,15 @@ def memory_trim_bg():
             print(f"[MemTrim] libc unavailable: {e}")
             return
         _ticks = 0
+        # Once startup loading has settled, move the huge long-lived dictionary/trie object graph out of the
+        # garbage collector's view so full GC passes no longer stall every request thread for seconds.
+        time.sleep(75)
+        try:
+            gc.collect()
+            gc.freeze()
+            print("[MemTrim] gc.freeze() applied after startup load.")
+        except Exception as e:
+            print(f"[MemTrim] gc.freeze error: {e}")
         while True:
             time.sleep(45)
             _ticks += 1

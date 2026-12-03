@@ -79,7 +79,8 @@ def get_subanagrams_dict(base_dict='CSW', use_added_words=False):
     masks = np.zeros(count, dtype=np.uint32)
     lens = np.zeros(count, dtype=np.uint8)
     by_len = {}
-    counters = [Counter(w) for w in word_list]
+    # Per-word Counters are NOT precomputed (they cost >1GB RAM); solve_subanagrams builds them lazily for bitmask candidates only.
+    counters = None
 
     for i, w in enumerate(word_list):
         l = len(w)
