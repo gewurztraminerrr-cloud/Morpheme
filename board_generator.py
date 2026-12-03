@@ -6686,7 +6686,7 @@ class BoardGenerator:
                             dfs_no_path(fi, ri, ci, 1, "", trie_root, False, False)
                         else:
                             dfs(fi, ri, ci, 1, "", trie_root, [], False, False)
-                    time.sleep(0.001)  # Micro-yield GIL per row so Waitress HTTP threads never starve
+                    time.sleep(0.002)  # Micro-yield GIL per row so Waitress HTTP threads never starve
         except Exception as e:
             print(f"[Solver] CRITICAL ERROR: {e}")
             

@@ -19334,11 +19334,12 @@ def preload_dictionaries():
 # Disable memory-intensive preloading in container environment
 # threading.Thread(target=preload_dictionaries, daemon=True).start()
 
-try:
-    from board_generator import seed_pregenerated_cache_bg
-    seed_pregenerated_cache_bg()
-except Exception as e:
-    print(f"[AppInit] Error starting pregeneration bootstrapper: {e}")
+if os.environ.get('PREGEN_SEED_ON_BOOT') == '1':
+    try:
+        from board_generator import seed_pregenerated_cache_bg
+        seed_pregenerated_cache_bg()
+    except Exception as e:
+        print(f"[AppInit] Error starting pregeneration bootstrapper: {e}")
 
 def prewarm_subanagrams_bg():
     def _warm():
