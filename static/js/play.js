@@ -2072,7 +2072,7 @@ function _flushResumeLog(reason) {
 
 // Hedged fetch: on wake-up, launch staggered parallel requests so that if one socket/stream hangs,
 // a fresh parallel request answers immediately. Whichever request resolves first wins.
-function hedgedFetchRoomState(urlBuilder, staggerMs = 400, maxParallel = 3, overallMs = 6000, perAttemptMs = 2500) {
+function hedgedFetchRoomState(urlBuilder, staggerMs = 400, maxParallel = 3, overallMs = 8000, perAttemptMs = 4000) {
     return new Promise((resolve, reject) => {
         const controllers = [];
         let done = false, launched = 0, failures = 0, timer = null, overall = null;
@@ -2249,7 +2249,7 @@ async function _doUpdateGameState(incomingState = null) {
                     console.log(`[play.js] Hedged wake-up state fetch failed (${err.message}). Retrying immediately.`);
                     _rl('wake-retry');
                     window._wakeRetryCount = (window._wakeRetryCount || 0) + 1;
-                    if (window._wakeRetryCount <= 6) {
+                    if (window._wakeRetryCount <= 3) {
                         setTimeout(() => {
                             if (document.hidden || !isOnPlayPage()) return;
                             if (window._activeStateFetchController) {
@@ -2261,7 +2261,7 @@ async function _doUpdateGameState(incomingState = null) {
                             window._isWakeUpFetch = true;
                             lastStateFetchTime = 0;
                             updateGameState();
-                        }, 300);
+                        }, 1500);
                     }
                     return;
                 }
