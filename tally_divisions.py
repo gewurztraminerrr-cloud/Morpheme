@@ -158,10 +158,16 @@ def _is_legit_word(w: str) -> bool:
     except Exception:
         return True
 
+_STATS_LAST_CHECK = 0.0
+
 def get_word_stats() -> dict:
-    """Thread-safe read of word_stats.json with mtime caching."""
-    global _STATS_CACHE, _STATS_MTIME, _STATS_MAX_BY_LEN
+    """Thread-safe read of word_stats.json with mtime caching (stat throttled to 1s)."""
+    global _STATS_CACHE, _STATS_MTIME, _STATS_MAX_BY_LEN, _STATS_LAST_CHECK
     try:
+        now = time.time()
+        if _STATS_CACHE and (now - _STATS_LAST_CHECK) < 1.0:
+            return _STATS_CACHE
+        _STATS_LAST_CHECK = now
         if not os.path.exists(STATS_PATH):
             return {}
         mtime = os.path.getmtime(STATS_PATH)
@@ -278,11 +284,16 @@ def rebuild_word_stats_from_db(db_path: str = None) -> int:
 # Configuration storage & retrieval
 _CONFIG_CACHE = None
 _CONFIG_MTIME = 0
+_CONFIG_LAST_CHECK = 0.0
 
 def get_tally_config() -> dict:
-    """Get the current configuration for tally difficulty and thresholds."""
-    global _CONFIG_CACHE, _CONFIG_MTIME
+    """Get the current configuration for tally difficulty and thresholds (stat throttled to 1s)."""
+    global _CONFIG_CACHE, _CONFIG_MTIME, _CONFIG_LAST_CHECK
     try:
+        now = time.time()
+        if _CONFIG_CACHE is not None and (now - _CONFIG_LAST_CHECK) < 1.0:
+            return _CONFIG_CACHE
+        _CONFIG_LAST_CHECK = now
         if not os.path.exists(CONFIG_PATH):
             with open(CONFIG_PATH, 'w') as f:
                 json.dump(DEFAULT_CONFIG, f, indent=2)

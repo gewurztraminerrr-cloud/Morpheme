@@ -1234,8 +1234,18 @@ def seed_pregenerated_cache_bg():
         for dims, dict_name, wc_range, fmt, min_l, diff, use_aw in common_configs:
             try:
                 p_key = serialize_param_key(dims, None, wc_range, dict_name, fmt, min_l, diff, use_added_words=use_aw)
+                existing_cnt = 0
+                try:
+                    with get_db() as conn:
+                        row = conn.execute("SELECT COUNT(*) FROM pregenerated_boards WHERE param_key = ?;", (p_key,)).fetchone()
+                        if row:
+                            existing_cnt = row[0]
+                except Exception:
+                    pass
+                if existing_cnt >= 2:
+                    continue
                 refill_board_cache_bg(bg, p_key, target_count=2)
-                time.sleep(5.0)  # Paced delay between seeding configs
+                time.sleep(10.0)  # Paced delay between seeding configs
             except Exception as e:
                 print(f"[SeedBootstrapper] Error seeding {dims}: {e}")
     import threading

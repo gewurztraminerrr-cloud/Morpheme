@@ -6808,15 +6808,15 @@ def touch_user_last_visited(user_id):
             print(f"[LastVisited] Error touching last_visited for user {user_id}: {e}")
 
 _PROFILE_CACHE = {}
-_PROFILE_CACHE_TTL = 30.0  # 30s cache TTL for heavy full profile calculations
+_PROFILE_CACHE_TTL = 120.0  # 120s cache TTL for heavy full profile calculations
 
 @app.route('/api/profile/mini/<username>', methods=['GET'])
 def get_mini_profile(username):
-    """Mini profile endpoint returning canonical public profile data."""
-    return get_public_profile(username)
+    """Mini profile endpoint returning canonical public profile data (skips synchronous DB presence writes)."""
+    return get_public_profile(username, skip_presence_writes=True)
 
 @app.route('/api/profile/<username>', methods=['GET'])
-def get_public_profile(username):
+def get_public_profile(username, skip_presence_writes=False):
     period = request.args.get('period', 'all').lower()
     cache_key = (username.lower(), period)
     now_ts = time.time()
@@ -6832,7 +6832,7 @@ def get_public_profile(username):
             }
             return jsonify(cached_data)
 
-    if 'user_id' in session:
+    if 'user_id' in session and not skip_presence_writes:
         room_manager.update_presence(session['user_id'])
         touch_user_last_visited(session['user_id'])
         track_daily_login(session['user_id'], username=session.get('username'), is_guest=session.get('is_guest'))
@@ -12059,6 +12059,8 @@ def get_word_dictionaries(word: str) -> list:
         _WORD_DICTS_CACHE[w_upper] = res
     return res
 
+_DEF_RESPONSE_CACHE = {}
+
 @app.route('/api/definition', methods=['GET'])
 def get_definition():
     word = request.args.get('word', '').upper()
@@ -12081,12 +12083,20 @@ def get_definition():
             resp.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
             return resp
 
-    definition, pronunciation = lookup_word_definition_and_pronunciation(word)
-    image_url = lookup_definition_image(word)
+    cached_static = _DEF_RESPONSE_CACHE.get(word)
+    if cached_static is not None:
+        definition, pronunciation, image_url, is_noun, wiki_url, wiki_title, lists = cached_static
+    else:
+        definition, pronunciation = lookup_word_definition_and_pronunciation(word)
+        image_url = lookup_definition_image(word)
+        is_noun, wiki_url, wiki_title = check_is_noun_and_get_wiki(word, definition)
+        lists = get_word_dictionaries(word)
+        if len(_DEF_RESPONSE_CACHE) >= 20000:
+            _DEF_RESPONSE_CACHE.clear()
+        _DEF_RESPONSE_CACHE[word] = (definition, pronunciation, image_url, is_noun, wiki_url, wiki_title, lists)
+
     import tally_divisions as td
     div_info = td.get_word_division_info(word)
-    is_noun, wiki_url, wiki_title = check_is_noun_and_get_wiki(word, definition)
-    lists = get_word_dictionaries(word)
 
     resp = jsonify({
         'word': word, 
@@ -19367,14 +19377,15 @@ if __name__ == '__main__':
             app,
             host='0.0.0.0',
             port=5001,
-            threads=64,
-            connection_limit=300,
-            channel_timeout=60,
+            threads=32,
+            connection_limit=500,
+            channel_timeout=30,
             cleanup_interval=10,
-            backlog=256
+            backlog=512,
+            asyncore_use_poll=True
         )
     except Exception as e:
         print(f"Server startup error: {e}. Attempting fallback...")
         from waitress import serve
-        serve(app, host='0.0.0.0', port=5001, threads=16, connection_limit=200, channel_timeout=20)
+        serve(app, host='0.0.0.0', port=5001, threads=16, connection_limit=200, channel_timeout=20, asyncore_use_poll=True)
 
