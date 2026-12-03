@@ -160,6 +160,7 @@ LETTER_FREQ_SPARSE = [
 # Pre-generated board cache state
 ACTIVE_REFILLS = set()
 ACTIVE_REFILLS_LOCK = threading.Lock()
+_BOARD_GEN_SERIAL_LOCK = threading.Lock()
 
 # Bump this version whenever the solver logic changes in a way that affects
 # board word lists (e.g. AW inclusion, trie changes). This automatically
@@ -993,11 +994,17 @@ def refill_board_cache_bg(generator_instance, param_key_str, target_count=3):
                 potential_dict_words = [w for w in dictionary_set if len(w) == bw_len and not w.upper().endswith(('ING', 'INGS')) and 'ING' not in w.upper()]
                 bonus_word = random.choice(potential_dict_words) if potential_dict_words else None
 
-                # Generate a single board using backend logic
+                # Generate a single board using backend logic (never compete with a live room generation)
                 use_aw_val = bool(params.get('use_added_words', False))
-                res = generator_instance._generate_board_internal(
-                    dimensions, bonus_word, word_count_range, dictionary, board_format, min_word_length, difficulty, is_emergency=False, timeout=60, use_added_words=use_aw_val, mark_used=False
-                )
+                if not _BOARD_GEN_SERIAL_LOCK.acquire(blocking=False):
+                    time.sleep(10.0)
+                    continue
+                try:
+                    res = generator_instance._generate_board_internal(
+                        dimensions, bonus_word, word_count_range, dictionary, board_format, min_word_length, difficulty, is_emergency=False, timeout=60, use_added_words=use_aw_val, mark_used=False
+                    )
+                finally:
+                    _BOARD_GEN_SERIAL_LOCK.release()
                 
                 board, all_words, bonus_cell, board_format_ret, all_words_dict, ratio, final_bonus_word = res
                 bonus_cell = _sanitize_special_tiles_for_format(board, board_format_ret, bonus_cell)
@@ -6679,6 +6686,7 @@ class BoardGenerator:
                             dfs_no_path(fi, ri, ci, 1, "", trie_root, False, False)
                         else:
                             dfs(fi, ri, ci, 1, "", trie_root, [], False, False)
+                    time.sleep(0.001)  # Micro-yield GIL per row so Waitress HTTP threads never starve
         except Exception as e:
             print(f"[Solver] CRITICAL ERROR: {e}")
             

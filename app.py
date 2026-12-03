@@ -8721,6 +8721,8 @@ def _build_unscramble_payload(room, username):
     }
 
 
+_USER_EXISTS_CACHE = {}
+
 def get_room_state_dict(room_id, uid=None, is_bg_poll=False):
     in_req = has_request_context()
     if uid is None and in_req:
@@ -8760,12 +8762,22 @@ def get_room_state_dict(room_id, uid=None, is_bg_poll=False):
                         'ban_reason': ban_reason
                     }), 403)
 
-            # Verify registered user account still exists in database
+            # Verify registered user account still exists in database (cached 60s to avoid per-poll SQLite opens)
             if in_req and not session.get('is_guest'):
-                conn_v = sqlite3.connect(DB_PATH, timeout=5)
-                user_exists = conn_v.execute("SELECT id FROM users WHERE id = ?", (uid,)).fetchone()
-                conn_v.close()
+                now_ux = time.time()
+                cached_ux = _USER_EXISTS_CACHE.get(uid)
+                if cached_ux and (now_ux - cached_ux) < 60.0:
+                    user_exists = True
+                else:
+                    conn_v = sqlite3.connect(DB_PATH, timeout=5)
+                    user_exists = bool(conn_v.execute("SELECT id FROM users WHERE id = ?", (uid,)).fetchone())
+                    conn_v.close()
+                    if user_exists:
+                        if len(_USER_EXISTS_CACHE) > 5000:
+                            _USER_EXISTS_CACHE.clear()
+                        _USER_EXISTS_CACHE[uid] = now_ux
                 if not user_exists:
+                    _USER_EXISTS_CACHE.pop(uid, None)
                     room.remove_player(uid, force=True)
                     session.clear()
                     return None, (jsonify({'error': 'Your account has been deleted or permanently banned.', 'banned': True, 'is_banned': True, 'evicted': True}), 403)
