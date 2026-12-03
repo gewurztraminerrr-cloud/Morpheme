@@ -7635,10 +7635,6 @@ function displayAllWords(allWords, bonusWord, targetUserWords = [], allFoundWord
     } else if (currentOrder === 'point_value') {
         // Point Value sort (Highest total points first, then longer words, then alphabetical)
         filteredWords.sort((a, b) => {
-            // Secret bonus word priority (if present)
-            if (a.isBonus && !b.isBonus) return -1;
-            if (!a.isBonus && b.isBonus) return 1;
-
             const ptsA = Number(a.totalPts) || 0;
             const ptsB = Number(b.totalPts) || 0;
             if (ptsB !== ptsA) {
