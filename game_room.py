@@ -10457,15 +10457,15 @@ class RoomManager:
         room = self.get_room(room_id)
         if not room:
             return None
+        from board_generator import pop_any_cached_board, pop_compatible_cached_board
+        from word_validator import word_validator
+
         with room._state_lock:
-            from board_generator import pop_any_cached_board, pop_compatible_cached_board
-            from word_validator import word_validator
-            
             # IMMUTABLE ACTIVE GUARD: Never touch room if already active
             if room.state == 'active':
                 return room
 
-            # Handle subanagrams mode
+            # Handle subanagrams mode (fast <5ms)
             if room.game_type == 'subanagrams':
                 from subanagrams_generator import generate_subanagrams_board_and_words
                 sp = SpinnerSet.generate_subanagrams_params()
@@ -10501,7 +10501,7 @@ class RoomManager:
                     room.state = 'active'
                     return room
 
-            # Pop from cached board pool or emergency fallback matching room parameters
+            # Snapshot room parameters under lock, then release lock before any DB/board-gen work
             sp_target = room.spinner_params or getattr(room, 'frozen_revealed_params', None) or {}
             d_target = sp_target.get('dictionary', 'NWL')
             use_aw_target = sp_target.get('use_added_words', False) or ('+ AW' in str(d_target).upper())
@@ -10534,16 +10534,27 @@ class RoomManager:
                 if 'use_added_words' in room.initial_solo_params:
                     use_aw_target = room.initial_solo_params['use_added_words']
 
-            pre = pop_compatible_cached_board(
-                room.board_dimensions, d_target, fmt_target, m_len_target, use_aw_target, word_count_range=wc_target, difficulty=diff_target
+        # OUTSIDE _state_lock: pop cached board (with relaxed fallbacks) or generate emergency board
+        pre = pop_compatible_cached_board(
+            room.board_dimensions, d_target, fmt_target, m_len_target, use_aw_target, word_count_range=wc_target, difficulty=diff_target
+        )
+        if not pre:
+            pre = pop_any_cached_board(room.board_dimensions, min_word_length=m_len_target, target_format=fmt_target, dictionary=d_target, use_added_words=use_aw_target, word_count_range=wc_target, difficulty=diff_target)
+        if not pre:
+            pre = pop_any_cached_board(room.board_dimensions, min_word_length=m_len_target, target_format=fmt_target, dictionary=d_target, use_added_words=use_aw_target, difficulty=diff_target)
+        if not pre:
+            pre = pop_any_cached_board(room.board_dimensions, min_word_length=m_len_target, target_format=fmt_target, dictionary=d_target, use_added_words=use_aw_target)
+        if not pre:
+            pre = pop_any_cached_board(room.board_dimensions, min_word_length=m_len_target)
+        if not pre:
+            pre = get_emergency_fallback_board(
+                room.board_dimensions, fmt_target, room.time_limit,
+                dictionary=d_target, use_added_words=use_aw_target, target_range=wc_target, min_word_length=m_len_target, difficulty=diff_target
             )
-            if not pre:
-                pre = pop_any_cached_board(room.board_dimensions, min_word_length=m_len_target, target_format=fmt_target, dictionary=d_target, use_added_words=use_aw_target, word_count_range=wc_target, difficulty=diff_target)
-            if not pre:
-                pre = get_emergency_fallback_board(
-                    room.board_dimensions, fmt_target, room.time_limit,
-                    dictionary=d_target, use_added_words=use_aw_target, target_range=wc_target, min_word_length=m_len_target, difficulty=diff_target
-                )
+
+        with room._state_lock:
+            if room.state == 'active':
+                return room
             if pre:
                 if len(pre) >= 9:
                     r_board, r_words, r_bonus_c, r_fmt, r_dict, r_ratio, r_bonus_word, _, r_params = pre
