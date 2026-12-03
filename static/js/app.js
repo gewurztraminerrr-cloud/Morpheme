@@ -608,7 +608,7 @@ async function validateSingleInstance() {
                 console.info('[app.js] Instance validation passed (no duplicate found).');
                 resolve(true); 
             }
-        }, 800); 
+        }, 150); 
     });
 }
 
@@ -669,8 +669,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     setupContactForm(); // Initialize contact form listeners
     setupFirstInteractionMusic(); // Ensure immediate audio unlock on first user gesture
     if (typeof handleLobbyMusicState === 'function') handleLobbyMusicState();
-    if (window.loadFAQUserCounts) window.loadFAQUserCounts();
-    if (window.loadFAQDictionaryStats) window.loadFAQDictionaryStats();
+    setTimeout(() => {
+        if (window.loadFAQUserCounts) window.loadFAQUserCounts();
+        if (window.loadFAQDictionaryStats) window.loadFAQDictionaryStats();
+    }, 2500);
     if (typeof loadCurrentUserConfigRatings === 'function') {
         try { loadCurrentUserConfigRatings(); } catch (_) {}
     }
