@@ -9803,7 +9803,13 @@ class RoomManager:
                         _bg = self.board_generator
                         _is_heal_aw = bool(getattr(room, 'use_added_words', False)) or ('+ AW' in str(getattr(room, 'current_dictionary', '')).upper())
                         _heal_dict = 'CSW' if 'CSW' in str(room.current_dictionary).upper() else 'NWL'
-                        solved_dict = _bg._solve_board(room.board, dictionary=_heal_dict, min_word_length=display_min, use_added_words=_is_heal_aw)
+                        room._state_lock.release()
+                        try:
+                            solved_dict = _bg._solve_board(room.board, dictionary=_heal_dict, min_word_length=display_min, use_added_words=_is_heal_aw)
+                        finally:
+                            room._state_lock.acquire()
+                        if room.state == 'active':
+                            return False
                         if solved_dict:
                             room.all_words_paths = {w: p for w, p in solved_dict.items() if len(w) >= display_min}
                             room.all_words = set(room.all_words_paths.keys())
@@ -9824,13 +9830,24 @@ class RoomManager:
                         target_announced_wc = '300-400'
                     if target_announced_wc and not is_board_count_valid(len(room.all_words), target_announced_wc):
                         print(f"[RoomManager] CRITICAL WARNING: Active board word count {len(room.all_words)} violates announced range {target_announced_wc} for {room_id}! Healing...")
-                        h_fallback = get_emergency_fallback_board(
-                            room.board_dimensions, room.current_board_format, room.time_limit,
-                            dictionary=room.current_dictionary,
-                            use_added_words=getattr(room, 'use_added_words', False),
-                            target_range=target_announced_wc,
-                            min_word_length=display_min
-                        )
+                        _h_dims = room.board_dimensions
+                        _h_fmt = room.current_board_format
+                        _h_tl = room.time_limit
+                        _h_dict = room.current_dictionary
+                        _h_aw = getattr(room, 'use_added_words', False)
+                        room._state_lock.release()
+                        try:
+                            h_fallback = get_emergency_fallback_board(
+                                _h_dims, _h_fmt, _h_tl,
+                                dictionary=_h_dict,
+                                use_added_words=_h_aw,
+                                target_range=target_announced_wc,
+                                min_word_length=display_min
+                            )
+                        finally:
+                            room._state_lock.acquire()
+                        if room.state == 'active':
+                            return False
                         if h_fallback and len(h_fallback) >= 8:
                             h_b, h_w, h_c, h_f, h_p, h_r, h_bw = h_fallback[:7]
                             h_words_filt = [w for w in h_w if len(w) >= display_min]
@@ -9853,17 +9870,27 @@ class RoomManager:
                         if is_24h_room and not (300 <= len(room.all_words) <= 399):
                             try:
                                 print(f"[RoomManager] Emergency fallback could not hit 300-400 for 24h room {room_id}. Running synchronous generator...")
-                                _sync_24h = self.board_generator.generate_board(
-                                    dimensions=room.board_dimensions,
-                                    bonus_word=getattr(room, 'bonus_word', None) or 'PLANETS',
-                                    word_count_range='300-400',
-                                    dictionary=room.current_dictionary,
-                                    board_format='Valued Letters',
-                                    min_word_length=display_min,
-                                    difficulty=room.current_difficulty or "Medium",
-                                    timeout=15.0,
-                                    use_added_words=False
-                                )
+                                _s_dims = room.board_dimensions
+                                _s_bw = getattr(room, 'bonus_word', None) or 'PLANETS'
+                                _s_dict = room.current_dictionary
+                                _s_diff = room.current_difficulty or "Medium"
+                                room._state_lock.release()
+                                try:
+                                    _sync_24h = self.board_generator.generate_board(
+                                        dimensions=_s_dims,
+                                        bonus_word=_s_bw,
+                                        word_count_range='300-400',
+                                        dictionary=_s_dict,
+                                        board_format='Valued Letters',
+                                        min_word_length=display_min,
+                                        difficulty=_s_diff,
+                                        timeout=15.0,
+                                        use_added_words=False
+                                    )
+                                finally:
+                                    room._state_lock.acquire()
+                                if room.state == 'active':
+                                    return False
                                 if _sync_24h and len(_sync_24h) >= 7:
                                     sb, sw, sc, sf, sp, sr, sbw = _sync_24h[:7]
                                     sw_filt = [w for w in sw if len(w) >= display_min]
