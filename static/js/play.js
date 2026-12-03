@@ -2522,6 +2522,10 @@ async function _doUpdateGameState(incomingState = null) {
         // LOADING STATE: Room was just created and board is being generated async
         if (state.state === 'loading') {
             console.log('[play.js] Room is in loading state. Showing loading indicator and fast-polling...');
+            window._isEnteringRoom = false;
+            if (typeof window.hideLoadingOverlay === 'function') {
+                window.hideLoadingOverlay(true);
+            }
             const timerLabel = document.querySelector('.timer-label');
             if (timerLabel && timerLabel.textContent !== "Next Round:") timerLabel.textContent = 'Next Round:';
             setTimerWaitingState(true);
