@@ -291,7 +291,7 @@ window.showTool = function(toolId) {
     }
     const fullTitle = tabTitle ? `Tools - ${tabTitle}` : 'Tools';
     const descEl = content ? content.querySelector(`#tool-${toolId} .tool-header p`) : null;
-    const toolDesc = descEl ? descEl.textContent.trim() : (window.TITLE_HELP_DESCRIPTIONS ? window.TITLE_HELP_DESCRIPTIONS[fullTitle] : '');
+    const toolDesc = (window.TITLE_HELP_DESCRIPTIONS && window.TITLE_HELP_DESCRIPTIONS[fullTitle]) ? window.TITLE_HELP_DESCRIPTIONS[fullTitle] : (descEl ? descEl.textContent.trim() : '');
     if (typeof window.updatePageTitleWithHelp === 'function') {
         window.updatePageTitleWithHelp('page-tools', fullTitle, toolDesc);
     } else if (titleHeader) {

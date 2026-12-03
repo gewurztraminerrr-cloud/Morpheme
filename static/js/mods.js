@@ -1598,7 +1598,7 @@ window.showModTab = function(tabId) {
     if (typeof window.updatePageTitleWithHelp === 'function') {
         const targetSel = (tabId === 'access') ? '#mod-tab-access .tool-header p' : null;
         const descEl = content ? content.querySelector(`#mod-tab-${tabId} .tool-header p`) : null;
-        const modDesc = descEl ? descEl.textContent.trim() : (window.TITLE_HELP_DESCRIPTIONS ? window.TITLE_HELP_DESCRIPTIONS[fullTitle] : '');
+        const modDesc = (window.TITLE_HELP_DESCRIPTIONS && window.TITLE_HELP_DESCRIPTIONS[fullTitle]) ? window.TITLE_HELP_DESCRIPTIONS[fullTitle] : (descEl ? descEl.textContent.trim() : '');
         window.updatePageTitleWithHelp('page-mods', fullTitle, modDesc, targetSel);
     } else if (titleHeader) {
         titleHeader.innerHTML = `<span class="page-title-text">${fullTitle}</span> <button class="title-help-btn" type="button" data-title="${fullTitle}">?</button>`;
