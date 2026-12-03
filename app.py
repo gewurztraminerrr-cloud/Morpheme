@@ -19369,18 +19369,29 @@ def memory_trim_bg():
     if not sys.platform.startswith('linux'):
         return
     def _trim():
-        import time, ctypes, gc
+        import time, ctypes, gc, collections
         try:
             libc = ctypes.CDLL('libc.so.6')
         except Exception as e:
             print(f"[MemTrim] libc unavailable: {e}")
             return
+        _ticks = 0
         while True:
             time.sleep(45)
+            _ticks += 1
             try:
                 libc.malloc_trim(0)
             except Exception as e:
                 print(f"[MemTrim] error: {e}")
+            # Every ~15 min log RSS + the most numerous object types, to locate memory growth
+            if _ticks % 20 == 0:
+                try:
+                    with open('/proc/self/statm') as _f:
+                        _rss_mb = int(_f.read().split()[1]) * 4096 / 1e6
+                    _cnt = collections.Counter(type(o).__name__ for o in gc.get_objects())
+                    print(f"[MemDiag] rss={_rss_mb:.0f}MB top_types={_cnt.most_common(10)}")
+                except Exception as e:
+                    print(f"[MemDiag] error: {e}")
     threading.Thread(target=_trim, daemon=True).start()
 
 try:
