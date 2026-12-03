@@ -2071,7 +2071,7 @@ function _flushResumeLog(reason) {
 
 // Hedged fetch: on wake-up, launch staggered parallel requests so that if one socket/stream hangs,
 // a fresh parallel request answers immediately. Whichever request resolves first wins.
-function hedgedFetchRoomState(urlBuilder, staggerMs = 300, maxParallel = 3, overallMs = 5000, perAttemptMs = 2500) {
+function hedgedFetchRoomState(urlBuilder, staggerMs = 400, maxParallel = 3, overallMs = 10000, perAttemptMs = 8000) {
     return new Promise((resolve, reject) => {
         const controllers = [];
         let done = false, launched = 0, failures = 0, timer = null, overall = null;
@@ -2126,7 +2126,7 @@ function hedgedFetchRoomState(urlBuilder, staggerMs = 300, maxParallel = 3, over
 }
 
 // Dedicated helper to fetch room state with timeout, allowing rapid recovery from dead socket connections
-async function fetchRoomStateWithTimeout(url, options = {}, timeoutMs = 2500) {
+async function fetchRoomStateWithTimeout(url, options = {}, timeoutMs = 8000) {
     if (window._activeStateFetchController) {
         try {
             window._activeStateFetchController.abort();
@@ -2242,7 +2242,7 @@ async function _doUpdateGameState(incomingState = null) {
             for (let attempt = 0; attempt < 2; attempt++) {
                 try {
                     tBefore = Date.now() / 1000;
-                    const timeoutLimit = 2500;
+                    const timeoutLimit = 8000;
                     response = await fetchRoomStateWithTimeout(`/api/room/${roomId}/state?_t=${Date.now()}${wakeParam}`, { cache: 'no-store' }, timeoutLimit);
                     if (response && response.ok) break;
                 } catch (err) {
