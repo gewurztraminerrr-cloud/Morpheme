@@ -2193,16 +2193,19 @@ async function loadRatingConfigs() {
                         </div>
 
                         <!-- Row 3: Toggle Switch with Transfer Status -->
-                        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.73rem; padding-left: 24px; padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, 0.06); gap: 6px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.73rem; padding-left: 24px; padding-top: 4px; border-top: 1px solid rgba(128, 128, 128, 0.18); gap: 6px;">
                             <span style="color: ${isUnratedActive ? '#10b981' : 'var(--text-secondary)'}; font-weight: 600; line-height: 1.25;">
                                 ${isUnratedActive ? '⚡ 10-Round Zero-Change Equilibrium Est.' : 'Start at 1200'}
                             </span>
-                            <label class="mod-toggle-switch" style="position: relative; display: inline-block; width: 34px; height: 18px; flex-shrink: 0; margin: 0; cursor: ${isRoot ? 'pointer' : 'not-allowed'}; opacity: ${isRoot ? '1' : '0.45'};" title="${switchTitle}">
-                                <input type="checkbox" class="mod-policy-toggle-input" data-key="${c.key}" ${isUnratedActive ? 'checked' : ''} ${!isRoot ? 'disabled' : ''} onchange="window.toggleSingleRatingPolicy && window.toggleSingleRatingPolicy('${c.key}', this.checked); event.stopPropagation();" style="opacity: 0; width: 0; height: 0; margin: 0; position: absolute;">
-                                <span class="mod-toggle-slider" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 18px; transition: all .2s ease; background-color: ${isUnratedActive ? '#10b981' : 'rgba(255,255,255,0.2)'}; border: 1px solid ${isUnratedActive ? '#059669' : 'rgba(255,255,255,0.3)'};">
-                                    <span style="position: absolute; content: ''; height: 12px; width: 12px; left: 2px; bottom: 2px; background-color: #ffffff; border-radius: 50%; transition: all .2s ease; transform: ${isUnratedActive ? 'translateX(16px)' : 'translateX(0px)'}; box-shadow: 0 1px 3px rgba(0,0,0,0.5);"></span>
-                                </span>
-                            </label>
+                            <div style="display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                                <span style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.5px; color: ${isUnratedActive ? '#10b981' : '#64748b'};">${isUnratedActive ? 'ON' : 'OFF'}</span>
+                                <label class="mod-toggle-switch" style="position: relative; display: inline-block; width: 38px; height: 20px; flex-shrink: 0; margin: 0; cursor: ${isRoot ? 'pointer' : 'not-allowed'}; opacity: ${isRoot ? '1' : '0.45'};" title="${switchTitle}">
+                                    <input type="checkbox" class="mod-policy-toggle-input" data-key="${c.key}" ${isUnratedActive ? 'checked' : ''} ${!isRoot ? 'disabled' : ''} onchange="window.toggleSingleRatingPolicy && window.toggleSingleRatingPolicy('${c.key}', this.checked); event.stopPropagation();" style="opacity: 0; width: 0; height: 0; margin: 0; position: absolute;">
+                                    <span class="mod-toggle-slider" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 20px; transition: all .2s ease; background-color: ${isUnratedActive ? '#10b981' : '#64748b'}; border: 1px solid ${isUnratedActive ? '#059669' : '#475569'}; box-shadow: inset 0 1px 2px rgba(0,0,0,0.25);">
+                                        <span style="position: absolute; content: ''; height: 14px; width: 14px; left: 2px; top: 2px; background-color: #ffffff; border-radius: 50%; transition: all .2s ease; transform: ${isUnratedActive ? 'translateX(18px)' : 'translateX(0px)'}; box-shadow: 0 1px 3px rgba(0,0,0,0.45);"></span>
+                                    </span>
+                                </label>
+                            </div>
                         </div>
                     </div>
                 `;
