@@ -2473,6 +2473,7 @@ class GameRoom:
                 self._spinner_params_locked = False
                 self.frozen_revealed_params = None
                 self._did_050_fallback_rescue = False
+                self._did_6x8_fallback_rescue = False
                 self._fallback_at_50s_done = False
                 self.easy_fallback_applied = False
                 print(f"[TRANSITION] Room {self.room_id}: ACTIVE -> INTERMISSION (Time: {self.intermission_start_time}, Elapsed: {now - self.round_start_time})")
@@ -9050,11 +9051,16 @@ class RoomManager:
                             room.board_dimensions, min_word_length=m_len, target_format=fmt_val,
                             dictionary=dict_val, use_added_words=use_aw_val
                         )
-                    # Only fall back to unconstrained pop if difficulty and format were random/flexible
-                    if not candidate and (not sp_diff or str(sp_diff).lower() == 'random') and (not fmt_val or str(fmt_val).lower() == 'normal'):
+                    # Always fall back to unconstrained cache pop at 0:00 before ever stalling on live emergency gen
+                    _used_any_cache_fallback = False
+                    if not candidate:
                         candidate = pop_any_cached_board(room.board_dimensions, min_word_length=m_len)
-                    if not candidate and (not sp_diff or str(sp_diff).lower() == 'random') and (not fmt_val or str(fmt_val).lower() == 'normal'):
+                        if candidate:
+                            _used_any_cache_fallback = True
+                    if not candidate:
                         candidate = pop_any_cached_board(room.board_dimensions, allow_any_min_len=True)
+                        if candidate:
+                            _used_any_cache_fallback = True
                     _emerg_calls = 0
                     if not candidate:
                         print(f"[start_next_round] Cache miss for {room_id}. Generating instant emergency fallback board for format '{fmt_val}', diff '{sp_diff}'.")
@@ -9084,7 +9090,7 @@ class RoomManager:
                             if _cand_d_lbl != SpinnerSet.strip_difficulty_pct(sp_diff):
                                 is_diff_mismatch = True
 
-                        if (is_fmt_mismatch or is_diff_mismatch) and _emerg_calls < 2:
+                        if (is_fmt_mismatch or is_diff_mismatch) and _emerg_calls < 2 and not _used_any_cache_fallback:
                             _emerg_calls += 1
                             print(f"[start_next_round] Compliance mismatch (candidate fmt={_ff} vs spun={fmt_val}, diff_mismatch={is_diff_mismatch}). Regenerating exact compliant board...")
                             candidate = get_emergency_fallback_board(
@@ -9107,7 +9113,7 @@ class RoomManager:
                         _fp_filtered = {w: p for w, p in (_fp or {}).items() if w in _fw_filtered}
                         
                         # Strict word count compliance: candidate MUST match target_range if provided
-                        if target_range and not is_board_count_valid(len(_fw_filtered), target_range) and _emerg_calls < 2:
+                        if target_range and not is_board_count_valid(len(_fw_filtered), target_range) and _emerg_calls < 2 and not _used_any_cache_fallback:
                             _emerg_calls += 1
                             print(f"[start_next_round] Word count mismatch (candidate {len(_fw_filtered)} not in {target_range}). Regenerating...")
                             candidate = get_emergency_fallback_board(
