@@ -7949,7 +7949,7 @@ class RoomManager:
                     if not cached_res:
                         any_cand = pop_any_cached_board(room.board_dimensions, min_word_length=search_min)
                         if not any_cand:
-                            any_cand = pop_any_cached_board(room.board_dimensions)
+                            any_cand = pop_any_cached_board(room.board_dimensions, allow_any_min_len=True)
                         if any_cand:
                             _fb, _fw, _fc, _ff, _fp, _fr, _fbw, _fparams = any_cand
                             _ctr = _fparams.get('word_count_range') if _fparams else None
@@ -9054,7 +9054,7 @@ class RoomManager:
                     if not candidate and (not sp_diff or str(sp_diff).lower() == 'random') and (not fmt_val or str(fmt_val).lower() == 'normal'):
                         candidate = pop_any_cached_board(room.board_dimensions, min_word_length=m_len)
                     if not candidate and (not sp_diff or str(sp_diff).lower() == 'random') and (not fmt_val or str(fmt_val).lower() == 'normal'):
-                        candidate = pop_any_cached_board(room.board_dimensions)
+                        candidate = pop_any_cached_board(room.board_dimensions, allow_any_min_len=True)
                     _emerg_calls = 0
                     if not candidate:
                         print(f"[start_next_round] Cache miss for {room_id}. Generating instant emergency fallback board for format '{fmt_val}', diff '{sp_diff}'.")

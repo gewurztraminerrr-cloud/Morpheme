@@ -341,7 +341,7 @@ def mark_board_hash_used(board_hash, conn=None):
         return True
 
 
-def pop_any_cached_board(dimensions, min_word_length=3, target_format=None, exclude_format=None, dictionary=None, use_added_words=None, word_count_range=None, difficulty=None, allow_format_relaxation=False):
+def pop_any_cached_board(dimensions, min_word_length=3, target_format=None, exclude_format=None, dictionary=None, use_added_words=None, word_count_range=None, difficulty=None, allow_format_relaxation=False, allow_any_min_len=False):
     if isinstance(dimensions, (tuple, list)):
         if len(dimensions) == 3:
             dimensions = f"{dimensions[0]}x{dimensions[1]}x{dimensions[2]}"
@@ -385,8 +385,8 @@ def pop_any_cached_board(dimensions, min_word_length=3, target_format=None, excl
                 where_clauses = ["param_key LIKE ?"]
                 query_params = [f'%"dimensions": "{dimensions}"%']
 
-                # Minimum word length filter: NEVER relax min_word_length (keeps 5L as 5L)
-                if min_word_length is not None:
+                # Minimum word length filter: preserve min_word_length unless tier==4 with allow_any_min_len
+                if min_word_length is not None and not (tier == 4 and allow_any_min_len):
                     where_clauses.append("param_key LIKE ?")
                     query_params.append(f'%"min_word_length": {int(min_word_length)},%')
 
