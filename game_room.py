@@ -7874,11 +7874,15 @@ class RoomManager:
             if elapsed > 25.0 and not getattr(room, '_did_loading_rescue', False):
                 is_stuck_loading = True
                 
-        # 2. Intermission 15s remaining rescue (normal countdown rooms only)
-        # Disable intermission watchdog to prevent mid-intermission parameter changes.
-        # Fallback is handled cleanly at start_next_round transition (0s remaining).
+        # 2. Intermission 0:50 remaining rescue (10s elapsed in 60s intermission, before 0:45 reveal)
+        # Applies to ALL board dimensions (4x4, 4x6, 5x7, 6x8, 3x3x3) so if live gen hasn't finished
+        # by 0:50, we consult pregenerated boards (even for different params) before 0:45 reveal and 0:00 transition.
         is_stuck_intermission = False
-                    
+        if not is_daily and room.state == 'intermission' and not getattr(room, 'next_round_board', None) and not getattr(room, '_did_6x8_fallback_rescue', False):
+            inter_start = getattr(room, 'intermission_start_time', None)
+            if inter_start and (now - inter_start) >= 10.0:
+                is_stuck_intermission = True
+
         if is_stuck_loading or is_stuck_intermission:
             with room._state_lock:
                 # Re-verify conditions under lock
@@ -7891,235 +7895,146 @@ class RoomManager:
                     if room.next_round_board or getattr(room, '_did_6x8_fallback_rescue', False):
                         return
                     room._did_6x8_fallback_rescue = True
-                    print(f"[Rescue] Intermission 50s mark reached without board for {room.room_id}. Pulling cache/fallback instantly...")
-                
-                # --- PERFORM IMMEDIATE RESCUE ---
-                # Attempt to pop ANY pregenerated board from the database cache matching this dimension
-                from board_generator import pop_any_cached_board, BoardGenerator
-                bg = BoardGenerator()
-                
-                # Determine min_accept and target min_word_length
-                e_format = room.spinner_params.get('board_format', 'Normal') if room.spinner_params else 'Normal'
-                e_dict = room.spinner_params.get('dictionary', 'NWL') if room.spinner_params else 'NWL'
-                e_use_aw = room.spinner_params.get('use_added_words', False) if room.spinner_params else False
-                e_wc = room.spinner_params.get('word_count_range') if room.spinner_params else None
-                if not e_wc:
-                    e_wc = SpinnerSet._spin_word_count(e_dict, 6 if '6x8' in str(room.board_dimensions) else 3, 'Medium', room.board_dimensions, use_added_words=e_use_aw)
-                e_min_len = room.spinner_params.get('min_word_length') if room.spinner_params else None
-                e_diff = room.spinner_params.get('difficulty', 'Medium') if room.spinner_params else 'Medium'
-                try:
-                    search_min = int(e_min_len)
-                except:
-                    dims = str(room.board_dimensions).lower().replace(" ", "")
-                    search_min = 4 if '4x6' in dims else (5 if '5x7' in dims else (6 if '6x8' in dims or '3x3x3' in dims else 3))
-                
-                min_accept = 50
-                if e_wc:
-                    try:
-                        min_accept = int(str(e_wc).split('-')[0])
-                    except:
-                        if '50' in str(e_wc): min_accept = 50
-                        elif '100' in str(e_wc): min_accept = 100
-                        elif '200' in str(e_wc): min_accept = 200
-                        elif '300' in str(e_wc): min_accept = 300
-                        elif '400' in str(e_wc): min_accept = 400
-                        elif '500' in str(e_wc): min_accept = 500
-                if e_use_aw:
-                    min_accept = max(300, min_accept)
-                else:
-                    min_accept = max(50, min_accept)
+                    print(f"[Rescue] Intermission 0:50 mark reached without board for {room.room_id}. Consulting pregenerated cache/fallback...")
 
-                cached_res = None
-                for _ in range(10):
-                    from board_generator import pop_compatible_cached_board
-                    candidate = pop_compatible_cached_board(
-                        room.board_dimensions,
-                        e_dict,
-                        e_format,
-                        search_min,
-                        e_use_aw,
-                        bonus_word_len=room.spinner_params.get('bonus_word_length') if room.spinner_params else None
-                    )
-                    if not candidate:
-                        break
-                    _fb, _fw, _fc, _ff, _fp, _fr, _fbw, _fparams = candidate
-                    _fw_filtered = [w for w in _fw if len(w) >= search_min]
-                    if len(_fw_filtered) >= min_accept:
-                        # Found valid cached board! Pack as 9 elements
-                        _fw = _fw_filtered
-                        _fp = {w: p for w, p in _fp.items() if len(w) >= search_min}
-                        _ctr = _fparams.get('word_count_range') if _fparams else None
-                        cached_res = (_fb, _fw, _fc, _ff, _fp, _fr, _fbw, _ctr, _fparams)
-                        break
-                    else:
-                        print(f"[Rescue] Candidate cached board had only {len(_fw_filtered)} words of length >= {search_min} (needed {min_accept}). Discarding and retrying...")
-                
-                if not cached_res:
-                    print(f"[Rescue] Cache empty or no board met word count floor. Pulling emergency fallback board.")
-                    e_format = room.spinner_params.get('board_format', 'Normal') if room.spinner_params else 'Normal'
-                    e_dict = room.spinner_params.get('dictionary', 'NWL') if room.spinner_params else 'NWL'
-                    e_use_aw = room.spinner_params.get('use_added_words', False) if room.spinner_params else False
-                    e_wc = room.spinner_params.get('word_count_range') if room.spinner_params else None
+                sp_snap = dict(room.spinner_params) if room.spinner_params else {}
+                bw_len_snap = sp_snap.get('bonus_word_length')
+
+            def _run_rescue_bg():
+                try:
+                    from board_generator import pop_any_cached_board, pop_compatible_cached_board
+                    e_format = sp_snap.get('board_format', 'Normal')
+                    e_dict = sp_snap.get('dictionary', 'NWL')
+                    e_use_aw = sp_snap.get('use_added_words', False)
+                    e_wc = sp_snap.get('word_count_range')
                     if not e_wc:
                         e_wc = SpinnerSet._spin_word_count(e_dict, 6 if '6x8' in str(room.board_dimensions) else 3, 'Medium', room.board_dimensions, use_added_words=e_use_aw)
-                    e_min_len = room.spinner_params.get('min_word_length') if room.spinner_params else None
-                    e_diff = room.spinner_params.get('difficulty', 'Medium') if room.spinner_params else 'Medium'
-                    cached_res = get_emergency_fallback_board(
-                        room.board_dimensions, e_format, room.time_limit,
-                        dictionary=e_dict, use_added_words=e_use_aw, target_range=e_wc, min_word_length=e_min_len, difficulty=e_diff
-                    )
-                    
-                if cached_res:
+                    e_min_len = sp_snap.get('min_word_length')
+                    e_diff = sp_snap.get('difficulty', 'Medium')
+                    try:
+                        search_min = int(e_min_len)
+                    except Exception:
+                        dims = str(room.board_dimensions).lower().replace(" ", "")
+                        search_min = 4 if '4x6' in dims else (5 if '5x7' in dims else (6 if '6x8' in dims or '3x3x3' in dims else 3))
+
+                    min_accept = 50
+                    if e_wc:
+                        try:
+                            min_accept = int(str(e_wc).split('-')[0])
+                        except Exception:
+                            if '50' in str(e_wc): min_accept = 50
+                            elif '100' in str(e_wc): min_accept = 100
+                            elif '200' in str(e_wc): min_accept = 200
+                            elif '300' in str(e_wc): min_accept = 300
+                            elif '400' in str(e_wc): min_accept = 400
+                            elif '500' in str(e_wc): min_accept = 500
+                    min_accept = max(300, min_accept) if e_use_aw else max(50, min_accept)
+
+                    cached_res = None
+                    for _ in range(5):
+                        candidate = pop_compatible_cached_board(
+                            room.board_dimensions, e_dict, e_format, search_min, e_use_aw, bonus_word_len=bw_len_snap
+                        )
+                        if not candidate:
+                            break
+                        _fb, _fw, _fc, _ff, _fp, _fr, _fbw, _fparams = candidate
+                        _fw_filtered = [w for w in _fw if len(w) >= search_min]
+                        if len(_fw_filtered) >= min_accept:
+                            _fp = {w: p for w, p in _fp.items() if len(w) >= search_min}
+                            _ctr = _fparams.get('word_count_range') if _fparams else None
+                            cached_res = (_fb, _fw_filtered, _fc, _ff, _fp, _fr, _fbw, _ctr, _fparams)
+                            break
+
+                    # Consult pregenerated boards for ANY parameter set if compatible cache missed
+                    if not cached_res:
+                        any_cand = pop_any_cached_board(room.board_dimensions, min_word_length=search_min)
+                        if not any_cand:
+                            any_cand = pop_any_cached_board(room.board_dimensions)
+                        if any_cand:
+                            _fb, _fw, _fc, _ff, _fp, _fr, _fbw, _fparams = any_cand
+                            _ctr = _fparams.get('word_count_range') if _fparams else None
+                            cached_res = (_fb, _fw, _fc, _ff, _fp, _fr, _fbw, _ctr, _fparams)
+                            print(f"[Rescue] {room.room_id} fell back to pregenerated board from different params ({_ff}, {len(_fw)} words).")
+
+                    if not cached_res:
+                        print(f"[Rescue] Cache empty for {room.room_id}. Pulling emergency fallback board.")
+                        cached_res = get_emergency_fallback_board(
+                            room.board_dimensions, e_format, room.time_limit,
+                            dictionary=e_dict, use_added_words=e_use_aw, target_range=e_wc, min_word_length=e_min_len, difficulty=e_diff
+                        )
+
+                    if not cached_res:
+                        return
+
                     if len(cached_res) >= 9:
                         cboard, cwords, cbonus_cell, cfmt, cpaths, cratio, cbonus_word, ctr, cparams = cached_res
                     else:
                         cboard, cwords, cbonus_cell, cfmt, cpaths, cratio, cbonus_word, ctr = cached_res
                         cparams = {}
-                        
-                    print(f"[Rescue-Success] Found fallback board with {len(cwords)} words!")
-                    
-                    # Force apply parameters
+
                     cparams = dict(cparams) if cparams else {}
-                    dict_val = (room.spinner_params.get('dictionary') if room.spinner_params else None) or cparams.get('dictionary', 'NWL')
-                    use_aw_val = (room.spinner_params.get('use_added_words') if room.spinner_params else None) or cparams.get('use_added_words', False)
+                    dict_val = cparams.get('dictionary') or e_dict or 'NWL'
+                    use_aw_val = bool(cparams.get('use_added_words', False))
                     clean_d = str(dict_val).replace('+ AW', '').replace('+AW', '').strip()
-                    if use_aw_val:
-                        dict_val = f"{clean_d} + AW"
-                    else:
-                        dict_val = clean_d
-                        
+                    dict_val = f"{clean_d} + AW" if use_aw_val else clean_d
                     actual_wc = len(cwords)
-                    # AW boards use the same full scale — no '300-400' floor.
                     wc_label = self._get_factchecked_wc_range(actual_wc, use_added_words=use_aw_val, dictionary=dict_val)
 
-                    if not getattr(room, '_spinner_params_locked', False) and room.state != 'active':
-                        room.spinner_params['dictionary'] = dict_val
-                        room.spinner_params['difficulty'] = cparams.get('difficulty') or (room.spinner_params.get('difficulty') if room.spinner_params else 'Medium')
-                        room.spinner_params['word_count_range'] = wc_label
-                        room.spinner_params['board_format'] = cfmt or (room.spinner_params.get('board_format') if room.spinner_params else 'Normal')
-                        _res_min = cparams.get('min_word_length') or (room.spinner_params.get('min_word_length') if room.spinner_params else 3)
-                        if cwords:
-                            _act_min = min(len(w) for w in cwords)
-                            if _act_min > _res_min:
-                                _res_min = _act_min
-                        room.spinner_params['min_word_length'] = _res_min
-                        room.spinner_params['use_added_words'] = use_aw_val
-                        room.spinner_params['bonus_word_length'] = cparams.get('bonus_word_len', len(cbonus_word) if cbonus_word else 6)
-                        
-                        # Enforce sanitization
-                        room.spinner_params = SpinnerSet.sanitize_params(room.spinner_params, room.board_dimensions, room.time_limit >= 7200)
-
-                        room.next_spinner_params = dict(room.spinner_params)
-                        room.next_round_spinner_params = dict(room.spinner_params)
-                        room.spinner_params_generated = True
-                    room._reveal_sync_complete = True
-                    
-                    if is_stuck_loading:
-                        # For loading state, apply to current round directly and start game
-                        self._apply_kickstart_results(room.room_id, (cboard, cwords, cbonus_cell, cfmt, cpaths, cratio, cbonus_word), room.spinner_params['min_word_length'], room.time_limit >= 7200)
-                    else:
-                        # For intermission, stage for the next round transition
-                        room.next_round_board = cboard
-                        room.next_round_words = cwords
-                        room.next_round_word_paths = cpaths
-                        room.next_round_bonus_cell = cbonus_cell
-                        room.next_round_bonus = cbonus_word
-                        room.next_round_format = cfmt
-                        room.next_round_uniqueness = cratio
-                        room.next_round_total_words_count = len(cwords)
-                        
-                        # Generate detailed scores (including bonus letter +3 and bonus word points)
-                        scored_dict = {}
-                        for w in cwords:
-                            path_v = _get_word_path(cpaths, w)
-                            scored_dict[w] = calculate_word_score(
-                                w,
-                                bonus_word=cbonus_word,
-                                board_format=cfmt,
-                                bonus_cell=cbonus_cell,
-                                board=cboard,
-                                path=path_v,
-                                return_details=True
-                            )
-                        room.next_round_word_scores = scored_dict
-                        room.solving_complete = True
-                        room.board_search_started = True
-                        room.board_search_loading = False
-                        room.board_search_started_actual = False
-                    return
-                
-                # If cache is completely empty, use simplified fast-generating parameters
-                fast_min = 6
-                use_aw = False
-                fast_params = {
-                    'difficulty': 'Medium',
-                    'dictionary': 'NWL',
-                    'word_count_range': '300-400' if room.time_limit >= 7200 else '100-200',
-                    'board_format': 'Valued Letters' if room.time_limit >= 7200 else 'Normal',
-                    'min_word_length': fast_min,
-                    'bonus_word_length': 6,
-                    'use_added_words': use_aw,
-                    'generated_at': now,
-                    'board_dimensions': room.board_dimensions,
-                    'time_limit': room.time_limit
-                }
-                fast_params = SpinnerSet.sanitize_params(fast_params, room.board_dimensions, room.time_limit >= 7200)
-                # ISSUE 5: Only overwrite spinner_params if they are NOT already locked/revealed
-                if not getattr(room, '_spinner_params_locked', False) and not getattr(room, 'spinner_params_revealed', False):
-                    room.spinner_params = dict(fast_params)
-                    room.next_spinner_params = dict(fast_params)
-                    room.next_round_spinner_params = dict(fast_params)
-                room.spinner_params_generated = True
-                room.spinner_params_revealed = True
-                room._reveal_sync_complete = True
-                
-                # Reset staging and search flags to force a quick live generation
-                room.next_round_board = None
-                room.next_round_words = None
-                room.next_round_word_paths = None
-                room.next_round_word_scores = None
-                room.next_round_total_points = 0
-                room.next_round_total_words_count = 0
-                room.next_round_bonus = None
-                room.next_round_bonus_cell = None
-                room.next_round_format = None
-                room.next_round_uniqueness = None
-                
-                room.board_search_started = False
-                room.board_search_started_actual = False
-                room.board_search_loading = False
-                
-                if is_stuck_loading:
-                    # In loading state, generate live on this thread with a short timeout
-                    # to unblock the room immediately
-                    print("[Rescue] Cache empty. Generating fallback board synchronously...")
-                    try:
-                        b_word = self._get_bonus_word(length=6, dictionary='NWL')
-                        gen_res = self.board_generator.generate_board(
-                            dimensions=room.board_dimensions,
-                            bonus_word=b_word,
-                            word_count_range=room.spinner_params.get('word_count_range', '100-200'),
-                            board_format=room.spinner_params.get('board_format', 'Normal'),
-                            dictionary=room.spinner_params.get('dictionary', 'NWL'),
-                            min_word_length=6,
-                            is_emergency=True,
-                            use_added_words=False
+                    scored_dict = {}
+                    for w in cwords:
+                        path_v = _get_word_path(cpaths, w)
+                        scored_dict[w] = calculate_word_score(
+                            w, bonus_word=cbonus_word, board_format=cfmt,
+                            bonus_cell=cbonus_cell, board=cboard, path=path_v, return_details=True
                         )
-                        if gen_res and len(gen_res) >= 7:
-                            self._apply_kickstart_results(room.room_id, gen_res, 6, room.time_limit >= 7200)
+
+                    with room._state_lock:
+                        if not is_stuck_loading and (room.state == 'active' or getattr(room, 'next_round_board', None)):
+                            return
+                        if not getattr(room, '_spinner_params_locked', False) and room.state != 'active':
+                            base_sp = dict(room.spinner_params) if room.spinner_params else {}
+                            base_sp['dictionary'] = dict_val
+                            base_sp['difficulty'] = cparams.get('difficulty') or base_sp.get('difficulty', 'Medium')
+                            base_sp['word_count_range'] = wc_label
+                            base_sp['board_format'] = cfmt or base_sp.get('board_format', 'Normal')
+                            _res_min = cparams.get('min_word_length') or base_sp.get('min_word_length', search_min)
+                            if cwords:
+                                _act_min = min(len(w) for w in cwords)
+                                if _act_min > _res_min:
+                                    _res_min = _act_min
+                            base_sp['min_word_length'] = _res_min
+                            base_sp['use_added_words'] = use_aw_val
+                            base_sp['bonus_word_length'] = cparams.get('bonus_word_len', len(cbonus_word) if cbonus_word else 6)
+                            base_sp = SpinnerSet.sanitize_params(base_sp, room.board_dimensions, room.time_limit >= 7200)
+                            room.spinner_params = dict(base_sp)
+                            room.next_spinner_params = dict(base_sp)
+                            room.next_round_spinner_params = dict(base_sp)
+                            room.spinner_params_generated = True
+                        room._reveal_sync_complete = True
+
+                        if is_stuck_loading:
+                            self._apply_kickstart_results(room.room_id, (cboard, cwords, cbonus_cell, cfmt, cpaths, cratio, cbonus_word), room.spinner_params['min_word_length'], room.time_limit >= 7200)
                         else:
-                            # Emergency fallback: change state to intermission to try again
-                            room.state = 'intermission'
-                            room.intermission_start_time = now
-                    except Exception as e:
-                        print(f"[Rescue-Error] Synch generator failed: {e}")
-                        room.state = 'intermission'
-                        room.intermission_start_time = now
-                else:
-                    # In intermission, trigger background search
-                    import threading
-                    threading.Thread(target=self.start_board_search, args=(room.room_id,), daemon=True).start()
-    
+                            room.next_round_board = cboard
+                            room.next_round_words = cwords
+                            room.next_round_word_paths = cpaths
+                            room.next_round_bonus_cell = cbonus_cell
+                            room.next_round_bonus = cbonus_word
+                            room.next_round_format = cfmt
+                            room.next_round_uniqueness = cratio
+                            room.next_round_total_words_count = len(cwords)
+                            room.next_round_word_scores = scored_dict
+                            room.solving_complete = True
+                            room.board_search_started = True
+                            room.board_search_loading = False
+                            room.board_search_started_actual = False
+                            print(f"[Rescue-Success] {room.room_id} staged pregenerated/fallback board ({actual_wc} words, {cfmt}) before 0:00!")
+                except Exception as rescue_err:
+                    print(f"[Rescue] Background rescue error for {room.room_id}: {rescue_err}")
+
+            threading.Thread(target=_run_rescue_bg, daemon=True).start()
+            return
+
     def start_board_search(self, room_id):
         """Start board search using Spinner Set parameters (called at 15s remaining)"""
         room = self.get_room(room_id)
@@ -8470,9 +8385,9 @@ class RoomManager:
                     # USER REQUEST: Zero-latency 0:00 loading.
                     # We MUST ensure background search times out BEFORE the round ends.
                     # Target finish: 10s before round ends.
-                    search_timeout = max(10.0, float(room.time_limit) - 10.0)
+                    search_timeout = max(8.0, float(room.time_limit) - 15.0)
                     if room.time_limit >= 7200: search_timeout = 180.0 # 24h rooms get 3 mins
-                    else: search_timeout = min(search_timeout, 120.0) # Cap at 2 mins for standard rooms
+                    else: search_timeout = min(search_timeout, 25.0) # Cap at 25s so 1 CPU isn't pegged
                     
                     # Database board check to prevent duplicate boards across restarts
                     recent_boards = []
@@ -8492,7 +8407,9 @@ class RoomManager:
 
                     # Anti-duplicate board protection loop
                     board_attempts = 0
-                    while board_attempts < 4:
+                    while board_attempts < 2:
+                        if getattr(room, 'next_round_board', None):
+                            break
                         import random
                         random.seed()
                         

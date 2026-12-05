@@ -3984,12 +3984,12 @@ class BoardGenerator:
                             board[r][c] = val
                         
                         if not self._has_either_or_ambiguity(board, dictionary, use_added_words=use_aw_flag):
+                            l1, l2 = val.split('/')
+                            l1, l2 = l1.upper(), l2.upper()
                             temp_words = self._solve_board(
                                 board, dictionary, (0, 99999), display_min, max_depth=12 if rows * cols >= 35 else 25, store_paths=True, timeout=1.0, use_added_words=use_aw_flag
                             )
                             if temp_words:
-                                l1, l2 = val.split('/')
-                                l1, l2 = l1.upper(), l2.upper()
                                 words_using_l1 = 0
                                 words_using_l2 = 0
                                 is_3d = len(board) == 6 and isinstance(board[0], list) and isinstance(board[0][0], list)
@@ -4551,6 +4551,7 @@ class BoardGenerator:
         from word_validator import word_validator
 
         # We will do up to 8 iterations of cell replacement
+        is_chk = self._is_checkerboard_layout(board, depth=depth)
         for iteration in range(8):
             # 1. Identify which words are unique
             unique_words = [w for w in all_words_dict if w in unique_set]
