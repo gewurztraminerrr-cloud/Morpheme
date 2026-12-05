@@ -783,20 +783,34 @@ def get_division_examples(dict_name: str = 'ALL') -> dict:
                         break
 
         divisions_data = {}
+        active_list_maxes = (
+            [max_c] if fixed_list_key is not None
+            else [
+                m for m in (
+                    get_max_count_by_length(length, 'NWL'),
+                    get_max_count_by_length(length, 'CSW_ONLY'),
+                    get_max_count_by_length(length, 'AW'),
+                ) if m > 0
+            ]
+        )
         for d in range(1, k_divs + 1):
             pts = base_pts + (d - 1) + display_bonus
-            if max_c > 0:
-                if d == 1:
-                    low = int(max_c * (k_divs - 1) / float(k_divs))
-                    high = max_c
-                    rng_str = f"{low} – {high} finds"
-                elif d == k_divs:
-                    high = int(max_c / float(k_divs))
-                    rng_str = f"0 – {high} finds"
-                else:
-                    low = int(max_c * (k_divs - d) / float(k_divs))
-                    high = int(max_c * (k_divs - d + 1) / float(k_divs))
-                    rng_str = f"{low} – {high} finds"
+            if active_list_maxes:
+                lows = []
+                highs = []
+                for lm_val in active_list_maxes:
+                    if d == 1:
+                        lows.append(max(1, int(lm_val * (k_divs - 1) / float(k_divs))))
+                        highs.append(lm_val)
+                    elif d == k_divs:
+                        lows.append(0)
+                        highs.append(int(lm_val / float(k_divs)))
+                    else:
+                        lows.append(int(lm_val * (k_divs - d) / float(k_divs)))
+                        highs.append(int(lm_val * (k_divs - d + 1) / float(k_divs)))
+                low = min(lows)
+                high = max(highs)
+                rng_str = f"{low} find{'s' if low != 1 else ''}" if low == high else f"{low} – {high} finds"
             else:
                 rng_str = "0 finds (default: maximum division)" if d == k_divs else "—"
 
