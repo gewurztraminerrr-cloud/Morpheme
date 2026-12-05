@@ -11761,8 +11761,6 @@ window.demoTimerAlarm = function () {
         box.classList.remove('timer-flash');
         void box.offsetWidth;
         box.classList.add('timer-flash');
-        clearTimeout(window._timerDemoFlashTimeout);
-        window._timerDemoFlashTimeout = setTimeout(() => box.classList.remove('timer-flash'), 5000);
     }
     const defPanel = document.querySelector('.definitions-panel');
     if (defPanel) {
