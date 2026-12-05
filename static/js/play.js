@@ -5223,10 +5223,10 @@ async function handleUnscrambleGuessSubmit(e) {
             body: JSON.stringify({ guess })
         });
         const data = await resp.json();
+        inp.value = '';
         if (data.correct) {
-            inp.value = '';
             if (fb) {
-                fb.textContent = data.already_solved ? 'Already solved!' : 'Correct!';
+                fb.textContent = `${guess} is correct!`;
                 fb.className = 'unscramble-feedback is-success';
             }
             const formEl = document.getElementById('unscramble-guess-form');
@@ -5237,10 +5237,10 @@ async function handleUnscrambleGuessSubmit(e) {
             }
         } else {
             if (fb) {
-                fb.textContent = data.message || 'Incorrect';
+                fb.textContent = `${guess} is incorrect.`;
                 fb.className = 'unscramble-feedback is-error';
             }
-            inp.select();
+            inp.focus();
         }
     } catch (err) {
         console.error('[Unscramble] submit error:', err);
