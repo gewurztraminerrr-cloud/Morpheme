@@ -6761,7 +6761,12 @@ class RoomManager:
                     except Exception as _e24:
                         print(f"[RoomManager] 24h compliant board generation error: {_e24}")
             else:
-                _final_wc_sr = _declared_sr if (_declared_sr and is_board_count_valid(_actual_wc, _declared_sr)) else _real_wc_sr
+                _is_aw_sr = bool(getattr(room, 'use_added_words', False)) or ('+ AW' in str(raw_dict).upper()) or ('+AW' in str(raw_dict).upper())
+                _valid_aw_ranges = ('300-400', '400-500', '500+')
+                if _is_aw_sr:
+                    _final_wc_sr = _declared_sr if (_declared_sr in _valid_aw_ranges and is_board_count_valid(_actual_wc, _declared_sr)) else _real_wc_sr
+                else:
+                    _final_wc_sr = _declared_sr if (_declared_sr and is_board_count_valid(_actual_wc, _declared_sr)) else _real_wc_sr
 
             room.current_min_length = display_min_start
             room.current_dictionary = raw_dict
@@ -10086,6 +10091,9 @@ class RoomManager:
 
                 if is_24h_room:
                     final_wc = '300-400'
+                elif _use_aw or ('+ AW' in str(room.current_dictionary).upper()) or ('+AW' in str(room.current_dictionary).upper()):
+                    _valid_aw_ranges = ('300-400', '400-500', '500+')
+                    final_wc = declared_wc if (declared_wc in _valid_aw_ranges and is_board_count_valid(wc_cnt, declared_wc)) else real_wc
                 else:
                     final_wc = declared_wc if (declared_wc and is_board_count_valid(wc_cnt, declared_wc)) else real_wc
 
