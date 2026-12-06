@@ -9111,7 +9111,7 @@ class RoomManager:
                             if _cand_d_lbl != SpinnerSet.strip_difficulty_pct(sp_diff):
                                 is_diff_mismatch = True
 
-                        if (is_fmt_mismatch or is_diff_mismatch) and _emerg_calls < 2 and not _used_any_cache_fallback:
+                        if (is_fmt_mismatch or is_diff_mismatch) and _emerg_calls < 1 and not _used_any_cache_fallback:
                             _emerg_calls += 1
                             print(f"[start_next_round] Compliance mismatch (candidate fmt={_ff} vs spun={fmt_val}, diff_mismatch={is_diff_mismatch}). Regenerating exact compliant board...")
                             candidate = get_emergency_fallback_board(
@@ -9134,7 +9134,7 @@ class RoomManager:
                         _fp_filtered = {w: p for w, p in (_fp or {}).items() if w in _fw_filtered}
                         
                         # Strict word count compliance: candidate MUST match target_range if provided
-                        if target_range and not is_board_count_valid(len(_fw_filtered), target_range) and _emerg_calls < 2 and not _used_any_cache_fallback:
+                        if target_range and not is_board_count_valid(len(_fw_filtered), target_range) and _emerg_calls < 1 and not _used_any_cache_fallback:
                             _emerg_calls += 1
                             print(f"[start_next_round] Word count mismatch (candidate {len(_fw_filtered)} not in {target_range}). Regenerating...")
                             candidate = get_emergency_fallback_board(
