@@ -1227,15 +1227,7 @@ def seed_pregenerated_cache_bg():
             ("5x7", "NWL", (50, 100), "Normal", 7, "Medium", False),
             ("5x7", "NWL + AW", (300, 400), "Normal", 5, "Medium", True),
             ("5x7", "CSW + AW", (400, 500), "Normal", 5, "Medium", True),
-            ("6x8", "NWL", (300, 400), "Normal", 6, "Medium", False),
-            ("6x8", "NWL", (300, 400), "Valued Letters", 6, "Medium", False),
-            ("6x8", "CSW", (300, 400), "Valued Letters", 6, "Medium", False),
-            ("6x8", "NWL", (400, 600), "Normal", 6, "Medium", False),
-            ("6x8", "NWL", (400, 600), "Equality Freq", 6, "Medium", False),
-            ("6x8", "CSW", (200, 300), "Normal", 7, "Medium", False),
-            ("6x8", "NWL", (100, 200), "Normal", 8, "Medium", False),
-            ("6x8", "NWL + AW", (400, 500), "Normal", 6, "Medium", True),
-            ("6x8", "CSW + AW", (500, 999), "Normal", 6, "Medium", True),
+            # 6x8 seeding is handled offline so 1-vCPU startup doesn't peg the GIL.
         ]
         # Hard-difficulty boards for Solo rooms (Solo pops by dimensions/dict/format/min-length/difficulty,
         # so these make the common Hard Solo configs instant instead of needing minutes of live search).
