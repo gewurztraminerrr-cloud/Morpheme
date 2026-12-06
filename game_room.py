@@ -9773,7 +9773,8 @@ class RoomManager:
                         _heal_dict = 'CSW' if 'CSW' in str(room.current_dictionary).upper() else 'NWL'
                         room._state_lock.release()
                         try:
-                            solved_dict = _bg._solve_board(room.board, dictionary=_heal_dict, min_word_length=display_min, use_added_words=_is_heal_aw)
+                            _heal_depth = 14 if any(x in str(room.board_dimensions) for x in ('6x8', '5x7', '3x3x3')) else 20
+                            solved_dict = _bg._solve_board(room.board, dictionary=_heal_dict, min_word_length=display_min, max_depth=_heal_depth, timeout=1.5, use_added_words=_is_heal_aw)
                         finally:
                             room._state_lock.acquire()
                         if room.state == 'active':
