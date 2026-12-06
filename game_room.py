@@ -8610,6 +8610,7 @@ class RoomManager:
 
                     # LOCAL PREPARATION: Calculate all derived metrics without touching target_room yet
                     # Update word to the ACTUAL embedded word if different (MANDATORY consistency)
+                    final_bonus_word = locals().get('final_bonus_word', None)
                     if final_bonus_word and len(final_bonus_word) == bw_l and final_bonus_word in all_words and not final_bonus_word.upper().endswith(('ING', 'INGS')) and 'ING' not in final_bonus_word.upper():
                         bonus_word = final_bonus_word
                     else:
