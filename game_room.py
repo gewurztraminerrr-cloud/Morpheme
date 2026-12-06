@@ -5424,14 +5424,11 @@ class RoomManager:
                                     if not pre_pop:
                                         pre_pop = pop_any_cached_board(room.board_dimensions, min_word_length=k_min, target_format=k_fmt, dictionary=k_dict, use_added_words=k_aw)
                                     if not pre_pop:
-                                        pre_pop = pop_any_cached_board(room.board_dimensions, min_word_length=k_min)
+                                        pre_pop = pop_any_cached_board(room.board_dimensions, min_word_length=k_min, allow_format_relaxation=True)
                                     if not pre_pop:
-                                        pre_pop = pop_any_cached_board(room.board_dimensions)
-                                    if not pre_pop:
-                                        pre_pop = get_emergency_fallback_board(
-                                            room.board_dimensions, k_fmt, room.time_limit,
-                                            dictionary=k_dict, use_added_words=k_aw, target_range=k_wc, min_word_length=k_min, difficulty=sp_kick.get('difficulty', 'Medium')
-                                        )
+                                        pre_pop = pop_any_cached_board(room.board_dimensions, allow_format_relaxation=True, allow_any_min_len=True)
+                                    # Do not run synchronous live generation in create_room if cache is empty;
+                                    # app.py immediately transitions to 'loading' and runs start_round in background (<50ms HTTP return).
                             finally:
                                 room._state_lock.acquire()
 
