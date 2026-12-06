@@ -5008,13 +5008,13 @@ function renderUnscrambleConveyor(solvers) {
     let html = '';
     if (myEntry) {
         const myName = typeof myEntry === 'string' ? myEntry : (myEntry.username || meRaw);
-        html += `<div class="unscramble-conveyor-row is-me-pinned"><span>#${myRank} ${esc(myName)}</span></div>`;
+        html += `<div class="unscramble-conveyor-row is-me-pinned"><span>#${myRank}&nbsp;&nbsp;&nbsp;${esc(myName)}</span></div>`;
     }
     html += others.map((entry, idx) => {
         const uname = typeof entry === 'string' ? entry : (entry.username || 'Player');
         const r = (entry && typeof entry.rank === 'number') ? entry.rank : (idx + 1);
         const isTop = !myEntry && idx === 0;
-        return `<div class="unscramble-conveyor-row${isTop ? ' is-top' : ''}"><span>${esc(uname)}</span><span>#${r}</span></div>`;
+        return `<div class="unscramble-conveyor-row${isTop ? ' is-top' : ''}"><span>#${r}&nbsp;&nbsp;&nbsp;${esc(uname)}</span></div>`;
     }).join('');
     listEl.innerHTML = html;
 }
