@@ -7946,11 +7946,20 @@ class RoomManager:
                             cached_res = (_fb, _fw_filtered, _fc, _ff, _fp, _fr, _fbw, _ctr, _fparams)
                             break
 
-                    # Consult pregenerated boards for ANY parameter set if compatible cache missed
+                    # Consult pregenerated boards (preferring spun dict/AW/range/min_len before relaxing to any cached board)
                     if not cached_res:
-                        any_cand = pop_any_cached_board(room.board_dimensions, min_word_length=search_min)
+                        any_cand = pop_any_cached_board(
+                            room.board_dimensions, min_word_length=search_min,
+                            dictionary=e_dict, use_added_words=e_use_aw,
+                            word_count_range=e_wc, difficulty=e_diff,
+                            allow_format_relaxation=True
+                        )
                         if not any_cand:
-                            any_cand = pop_any_cached_board(room.board_dimensions, allow_any_min_len=True)
+                            any_cand = pop_any_cached_board(
+                                room.board_dimensions, dictionary=e_dict,
+                                use_added_words=e_use_aw, word_count_range=e_wc,
+                                allow_format_relaxation=True, allow_any_min_len=True
+                            )
                         if any_cand:
                             _fb, _fw, _fc, _ff, _fp, _fr, _fbw, _fparams = any_cand
                             _ctr = _fparams.get('word_count_range') if _fparams else None
