@@ -465,9 +465,15 @@ def pop_any_cached_board(dimensions, min_word_length=3, target_format=None, excl
                         continue
 
                 board_json = row['board_json']
-                data = json.loads(board_json)
-                board = data["board"]
-                all_words = data["all_words"]
+                try:
+                    data = json.loads(board_json)
+                    board = data["board"]
+                    all_words = data.get("all_words") or data.get("words") or list((data.get("all_words_dict") or {}).keys())
+                    if not board or not all_words:
+                        continue
+                except Exception as row_err:
+                    print(f"[BoardGen] Skipping malformed cached board row {row['id']}: {row_err}")
+                    continue
                 
                 if tier >= 3:
                     min_l_int = int(params.get('min_word_length', min_word_length or 3))
@@ -696,7 +702,7 @@ def pop_compatible_cached_board(dimensions, dictionary, board_format, min_word_l
                     conn = None
                     return pop_compatible_cached_board(dimensions, dictionary, board_format, min_word_length, use_added_words, bonus_word_len, word_count_range, difficulty)
 
-                all_words = data["all_words"]
+                all_words = data.get("all_words") or data.get("words") or list((data.get("all_words_dict") or {}).keys())
                 min_l_int = int(min_word_length)
                 playable_words = [w for w in all_words if len(w) >= min_l_int]
                 if d_target != "CSW":
@@ -850,7 +856,7 @@ def pop_cached_board(param_key_str):
                 print(f"[BoardGen] Discarding cached board (layout already used globally: {board_hash})")
                 continue
             
-            all_words = data["all_words"]
+            all_words = data.get("all_words") or data.get("words") or list((data.get("all_words_dict") or {}).keys())
             try:
                 pk_data = json.loads(param_key_str)
                 pk_min = int(pk_data.get('min_word_length', 3))
