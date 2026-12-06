@@ -518,7 +518,7 @@ def pop_any_cached_board(dimensions, min_word_length=3, target_format=None, excl
                     print(f"[BoardGen] Discarding any_cached board for {dimensions}: +AW requires >= 300 words, got {actual_count}")
                     continue
 
-                if word_count_range and not is_board_count_valid(actual_count, word_count_range):
+                if tier < 4 and word_count_range and not is_board_count_valid(actual_count, word_count_range):
                     print(f"[BoardGen] Discarding any_cached board for {dimensions}: actual count {actual_count} outside requested range {word_count_range}")
                     continue
 

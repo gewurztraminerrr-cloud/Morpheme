@@ -8908,13 +8908,14 @@ def get_room_state_dict(room_id, uid=None, is_bg_poll=False):
             # NEVER fast-forward intermission while time remains (in both Solo and Multiplayer rooms)!
             # Returning players sync cleanly to the current intermission countdown.
             if room.time_remaining <= 0:
-                is_stale_start = getattr(room, 'starting_round', False) and (now_t - getattr(room, '_round_start_init_time', 0) > 3.0)
-                if is_stale_start or not getattr(room, 'starting_round', False):
-                    room.starting_round = False
-                    try:
-                        room_manager.start_next_round(room.room_id)
-                    except Exception as _snr_err:
-                        print(f"[get_room_state] Error starting next round on intermission expiry: {_snr_err}")
+                is_stale_start = getattr(room, 'starting_round', False) and (now_t - getattr(room, '_round_start_init_time', 0) > 45.0)
+                with room._state_lock:
+                    if is_stale_start:
+                        room.starting_round = False
+                        room._start_round_thread_launched = False
+                    if not getattr(room, 'starting_round', False) and not getattr(room, '_start_round_thread_launched', False):
+                        room._start_round_thread_launched = True
+                        threading.Thread(target=room_manager.start_next_round, args=(room.room_id,), daemon=True).start()
             else:
                 room.check_and_update_state()
         elif room.state == 'active' and room.time_limit < 7200:
@@ -9202,11 +9203,11 @@ def get_room_state_dict(room_id, uid=None, is_bg_poll=False):
                     import threading
                     threading.Thread(target=room_manager.start_board_search, args=(room_id,), daemon=True).start()
         elif milestone == 'start':
-            if not getattr(room, 'starting_round', False):
-                try:
-                    room_manager.start_next_round(room_id)
-                except Exception as _snr_err:
-                    print(f"[app.py] Error in synchronous start_next_round for room {room_id}: {_snr_err}")
+            with room._state_lock:
+                if not getattr(room, 'starting_round', False) and not getattr(room, '_start_round_thread_launched', False):
+                    room._start_round_thread_launched = True
+                    import threading
+                    threading.Thread(target=room_manager.start_next_round, args=(room_id,), daemon=True).start()
         _hb_t4 = time.time()
 
         ms_caus = (_hb_t1 - _hb_t0) * 1000
