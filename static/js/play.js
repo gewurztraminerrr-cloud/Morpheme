@@ -8002,12 +8002,17 @@ function updateParameters(state) {
                 }
             }
             if (isContradictory) {
-                if (boardWordCount >= 500) rawWordRange = '500+';
-                else if (boardWordCount >= 400) rawWordRange = '400-500';
-                else if (boardWordCount >= 300) rawWordRange = '300-400';
-                else if (boardWordCount >= 200) rawWordRange = '200-300';
-                else if (boardWordCount >= 100) rawWordRange = '100-200';
-                else rawWordRange = '50-100';
+                if (useAW && !isSubanagrams) {
+                    if (boardWordCount >= 500) rawWordRange = '500+';
+                    else if (boardWordCount >= 400) rawWordRange = '400-500';
+                    else rawWordRange = '300-400';
+                } else {
+                    if (boardWordCount >= 500) rawWordRange = '500+';
+                    else if (boardWordCount >= 300) rawWordRange = '300-400';
+                    else if (boardWordCount >= 200) rawWordRange = '200-300';
+                    else if (boardWordCount >= 100) rawWordRange = '100-200';
+                    else rawWordRange = '50-100';
+                }
             }
         }
     }
@@ -10190,7 +10195,7 @@ function updateBoardCell(cell, r, c, letter, grayed, f, state = null) {
     // Also highlight split-letter cells in "either" format.
     if (isMatch && isBonusLetterFormat) {
         cell.classList.add('bonus-highlight');
-    } else if (fmtLower.includes('either') && letter.includes('/')) {
+    } else if (letter.includes('/')) {
         cell.classList.add('bonus-highlight');
     } else {
         cell.classList.remove('bonus-highlight');

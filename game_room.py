@@ -9728,6 +9728,21 @@ class RoomManager:
                     word_validator.word_validator.ensure_csw_loaded()
                     room.csw_only_words = [w for w in room.all_words if word_validator.word_validator.is_csw_only(w)]
                     room.added_words = [w for w in room.all_words if word_validator.word_validator.is_added_word(w)] if room.use_added_words else []
+
+                # Guarantee board_format matches actual split ('/') Either/Or tiles on the board
+                if room.board and isinstance(room.board, list):
+                    _is_3d_eo = len(room.board) > 0 and isinstance(room.board[0], list) and len(room.board[0]) > 0 and isinstance(room.board[0][0], list)
+                    _has_eo_tile = any(
+                        '/' in str(c)
+                        for r in (room.board if not _is_3d_eo else [row for face in room.board for row in face])
+                        for c in (r if isinstance(r, list) else [r])
+                    )
+                    if _has_eo_tile and 'either' not in str(getattr(room, 'current_board_format', '')).lower():
+                        room.current_board_format = 'Either/Or'
+                        if isinstance(room.spinner_params, dict):
+                            room.spinner_params['board_format'] = 'Either/Or'
+                        if getattr(room, 'frozen_revealed_params', None) and isinstance(room.frozen_revealed_params, dict):
+                            room.frozen_revealed_params['board_format'] = 'Either/Or'
                 
                 # ACTIVE INTEGRITY SHIELD: Auto-heal if active words ever mismatch active board
                 if getattr(room, 'game_type', None) != 'subanagrams' and room.board and room.all_words and not verify_board_words_consistency(room.board, room.all_words, room.all_words_paths):

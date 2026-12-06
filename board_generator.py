@@ -543,6 +543,18 @@ def pop_any_cached_board(dimensions, min_word_length=3, target_format=None, excl
                 if target_format and not allow_format_relaxation:
                     if str(board_format_ret).strip().lower() != str(target_format).strip().lower():
                         continue
+                _is_3d_b = isinstance(board, list) and len(board) > 0 and isinstance(board[0], list) and len(board[0]) > 0 and isinstance(board[0][0], list)
+                _has_split = any(
+                    '/' in str(c)
+                    for r in (board if not _is_3d_b else [row for face in board for row in face])
+                    for c in (r if isinstance(r, list) else [r])
+                ) if isinstance(board, list) else False
+                if _has_split and (not target_format or 'either' not in str(target_format).lower()):
+                    continue
+                if target_format and 'either' in str(target_format).lower() and not _has_split:
+                    continue
+                if _has_split:
+                    board_format_ret = 'Either/Or'
                 bonus_cell = _sanitize_special_tiles_for_format(board, board_format_ret, bonus_cell)
                 
                 all_words_dict = {}
