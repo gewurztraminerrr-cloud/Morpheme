@@ -9775,22 +9775,41 @@ class RoomManager:
                         target_announced_wc = '300-400'
                     if target_announced_wc and not is_board_count_valid(len(room.all_words), target_announced_wc):
                         print(f"[RoomManager] CRITICAL WARNING: Active board word count {len(room.all_words)} violates announced range {target_announced_wc} for {room_id}! Healing...")
-                        _h_dims = room.board_dimensions
-                        _h_fmt = room.current_board_format
-                        _h_tl = room.time_limit
-                        _h_dict = room.current_dictionary
-                        _h_aw = getattr(room, 'use_added_words', False)
-                        room._state_lock.release()
-                        try:
-                            h_fallback = get_emergency_fallback_board(
-                                _h_dims, _h_fmt, _h_tl,
-                                dictionary=_h_dict,
-                                use_added_words=_h_aw,
-                                target_range=target_announced_wc,
-                                min_word_length=display_min
-                            )
-                        finally:
-                            room._state_lock.acquire()
+                        h_fallback = None
+                        if is_24h_room:
+                            _h_dims = room.board_dimensions
+                            _h_fmt = room.current_board_format
+                            _h_tl = room.time_limit
+                            _h_dict = room.current_dictionary
+                            _h_aw = getattr(room, 'use_added_words', False)
+                            room._state_lock.release()
+                            try:
+                                h_fallback = get_emergency_fallback_board(
+                                    _h_dims, _h_fmt, _h_tl,
+                                    dictionary=_h_dict,
+                                    use_added_words=_h_aw,
+                                    target_range=target_announced_wc,
+                                    min_word_length=display_min
+                                )
+                            finally:
+                                room._state_lock.acquire()
+                        else:
+                            # Never block 0:00 round start with live board generation; only try an instant cache pop (~2ms).
+                            try:
+                                from board_generator import pop_compatible_cached_board
+                                _h_pop = pop_compatible_cached_board(
+                                    room.board_dimensions,
+                                    room.current_dictionary,
+                                    room.current_board_format,
+                                    display_min,
+                                    getattr(room, 'use_added_words', False),
+                                    word_count_range=target_announced_wc,
+                                    difficulty=room.current_difficulty
+                                )
+                                if _h_pop and len(_h_pop) >= 7:
+                                    h_fallback = (_h_pop[0], _h_pop[1], _h_pop[2], _h_pop[3], _h_pop[4], _h_pop[5], _h_pop[6], target_announced_wc)
+                            except Exception as _hp_err:
+                                print(f"[RoomManager] Instant cache heal lookup error: {_hp_err}")
                         if room.state == 'active':
                             return False
                         if h_fallback and len(h_fallback) >= 8:
