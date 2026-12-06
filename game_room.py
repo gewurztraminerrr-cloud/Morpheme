@@ -7885,8 +7885,12 @@ class RoomManager:
         # by 0:50, we consult pregenerated boards (even for different params) before 0:45 reveal and 0:00 transition.
         is_stuck_intermission = False
         if not is_daily and room.state == 'intermission' and not getattr(room, 'next_round_board', None) and not getattr(room, '_did_6x8_fallback_rescue', False):
+            has_active_human = any(
+                not getattr(p, 'is_ai', False) and (now - getattr(p, 'last_active', 0)) < 120.0
+                for p in (room.players + room.spectators)
+            )
             inter_start = getattr(room, 'intermission_start_time', None)
-            if inter_start and (now - inter_start) >= 10.0:
+            if has_active_human and inter_start and (now - inter_start) >= 10.0:
                 is_stuck_intermission = True
 
         if is_stuck_loading or is_stuck_intermission:
@@ -8006,6 +8010,12 @@ class RoomManager:
                     with room._state_lock:
                         if not is_stuck_loading and (room.state == 'active' or getattr(room, 'next_round_board', None)):
                             return
+                        if not is_stuck_loading and getattr(room, '_spinner_params_locked', False):
+                            locked_sp = getattr(room, 'frozen_revealed_params', None) or room.spinner_params or {}
+                            locked_wc = locked_sp.get('word_count_range')
+                            if locked_wc and not is_board_count_valid(len(cwords), locked_wc):
+                                print(f"[Rescue] Discarding late fallback ({len(cwords)}w) for {room.room_id}: violates locked {locked_wc}.")
+                                return
                         if not getattr(room, '_spinner_params_locked', False) and room.state != 'active':
                             base_sp = dict(room.spinner_params) if room.spinner_params else {}
                             base_sp['dictionary'] = dict_val
