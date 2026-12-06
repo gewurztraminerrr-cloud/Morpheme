@@ -4104,10 +4104,10 @@ def get_emergency_fallback_board(dimensions, board_format='Normal', time_limit=6
         except (ValueError, TypeError):
             rows, cols = 4, 4
         # Use high-density distribution for high-target or AW rounds to ensure word counts match requirements
-        from board_generator import LETTER_FREQ_SUPER_DENSITY
+        from board_generator import LETTER_FREQ_SUPER_DENSITY, LETTER_FREQ_USER
         if is_chk_fmt:
             board = bg._create_checkerboard(
-                rows, cols, LETTER_FREQ_SUPER_DENSITY if (is_aw or min_accept >= 200) else bg.weights,
+                rows, cols, LETTER_FREQ_SUPER_DENSITY if (is_aw or min_accept >= 200) else LETTER_FREQ_USER,
                 depth=1 if not is_3d else 6, difficulty=difficulty or 'Easy'
             )
         elif (is_aw or min_accept >= 200) and hasattr(bg, '_create_normal_board'):
