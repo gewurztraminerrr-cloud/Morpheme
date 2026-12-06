@@ -1805,14 +1805,13 @@ class GameRoom:
                 self.starting_round = False
                 print(f"[RoomManager] STALE starting_round detected for {self.room_id} (>{timeout}s). Resetting.")
             
-        # 1. Start Milestone: Trigger 0.5s early to ensure next round starts slightly early
-        # and the new board is ready when the client timer hits 0:00.
+        # 1. Start Milestone: Trigger at exact intermission expiry (0:00)
         if self.state == 'intermission':
             if not self.intermission_start_time or self.intermission_start_time <= 0:
                 self.intermission_start_time = now
             elapsed = now - self.intermission_start_time
             intermission_limit = 5 if self.time_limit >= 7200 else 60
-            if elapsed >= intermission_limit - 0.6:
+            if elapsed >= intermission_limit:
                 return 'start'
             
         # 2. Parameter Reveal (15s into intermission = 0:45 on clock)
