@@ -2735,7 +2735,7 @@ class BoardGenerator:
             print(f"[BoardGen] Warning in absolute final checkerboard gatekeeper: {_final_chk_err}")
 
         # Trigger background refill to populate the cache up to 3
-        refill_board_cache_bg(self, param_key_str, target_count=10)
+        refill_board_cache_bg(self, param_key_str, target_count=3)
         
         return (board, all_words, bonus_cell, board_format_ret, all_words_dict, ratio, final_bonus_word)
 
