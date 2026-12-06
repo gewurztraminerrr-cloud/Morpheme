@@ -518,6 +518,11 @@ def pop_any_cached_board(dimensions, min_word_length=3, target_format=None, excl
                     print(f"[BoardGen] Discarding any_cached board for {dimensions}: +AW requires >= 300 words, got {actual_count}")
                     continue
 
+                # Standard NWL/CSW must never serve 400-499 words (400-500 is +AW only) or < 50 words
+                if not board_is_aw and (actual_count < 50 or 400 <= actual_count <= 499):
+                    print(f"[BoardGen] Discarding any_cached board for {dimensions}: non-AW count {actual_count} invalid for NWL/CSW buckets")
+                    continue
+
                 if tier < 4 and word_count_range and not is_board_count_valid(actual_count, word_count_range):
                     print(f"[BoardGen] Discarding any_cached board for {dimensions}: actual count {actual_count} outside requested range {word_count_range}")
                     continue

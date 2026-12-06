@@ -4046,8 +4046,8 @@ def get_emergency_fallback_board(dimensions, board_format='Normal', time_limit=6
                 l_r = bg._calculate_uniqueness_ratio(l_b, dictionary, 6 if is_3d else 1, l_c, min_word_length, use_added_words=use_added_words)
             l_bw = live_res[6] if len(live_res) >= 7 else (l_w[0] if l_w else 'PLANETS')
             l_w_filt = [w for w in (l_w or []) if len(w) >= min_word_length]
-            min_required = 300 if (is_aw or is_24h) else 15
-            if len(l_w_filt) >= min_required and (not is_24h or len(l_w_filt) <= 399):
+            min_required = 300 if (is_aw or is_24h) else 50
+            if len(l_w_filt) >= min_required and (not is_24h or len(l_w_filt) <= 399) and (is_aw or not (400 <= len(l_w_filt) <= 499)):
                 # If target_range_resolved was provided and generated board exceeded max_accept, sample down
                 if False and max_accept < 99999 and len(l_w_filt) > max_accept:  # never truncate valid words
                     sampled_set = proportionally_sample_words(l_w_filt, max_accept)
