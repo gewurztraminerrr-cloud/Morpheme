@@ -5298,9 +5298,14 @@ class BoardGenerator:
                     for c in range(cols)
                     if (f, r, c) not in excluded_cells
                 ]
+                random.shuffle(tiles)
             else:
-                tiles = [(r, c) for r in range(rows) for c in range(cols) if (r, c) not in excluded_cells]
-            random.shuffle(tiles)
+                if rows * cols >= 35:
+                    # Java-style Checkerboard IO & Base pass for 5x7 / 6x8: optimize only (r+c)%2 == 0 in row order
+                    tiles = [(r, c) for r in range(rows) for c in range(cols) if (r + c) % 2 == 0 and (r, c) not in excluded_cells]
+                else:
+                    tiles = [(r, c) for r in range(rows) for c in range(cols) if (r, c) not in excluded_cells]
+                    random.shuffle(tiles)
 
             # --- PERFORMANCE: Initial metrics for incremental update ---
             cells_counter = 0
