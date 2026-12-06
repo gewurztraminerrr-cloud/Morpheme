@@ -253,6 +253,8 @@ class SpinnerSet:
             min_word_length = floor_len
         if min_word_length > max_len_for_dims:
             min_word_length = max_len_for_dims
+        if '6x8' in dims and is_aw_effective and min_word_length >= 8:
+            min_word_length = _rng.choices([6, 7], weights=[33, 67])[0]
 
         wc_range = p.get('word_count_range')
 
