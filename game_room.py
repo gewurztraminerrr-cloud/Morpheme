@@ -4031,6 +4031,7 @@ def get_emergency_fallback_board(dimensions, board_format='Normal', time_limit=6
             dictionary=dictionary,
             min_word_length=min_word_length,
             difficulty=difficulty or "Medium",
+            is_emergency=True,
             timeout=3.0,
             use_added_words=use_added_words
         )

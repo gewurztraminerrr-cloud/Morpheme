@@ -3676,6 +3676,9 @@ class BoardGenerator:
                             return best_board_data
 
         # FINAL FALLBACK (If timeout reached)
+        if is_emergency:
+            print("[BoardGen] !! EMERGENCY TIMEOUT REACHED. Returning None for instant pre-built fallback.")
+            return None
         print("[BoardGen] !! TIMEOUT REACHED. FORCING EMERGENCY CLEAN SLATE.")
         return self._generate_emergency_compliant_board(dimensions, min_word_length, dictionary, board_format, word_count_range, difficulty, use_added_words=use_aw_flag, bonus_word=bonus_word)
 
