@@ -265,9 +265,12 @@ class SpinnerSet:
             if min_word_length > floor_len:
                 min_word_length = floor_len
         elif p.get('_exact_wc_calculated') or p.get('_lock_word_count_range'):
-            # Pre-calculated from an actual solved board — preserve the exact truthful range!
+            # Pre-calculated from an actual solved board — preserve the exact truthful range,
+            # while never allowing 400-500 on standard non-AW NWL/CSW dictionaries.
             wc_range = p.get('word_count_range') or ('300-400' if is_aw_effective else '100-200')
             if is_aw_effective and wc_range not in ['300-400', '400-500', '500+']:
+                wc_range = '300-400'
+            elif not is_aw_effective and wc_range == '400-500':
                 wc_range = '300-400'
         elif is_aw_effective:
             # + AW dictionaries target high counts when spinning random params.
@@ -742,8 +745,6 @@ class SpinnerSet:
 
         if count >= 500:
             return '500+'
-        if count >= 400:
-            return '400-500'
         if count >= 300:
             return '300-400'
         if count >= 200:

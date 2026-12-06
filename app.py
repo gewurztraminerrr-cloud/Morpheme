@@ -8730,6 +8730,7 @@ def _build_unscramble_payload(room, username):
 _USER_EXISTS_CACHE = {}
 
 def get_room_state_dict(room_id, uid=None, is_bg_poll=False):
+    import threading
     in_req = has_request_context()
     if uid is None and in_req:
         uid = session.get('user_id')
