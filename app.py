@@ -8898,11 +8898,15 @@ def get_room_state_dict(room_id, uid=None, is_bg_poll=False):
         elif room.state == 'waiting' and room.time_limit < 7200:
             humans = [p for p in room.players + room.spectators if not getattr(p, 'is_ai', False)]
             if len(humans) > 0:
-                print(f"[get_room_state] Waking up paused room {room_id} cleanly via start_next_round for active human player.")
-                room.starting_round = False
-                room_manager.start_next_round(room_id)
-            else:
-                room_manager.force_instant_board(room_id)
+                with room._state_lock:
+                    is_stale_wait = getattr(room, 'starting_round', False) and (time.time() - getattr(room, '_round_start_init_time', 0) > 45.0)
+                    if is_stale_wait:
+                        room.starting_round = False
+                        room._start_round_thread_launched = False
+                    if not getattr(room, 'starting_round', False) and not getattr(room, '_start_round_thread_launched', False):
+                        room._start_round_thread_launched = True
+                        print(f"[get_room_state] Waking up paused room {room_id} asynchronously via start_next_round.")
+                        threading.Thread(target=room_manager.start_next_round, args=(room_id,), daemon=True).start()
         elif room.state == 'intermission' and room.time_limit < 7200:
             now_t = time.time()
             # NEVER fast-forward intermission while time remains (in both Solo and Multiplayer rooms)!
