@@ -189,7 +189,7 @@ async function enterLobbyRoom(rawBtn) {
             if (data.state && typeof window.updateGameState === 'function') {
                 window.updateGameState(data.state);
             }
-            if (data.state && (data.state.board || data.state.state === 'intermission' || data.state.state === 'loading')) {
+            if (data.state && (data.state.board || data.state.state === 'intermission' || data.state.state === 'loading' || data.state.state === 'waiting')) {
                 window._isEnteringRoom = false;
                 if (typeof window.hideLoadingOverlay === 'function') window.hideLoadingOverlay(true);
             }
@@ -400,7 +400,7 @@ async function createRoom(config, minRating, maxRating) {
             if (data.state && typeof window.updateGameState === 'function') {
                 window.updateGameState(data.state);
             }
-            if (data.state && (data.state.board || data.state.state === 'intermission' || data.state.state === 'loading')) {
+            if (data.state && (data.state.board || data.state.state === 'intermission' || data.state.state === 'loading' || data.state.state === 'waiting')) {
                 window._isEnteringRoom = false;
                 if (typeof window.hideLoadingOverlay === 'function') window.hideLoadingOverlay(true);
             }
@@ -637,7 +637,7 @@ function setupLobbyEvents() {
                     if (data.state && typeof window.updateGameState === 'function') {
                         window.updateGameState(data.state);
                     }
-                    if (data.state && (data.state.board || data.state.state === 'intermission' || data.state.state === 'loading')) {
+                    if (data.state && (data.state.board || data.state.state === 'intermission' || data.state.state === 'loading' || data.state.state === 'waiting')) {
                         window._isEnteringRoom = false;
                         if (typeof window.hideLoadingOverlay === 'function') window.hideLoadingOverlay(true);
                     }

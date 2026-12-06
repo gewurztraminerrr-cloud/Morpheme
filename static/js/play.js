@@ -9320,7 +9320,7 @@ function renderBoard(board, grayed = false, is3D = false, state = null) {
         }
     }
 
-    if ((hasLetters || (state && (state.state === 'intermission' || state.state === 'loading' || state.state === 'active'))) && window.hideLoadingOverlay) {
+    if ((hasLetters || (state && (state.state === 'intermission' || state.state === 'loading' || state.state === 'waiting' || state.state === 'active'))) && window.hideLoadingOverlay) {
         window._isEnteringRoom = false;
         window._isCreatingRoom = false;
         window._isStartingSoloMatch = false;
