@@ -7560,7 +7560,7 @@ function displayAllWords(allWords, bonusWord, targetUserWords = [], allFoundWord
             }
         }
 
-        // Determine bonus letter points (+3) - STRICTLY only when format is Bonus Letter
+        // Determine bonus letter points (+1) - STRICTLY only when format is Bonus Letter
         let bonusLetterPts = 0;
         if (isBonusLetterFormat) {
             if (typeof pointsData === 'object' && pointsData !== null && pointsData.bonus_letter_points !== undefined) {
@@ -7576,13 +7576,13 @@ function displayAllWords(allWords, bonusWord, targetUserWords = [], allFoundWord
                         return nr === bonusCellCoord.r && nc === bonusCellCoord.c;
                     });
                     if (hitsBonus) {
-                        bonusLetterPts = 3;
+                        bonusLetterPts = 1;
                     }
                 }
             }
         }
 
-        // Determine either/or points (+3) - STRICTLY only when format is Either/Or
+        // Determine either/or points (+1) - STRICTLY only when format is Either/Or
         let eoPts = 0;
         if (isEitherOrFormat) {
             if (typeof pointsData === 'object' && pointsData !== null && pointsData.either_or_points !== undefined) {
@@ -12238,7 +12238,7 @@ function calculateWordScoreLocally(word, path) {
         score += length;
     }
 
-    // 3. Format Bonus (+3 points for Either/Or or Bonus Letter tile)
+    // 3. Format Bonus (+1 point for Either/Or or Bonus Letter tile)
     const isSpecBonusFmt = (fmtLower.includes('bonus letter') || fmtLower.includes('either'));
     if (preState && preState.board && isSpecBonusFmt && !fmtLower.includes('checkerboard')) {
         let usedBonus = false;
@@ -12383,7 +12383,7 @@ function calculateWordScoreLocally(word, path) {
             }
         }
         if (usedBonus) {
-            score += 3;
+            score += 1;
         }
     }
 
@@ -16496,7 +16496,7 @@ async function handlePrivateMatchWord(word, path = null) {
             isBonus = true;
         }
 
-        // Format Bonus (+3 points for Either/Or or Bonus Letter tile)
+        // Format Bonus (+1 point for Either/Or or Bonus Letter tile)
         // User requested: No bonuses for Checkerboard
         if (bonusCell && !fmtLower.includes('checkerboard')) {
             const wordPath = is3D ? findWordPathOnCube(word, board) : findWordPathOnBoard(word, board);
@@ -16522,8 +16522,8 @@ async function handlePrivateMatchWord(word, path = null) {
                     return coord.r === Number(targetR) && coord.c === Number(targetC);
                 });
                 if (hitsBonus) {
-                    pts += 3;
-                    console.log('[Private Match] Awarded +3 Bonus for Special Tile');
+                    pts += 1;
+                    console.log('[Private Match] Awarded +1 Bonus for Special Tile');
                 }
             }
         }

@@ -263,11 +263,11 @@ def calculate_word_score(word, bonus_word=None, board_format='Normal', path=None
     bonus_letter_points = 0
     either_or_points = 0
     if is_bonus_letter_fmt and used_bonus_letter:
-        bonus_letter_points = 3
-        score += 3
+        bonus_letter_points = 1
+        score += 1
     if is_either_or_fmt and used_either_or:
-        either_or_points = 3
-        score += 3
+        either_or_points = 1
+        score += 1
             
     if return_details:
         return {
