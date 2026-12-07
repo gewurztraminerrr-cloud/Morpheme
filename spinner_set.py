@@ -148,6 +148,11 @@ class SpinnerSet:
                         if 'bounce' in curr_fmt_raw.lower() and 'bounce' in prev_fmt_raw.lower():
                             continue
 
+                    prev_wc = str(previous_params.get('word_count_range', '')).strip()
+                    curr_wc = str(cand.get('word_count_range', '')).strip()
+                    if prev_wc and curr_wc == prev_wc and _attempt < 15:
+                        continue
+
                     prev_sig = (
                         str(previous_params.get('dictionary', '')),
                         str(previous_params.get('word_count_range', '')),
@@ -449,32 +454,32 @@ class SpinnerSet:
             # - 200 – 300 Words: Spun across high-density min-lengths (4x4 → 3L, 4x6 → 4-6L, etc.)
             if '4x4' in dims:
                 if mwl >= 5:
-                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[20, 35, 25, 20])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[25, 25, 25, 25])[0]
                 elif mwl == 4:
-                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[15, 35, 30, 20])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[20, 27, 28, 25])[0]
                 else:  # 3L
-                    return _rng.choices(['100-200', '200-300', '300-400'], weights=[20, 40, 40])[0]
+                    return _rng.choices(['100-200', '200-300', '300-400'], weights=[33, 34, 33])[0]
             elif '4x6' in dims:
                 if mwl >= 6:
-                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[20, 35, 25, 20])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[25, 25, 25, 25])[0]
                 elif mwl == 5:
-                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[15, 35, 30, 20])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[20, 27, 28, 25])[0]
                 else:  # 4L
-                    return _rng.choices(['100-200', '200-300', '300-400'], weights=[20, 40, 40])[0]
+                    return _rng.choices(['100-200', '200-300', '300-400'], weights=[33, 34, 33])[0]
             elif '5x7' in dims:
                 if mwl >= 7:
-                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[20, 35, 25, 20])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[25, 25, 25, 25])[0]
                 elif mwl == 6:
-                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[15, 35, 30, 20])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[20, 27, 28, 25])[0]
                 else:  # 5L
-                    return _rng.choices(['100-200', '200-300', '300-400', '500+'], weights=[20, 38, 39, 3])[0]
+                    return _rng.choices(['100-200', '200-300', '300-400', '500+'], weights=[32, 33, 32, 3])[0]
             else:  # 6x8, 3x3x3
                 if mwl >= 8:
-                    return _rng.choices(['50-100', '100-200', '200-300'], weights=[25, 45, 30])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300'], weights=[33, 34, 33])[0]
                 elif mwl == 7:
-                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[15, 35, 30, 20])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[20, 27, 28, 25])[0]
                 else:  # 6L
-                    return _rng.choices(['100-200', '200-300', '300-400', '500+'], weights=[20, 38, 39, 3])[0]
+                    return _rng.choices(['100-200', '200-300', '300-400', '500+'], weights=[32, 33, 32, 3])[0]
 
     @staticmethod
     def _spin_dictionary():
