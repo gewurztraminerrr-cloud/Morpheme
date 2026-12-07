@@ -6767,6 +6767,17 @@ class RoomManager:
                         print(f"[RoomManager] 24h compliant board generation error: {_e24}")
             else:
                 _is_aw_sr = bool(getattr(room, 'use_added_words', False)) or ('+ AW' in str(raw_dict).upper()) or ('+AW' in str(raw_dict).upper())
+                if _is_aw_sr and _actual_wc < 300:
+                    raw_dict = str(raw_dict).replace('+ AW', '').replace('+AW', '').strip() or 'NWL'
+                    room.use_added_words = False
+                    _is_aw_sr = False
+                    if isinstance(room.spinner_params, dict):
+                        room.spinner_params['dictionary'] = raw_dict
+                        room.spinner_params['use_added_words'] = False
+                    if getattr(room, 'frozen_revealed_params', None) and isinstance(room.frozen_revealed_params, dict):
+                        room.frozen_revealed_params['dictionary'] = raw_dict
+                        room.frozen_revealed_params['use_added_words'] = False
+                    _real_wc_sr = self._get_factchecked_wc_range(_actual_wc, use_added_words=False, dictionary=raw_dict)
                 _valid_aw_ranges = ('300-400', '400-500', '500+')
                 if _is_aw_sr:
                     _final_wc_sr = _declared_sr if (_declared_sr in _valid_aw_ranges and is_board_count_valid(_actual_wc, _declared_sr)) else _real_wc_sr
@@ -7992,9 +8003,11 @@ class RoomManager:
                     cparams = dict(cparams) if cparams else {}
                     dict_val = cparams.get('dictionary') or e_dict or 'NWL'
                     use_aw_val = bool(cparams.get('use_added_words', False))
-                    clean_d = str(dict_val).replace('+ AW', '').replace('+AW', '').strip()
-                    dict_val = f"{clean_d} + AW" if use_aw_val else clean_d
+                    clean_d = str(dict_val).replace('+ AW', '').replace('+AW', '').strip() or 'NWL'
                     actual_wc = len(cwords)
+                    if use_aw_val and actual_wc < 300:
+                        use_aw_val = False
+                    dict_val = f"{clean_d} + AW" if use_aw_val else clean_d
                     wc_label = self._get_factchecked_wc_range(actual_wc, use_added_words=use_aw_val, dictionary=dict_val)
 
                     scored_dict = {}
@@ -10146,8 +10159,20 @@ class RoomManager:
                 if is_24h_room:
                     final_wc = '300-400'
                 elif _use_aw or ('+ AW' in str(room.current_dictionary).upper()) or ('+AW' in str(room.current_dictionary).upper()):
-                    _valid_aw_ranges = ('300-400', '400-500', '500+')
-                    final_wc = declared_wc if (declared_wc in _valid_aw_ranges and is_board_count_valid(wc_cnt, declared_wc)) else real_wc
+                    if wc_cnt < 300:
+                        clean_d_nr = str(room.current_dictionary).replace('+ AW', '').replace('+AW', '').strip() or 'NWL'
+                        room.current_dictionary = clean_d_nr
+                        room.use_added_words = False
+                        if isinstance(room.spinner_params, dict):
+                            room.spinner_params['dictionary'] = clean_d_nr
+                            room.spinner_params['use_added_words'] = False
+                        if getattr(room, 'frozen_revealed_params', None) and isinstance(room.frozen_revealed_params, dict):
+                            room.frozen_revealed_params['dictionary'] = clean_d_nr
+                            room.frozen_revealed_params['use_added_words'] = False
+                        final_wc = self._get_factchecked_wc_range(wc_cnt, use_added_words=False, dictionary=clean_d_nr)
+                    else:
+                        _valid_aw_ranges = ('300-400', '400-500', '500+')
+                        final_wc = declared_wc if (declared_wc in _valid_aw_ranges and is_board_count_valid(wc_cnt, declared_wc)) else real_wc
                 else:
                     final_wc = declared_wc if (declared_wc and is_board_count_valid(wc_cnt, declared_wc)) else real_wc
 

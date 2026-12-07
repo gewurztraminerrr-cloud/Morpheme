@@ -745,7 +745,7 @@ class SpinnerSet:
             count = 0
 
         is_aw = use_added_words or (dictionary and ('+ AW' in str(dictionary).upper() or '+AW' in str(dictionary).upper() or 'ADDED' in str(dictionary).upper()))
-        if is_aw:
+        if is_aw and count >= 300:
             if count >= 500:
                 return '500+'
             if count >= 400:
