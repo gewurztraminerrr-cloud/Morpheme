@@ -13682,7 +13682,7 @@ if (returnBtnEl) {
             await finishPrivateMatchTurn();
             return;
         }
-        await leaveCurrentRoom().catch(() => {});
+        leaveCurrentRoom().catch(() => {});
         showPage('page-lobby');
     });
 }
