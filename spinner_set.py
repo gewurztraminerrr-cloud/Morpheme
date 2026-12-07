@@ -472,14 +472,14 @@ class SpinnerSet:
                 elif mwl == 6:
                     return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[20, 27, 28, 25])[0]
                 else:  # 5L
-                    return _rng.choices(['100-200', '200-300', '300-400', '500+'], weights=[32, 33, 32, 3])[0]
+                    return _rng.choices(['100-200', '200-300', '300-400'], weights=[33, 34, 33])[0]
             else:  # 6x8, 3x3x3
                 if mwl >= 8:
                     return _rng.choices(['50-100', '100-200', '200-300'], weights=[33, 34, 33])[0]
                 elif mwl == 7:
                     return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[20, 27, 28, 25])[0]
                 else:  # 6L
-                    return _rng.choices(['100-200', '200-300', '300-400', '500+'], weights=[32, 33, 32, 3])[0]
+                    return _rng.choices(['100-200', '200-300', '300-400'], weights=[33, 34, 33])[0]
 
     @staticmethod
     def _spin_dictionary():

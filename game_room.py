@@ -7914,7 +7914,7 @@ class RoomManager:
                 for p in (room.players + room.spectators)
             )
             inter_start = getattr(room, 'intermission_start_time', None)
-            if has_active_human and inter_start and (now - inter_start) >= 10.0:
+            if has_active_human and inter_start and (now - inter_start) >= 9.0:
                 is_stuck_intermission = True
 
         if is_stuck_loading or is_stuck_intermission:
