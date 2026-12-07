@@ -4667,10 +4667,10 @@ async function _doUpdateGameState(incomingState = null) {
 
         // Rapid retry if server is lagged (stayed in active or intermission state but time is up, or room is waiting)
         if (state && (((state.state === 'active' || state.state === 'intermission') && state.time_remaining <= 0) || state.state === 'waiting')) {
-            console.warn(`[play.js] Server state is ${state.state} (tr=${state.time_remaining}). Scheduling rapid state check in 200ms...`);
-            if (!window._rapidPollCount || window._rapidPollCount < 20) {
+            console.warn(`[play.js] Server state is ${state.state} (tr=${state.time_remaining}). Scheduling rapid state check in 100ms...`);
+            if (!window._rapidPollCount || window._rapidPollCount < 25) {
                 window._rapidPollCount = (window._rapidPollCount || 0) + 1;
-                setTimeout(() => updateGameState(), 200);
+                setTimeout(() => updateGameState(), 100);
             } else {
                 window._rapidPollCount = 0;
             }
@@ -8851,6 +8851,18 @@ function updateLocalTimer() {
     const seconds = Math.ceil(remaining);
     if (seconds <= 0 || remaining <= 0) {
         setTimerWaitingState(true);
+        // Trigger an immediate state fetch at 0:00 instead of waiting up to 1000ms for pollInterval
+        if (window.lastGameState && (window.lastGameState.state === 'active' || window.lastGameState.state === 'intermission')) {
+            const zKey = `${window.lastGameState.room_id || ''}:${window.lastGameState.state}:${window.lastGameState.current_round || 0}`;
+            if (window._zeroCrossPollKey !== zKey) {
+                window._zeroCrossPollKey = zKey;
+                setTimeout(() => {
+                    if (isOnPlayPage() && !isFetchingState) {
+                        updateGameState();
+                    }
+                }, 25);
+            }
+        }
         // User Request: In game rooms, change to the "VIEW ALL" state of the Players list immediately at the start and end of a round.
         if (typeof resetPlayersToViewAll === 'function') {
             resetPlayersToViewAll();

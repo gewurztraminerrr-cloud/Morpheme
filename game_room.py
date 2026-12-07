@@ -10342,13 +10342,6 @@ class RoomManager:
                 room.next_round_initial_cell_density = None
                 
                 room.custom_end_time = 0
-                # PRECISE START: don't flip to active until the intermission clock truly hits 0:00.
-                _ist = getattr(room, 'intermission_start_time', 0) or 0
-                _ilimit = 5 if room.time_limit >= 7200 else 60
-                _target_start = (_ist + _ilimit) if _ist > 0 else time.time()
-                _wait = _target_start - time.time()
-                if 0 < _wait <= 2.0:
-                    time.sleep(_wait)
                 room.round_start_time = time.time()
                 room.state = 'active'
                 if room.time_limit < 7200:
