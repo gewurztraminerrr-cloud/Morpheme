@@ -8407,9 +8407,17 @@ class RoomManager:
                     # USER REQUEST: Zero-latency 0:00 loading.
                     # We MUST ensure background search times out BEFORE the round ends.
                     # Target finish: 10s before round ends.
-                    search_timeout = max(8.0, float(room.time_limit) - 15.0)
-                    if room.time_limit >= 7200: search_timeout = 180.0 # 24h rooms get 3 mins
-                    else: search_timeout = min(search_timeout, 25.0) # Cap at 25s so 1 CPU isn't pegged
+                    search_timeout = max(8.0, float(room.time_limit) - 5.0)
+                    if room.time_limit >= 7200:
+                        search_timeout = 180.0  # 24h rooms get 3 mins
+                    elif '6x8' in str(room.board_dimensions):
+                        has_active_h = any(
+                            not getattr(p, 'is_ai', False) and (time.time() - getattr(p, 'last_active', 0)) < 120.0
+                            for p in (room.players + room.spectators)
+                        )
+                        search_timeout = min(search_timeout, 40.0 if has_active_h else 15.0)
+                    else:
+                        search_timeout = min(search_timeout, 25.0)
                     
                     # Database board check to prevent duplicate boards across restarts
                     recent_boards = []
@@ -8427,11 +8435,13 @@ class RoomManager:
                     except Exception as db_err:
                         print(f"[RoomManager] Error querying recent boards: {db_err}")
 
-                    # Anti-duplicate board protection loop
+                    # Anti-duplicate board protection loop (time-bounded across full active round window)
                     board_attempts = 0
-                    while board_attempts < 2:
-                        if getattr(room, 'next_round_board', None):
+                    search_deadline = time.time() + search_timeout
+                    while time.time() < search_deadline and board_attempts < 10:
+                        if getattr(room, 'next_round_board', None) or getattr(room, '_spinner_params_locked', False):
                             break
+                        rem_timeout = max(2.0, search_deadline - time.time())
                         import random
                         random.seed()
                         
@@ -8448,7 +8458,7 @@ class RoomManager:
                                 board_format=search_fmt,
                                 min_word_length=search_min,
                                 difficulty=search_diff,
-                                timeout=search_timeout,
+                                timeout=rem_timeout,
                                 use_added_words=use_aw_flag
                             )
                         finally:
