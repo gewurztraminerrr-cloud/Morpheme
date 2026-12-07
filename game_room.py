@@ -7262,8 +7262,8 @@ class RoomManager:
             print(f"[RoomManager] CSW preload error: {_csw_err}")
 
         with room._state_lock:
-            # 1. Check if already revealed - if so, NOOP
-            if getattr(room, 'spinner_params_revealed', False) or getattr(room, '_spinner_params_locked', False):
+            # 1. Check if already revealed - if so, NOOP (only honor _spinner_params_locked outside active round)
+            if getattr(room, 'spinner_params_revealed', False) or (room.state != 'active' and getattr(room, '_spinner_params_locked', False)):
                 return True
                 
             # 2. Check if already generated but not yet revealed
@@ -8136,11 +8136,14 @@ class RoomManager:
                                 print(f"[Rescue] Discarding late fallback ({len(cwords)}w) for {room.room_id}: violates locked {locked_wc}.")
                                 return
                         if not getattr(room, '_spinner_params_locked', False) and room.state != 'active':
-                            base_sp = dict(room.spinner_params) if room.spinner_params else {}
+                            base_sp = dict(sp_snap or room.spinner_params or {})
                             base_sp['dictionary'] = dict_val
                             base_sp['difficulty'] = cparams.get('difficulty') or base_sp.get('difficulty', 'Medium')
                             base_sp['word_count_range'] = wc_label
                             base_sp['board_format'] = cfmt or base_sp.get('board_format', 'Normal')
+                            base_sp['generated_at'] = time.time()
+                            prev_ns = int((room.spinner_params or {}).get('normal_streak', 0) or 0)
+                            base_sp['normal_streak'] = (prev_ns + 1) if str(base_sp['board_format']).strip().lower() == 'normal' else 0
                             _res_min = cparams.get('min_word_length') or base_sp.get('min_word_length', search_min)
                             if cwords:
                                 _act_min = min(len(w) for w in cwords)
