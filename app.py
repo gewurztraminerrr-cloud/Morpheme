@@ -8602,6 +8602,20 @@ def _can_form_from_board(word, fixed, choices):
     return _match(0, choices)
 
 
+_UNSCRAMBLE_WORDS_CACHE = {}
+
+
+def _get_unscramble_candidates(dict_base, use_aw):
+    key = (dict_base, bool(use_aw))
+    cached = _UNSCRAMBLE_WORDS_CACHE.get(key)
+    if cached is not None:
+        return cached
+    valid_words = word_validator.load_dictionary(dict_base, use_added_words=use_aw)
+    filtered = [(w, frozenset(w)) for w in valid_words if 6 <= len(w) <= 9]
+    _UNSCRAMBLE_WORDS_CACHE[key] = filtered
+    return filtered
+
+
 def _get_or_build_intermission_unscramble(room):
     """Build or return the intermission Unscramble sequence for the completed round."""
     if not room or room.state != 'intermission' or getattr(room, 'time_limit', 0) >= 7200:
@@ -8611,7 +8625,6 @@ def _get_or_build_intermission_unscramble(room):
         return cached
 
     lengths = [9, 8, 7, 6]
-    target_set = set(lengths)
 
     board = getattr(room, 'previous_board', None) or getattr(room, 'board', None)
     fixed, choices, allowed = _extract_board_letter_counts(board)
@@ -8620,21 +8633,17 @@ def _get_or_build_intermission_unscramble(room):
     d_name = str(getattr(room, 'previous_dictionary', None) or getattr(room, 'current_dictionary', 'NWL'))
     use_aw = bool(getattr(room, 'previous_use_added_words', False)) or ('+ AW' in d_name.upper()) or ('+AW' in d_name.upper())
     dict_base = 'CSW' if 'CSW' in d_name.upper() else 'NWL'
-    valid_words = word_validator.load_dictionary(dict_base, use_added_words=use_aw)
 
     by_len_sig = {L: {} for L in lengths}
     if allowed:
-        for w in valid_words:
-            wl = len(w)
-            if wl not in target_set:
-                continue
+        for w, w_set in _get_unscramble_candidates(dict_base, use_aw):
             if w in prev_all:
                 continue
-            if not set(w).issubset(allowed):
+            if not w_set.issubset(allowed):
                 continue
             if _can_form_from_board(w, fixed, choices):
                 sig = ''.join(sorted(w))
-                by_len_sig[wl].setdefault(sig, []).append(w)
+                by_len_sig[len(w)].setdefault(sig, []).append(w)
 
     slots = []
     for L in lengths:
@@ -8678,23 +8687,29 @@ def _build_unscramble_payload(room, username):
     """Return client-safe Unscramble state for the current intermission moment."""
     if not room or room.state != 'intermission' or getattr(room, 'time_limit', 0) >= 7200:
         return None
+    start_ts = getattr(room, 'intermission_start_time', 0) or time.time()
+    elapsed = max(0.0, time.time() - start_ts)
+
+    if elapsed < 8.0:
+        cached = getattr(room, 'intermission_unscramble', None)
+        if not (isinstance(cached, dict) and cached.get('round') == room.current_round):
+            if getattr(room, '_unscramble_building_round', None) != room.current_round:
+                room._unscramble_building_round = room.current_round
+                threading.Thread(target=_get_or_build_intermission_unscramble, args=(room,), daemon=True).start()
+        return {
+            'round': room.current_round,
+            'phase': 'waiting',
+            'wait_remaining': round(max(0.0, 8.0 - elapsed), 2),
+            'lengths': [9, 8, 7, 6],
+            'solvers': [],
+            'solved_by_me': False,
+        }
+
     data = _get_or_build_intermission_unscramble(room)
     if not data:
         return None
     slots = data.get('slots', [])
     lengths = [s['length'] for s in slots]
-    start_ts = getattr(room, 'intermission_start_time', 0) or time.time()
-    elapsed = max(0.0, time.time() - start_ts)
-
-    if elapsed < 8.0:
-        return {
-            'round': data['round'],
-            'phase': 'waiting',
-            'wait_remaining': round(max(0.0, 8.0 - elapsed), 2),
-            'lengths': lengths,
-            'solvers': [],
-            'solved_by_me': False,
-        }
 
     adj = elapsed - 8.0
     slot_idx = int(adj // 13.0)
