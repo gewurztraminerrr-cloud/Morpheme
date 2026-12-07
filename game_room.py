@@ -8043,6 +8043,8 @@ class RoomManager:
                         search_min = 4 if '4x6' in dims else (5 if '5x7' in dims else (6 if '6x8' in dims or '3x3x3' in dims else 3))
                     if not e_use_aw and search_min >= 8 and e_wc not in ('50-100', '100-200', '200-300'):
                         e_wc = '100-200'
+                    elif e_use_aw and search_min >= 8 and e_wc != '300-400':
+                        e_wc = '300-400'
 
                     min_accept = 50
                     if e_wc:

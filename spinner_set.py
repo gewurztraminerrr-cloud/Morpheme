@@ -285,6 +285,8 @@ class SpinnerSet:
             # 50-100, 100-200, and 200-300 are strictly FORBIDDEN for + AW.
             if wc_range not in ['300-400', '400-500', '500+']:
                 wc_range = _rng.choices(['300-400', '400-500', '500+'], weights=[33, 33, 34])[0]
+            if min_word_length >= 8 and wc_range != '300-400':
+                wc_range = '300-400'
         else:
             # Standard NWL and CSW dictionaries:
             # 50-100 is allowed for the two highest min word lengths of the board dimension.
@@ -443,6 +445,8 @@ class SpinnerSet:
             # Published Odds Window: 33% 300-400, 33% 400-500, 34% 500+
             if '4x4' in dims and mwl >= 4:
                 return _rng.choices(['300-400', '400-500'], weights=[50, 50])[0]
+            if mwl >= 8:
+                return '300-400'
             choices = ['300-400', '400-500', '500+']
             weights = [33, 33, 34]
             return _rng.choices(choices, weights=weights)[0]
