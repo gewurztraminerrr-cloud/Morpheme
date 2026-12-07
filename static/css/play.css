@@ -17169,6 +17169,27 @@ body.theme-white .find-count-division-badge,
         box-shadow: none !important;
         vertical-align: middle !important;
     }
+    .timer-display.timer-waiting {
+        padding: 6px 6px 6px 8px !important;
+    }
+    .timer-display.timer-waiting .timer-left-group {
+        gap: 4px !important;
+        min-width: 0 !important;
+        flex-shrink: 1 !important;
+    }
+    .timer-display.timer-waiting .timer-label {
+        font-size: 0.84rem !important;
+    }
+    .timer-display.timer-waiting .timer-value {
+        font-size: 1.05rem !important;
+    }
+    .timer-display.timer-waiting #rotate-board-btn,
+    .timer-display.timer-waiting #transpose-board-btn,
+    .timer-display.timer-waiting .rotate-btn {
+        height: 24px !important;
+        padding: 2px 6px !important;
+        font-size: 0.66rem !important;
+    }
     #rotate-board-btn:hover,
     #rotate-board-btn:active,
     #rotate-board-btn:focus,

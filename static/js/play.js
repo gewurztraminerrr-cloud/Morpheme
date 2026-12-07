@@ -1787,6 +1787,10 @@ function refreshPollInterval() {
 function setTimerWaitingState(isWaiting) {
     const timerVal = document.getElementById('timer-value');
     const timerLabel = document.querySelector('.timer-label');
+    const timerDisp = timerVal ? timerVal.closest('.timer-display') : document.querySelector('.timer-display');
+    if (timerDisp) {
+        timerDisp.classList.toggle('timer-waiting', !!isWaiting);
+    }
     if (isWaiting) {
         if (timerVal) {
             timerVal.classList.remove('low-time-warning');
