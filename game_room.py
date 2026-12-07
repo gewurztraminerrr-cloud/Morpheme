@@ -4181,6 +4181,35 @@ def get_emergency_fallback_board(dimensions, board_format='Normal', time_limit=6
                 print(f"[get_emergency_fallback_board] Super-density emergency board reached {len(words_filtered)} words.")
                 break
 
+    # Dampen if emergency board overshot max_accept (e.g. 500+ words when 300-400 was requested)
+    if not is_3d and max_accept < 99999 and len(words_filtered) > max_accept and isinstance(board, list) and len(board) > 0:
+        _damp_targets = {'E', 'S', 'A', 'R', 'T', 'I', 'N', 'O', 'L'}
+        _damp_repls = ['Q', 'Z', 'X', 'J']
+        for _d_step in range(3):
+            if len(words_filtered) <= max_accept:
+                break
+            _cand_b = [list(r) for r in board]
+            _swapped = 0
+            _coords = [(rr, cc) for rr in range(len(_cand_b)) for cc in range(len(_cand_b[0]))]
+            random.shuffle(_coords)
+            for rr, cc in _coords:
+                if bonus_cell and (rr, cc) == tuple(bonus_cell):
+                    continue
+                if str(_cand_b[rr][cc]).upper() in _damp_targets:
+                    _cand_b[rr][cc] = random.choice(_damp_repls)
+                    _swapped += 1
+                    if _swapped >= 2:
+                        break
+            if _swapped == 0:
+                break
+            _ds = bg._solve_board(_cand_b, dictionary, (0, 99999), min_word_length, max_depth=18, store_paths=True, timeout=2.0, bonus_cell=bonus_cell, use_added_words=use_added_words)
+            _dw = [w for w in _ds if len(w) >= min_word_length]
+            if len(_dw) >= min_accept and len(_dw) < len(words_filtered):
+                board = _cand_b
+                emergency_solve = _ds
+                words_filtered = _dw
+                paths_filtered = {w: p for w, p in _ds.items() if len(w) >= min_word_length}
+
     # CRITICAL SAFEGUARD FOR CSW & ADDED WORDS:
     import word_validator
     if hasattr(word_validator, 'word_validator'):
@@ -7963,6 +7992,15 @@ class RoomManager:
                             elif '400' in str(e_wc): min_accept = 400
                             elif '500' in str(e_wc): min_accept = 500
                     min_accept = max(300, min_accept) if e_use_aw else max(50, min_accept)
+                    max_accept = 99999
+                    if e_wc:
+                        if '500' in str(e_wc) and '+' in str(e_wc): max_accept = 99999
+                        elif '-' in str(e_wc):
+                            try:
+                                _hi = int(str(e_wc).split('-')[1])
+                                max_accept = (_hi - 1) if _hi in (100, 200, 300, 400, 500) else _hi
+                            except Exception:
+                                pass
 
                     cached_res = None
                     for _ in range(5):
@@ -7973,7 +8011,7 @@ class RoomManager:
                             break
                         _fb, _fw, _fc, _ff, _fp, _fr, _fbw, _fparams = candidate
                         _fw_filtered = [w for w in _fw if len(w) >= search_min]
-                        if len(_fw_filtered) >= min_accept:
+                        if min_accept <= len(_fw_filtered) <= max_accept:
                             _fp = {w: p for w, p in _fp.items() if len(w) >= search_min}
                             _ctr = _fparams.get('word_count_range') if _fparams else None
                             cached_res = (_fb, _fw_filtered, _fc, _ff, _fp, _fr, _fbw, _ctr, _fparams)
@@ -8261,19 +8299,25 @@ class RoomManager:
                     _sp_dict = str(params.get('dictionary', 'NWL')).upper()
                     use_aw_flag = params.get('use_added_words', False) or ('+ AW' in _sp_dict) or ('+AW' in _sp_dict) or (_sp_dict in ['AW', 'ADDED_WORDS'])
                     min_accept = 50
+                    max_accept = 99999
                     if search_wc:
                         try:
                             if str(search_wc).startswith('500'):
                                 min_accept = 500  # 500+ means AT LEAST 500
+                                max_accept = 99999
                             else:
-                                min_accept = int(str(search_wc).split('-')[0])
+                                _parts_sw = str(search_wc).split('-')
+                                min_accept = int(_parts_sw[0])
+                                if len(_parts_sw) >= 2:
+                                    _hi_sw = int(_parts_sw[1])
+                                    max_accept = (_hi_sw - 1) if _hi_sw in (100, 200, 300, 400, 500) else _hi_sw
                         except:
-                            if '500' in str(search_wc): min_accept = 500
-                            elif '400' in str(search_wc): min_accept = 400
-                            elif '300' in str(search_wc): min_accept = 300
-                            elif '200' in str(search_wc): min_accept = 200
-                            elif '100' in str(search_wc): min_accept = 100
-                            elif '50' in str(search_wc):  min_accept = 50
+                            if '500' in str(search_wc): min_accept, max_accept = 500, 99999
+                            elif '400' in str(search_wc): min_accept, max_accept = 400, 499
+                            elif '300' in str(search_wc): min_accept, max_accept = 300, 399
+                            elif '200' in str(search_wc): min_accept, max_accept = 200, 299
+                            elif '100' in str(search_wc): min_accept, max_accept = 100, 199
+                            elif '50' in str(search_wc):  min_accept, max_accept = 50, 99
                     if room.time_limit >= 7200:
                         min_accept = 300
                         max_limit = 399
@@ -8503,8 +8547,8 @@ class RoomManager:
                                     is_duplicate = True
                                     break
                         fw_cnt = sum(1 for w in (all_words or []) if len(w) >= search_min)
-                        if fw_cnt < min_accept and board_attempts < 3:
-                            print(f"[RoomManager] Generated board has only {fw_cnt} words of len>={search_min} (needed >= {min_accept}). Retrying...")
+                        if (fw_cnt < min_accept or fw_cnt > max_accept) and board_attempts < 3:
+                            print(f"[RoomManager] Generated board has {fw_cnt} words of len>={search_min} (needed {min_accept}-{max_accept}). Retrying...")
                             board_attempts += 1
                             continue
 
