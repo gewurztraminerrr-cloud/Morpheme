@@ -9571,16 +9571,26 @@ class RoomManager:
                         e_bw_len = room.spinner_params.get('bonus_word_length') if room.spinner_params else None
                         if not e_target_range:
                             e_target_range = random.choice(['100-200', '200-300', '300-400'])
-                        # Use the always-instant emergency fallback (cache → pre-built). Never blocks.
-                        e_fallback = get_emergency_fallback_board(
-                            room.board_dimensions, e_fmt_target, room.time_limit,
-                            dictionary=room.current_dictionary,
-                            use_added_words=getattr(room, 'use_added_words', False),
-                            target_range=e_target_range,
-                            min_word_length=e_min_len or 3,
-                            difficulty=e_diff,
-                            bonus_word_len=e_bw_len
-                        )
+                        # Use the always-instant emergency fallback (cache → pre-built). Never hold _state_lock while generating.
+                        _ef_dims = room.board_dimensions
+                        _ef_tl = room.time_limit
+                        _ef_dict = room.current_dictionary
+                        _ef_aw = getattr(room, 'use_added_words', False)
+                        room._state_lock.release()
+                        try:
+                            e_fallback = get_emergency_fallback_board(
+                                _ef_dims, e_fmt_target, _ef_tl,
+                                dictionary=_ef_dict,
+                                use_added_words=_ef_aw,
+                                target_range=e_target_range,
+                                min_word_length=e_min_len or 3,
+                                difficulty=e_diff,
+                                bonus_word_len=e_bw_len
+                            )
+                        finally:
+                            room._state_lock.acquire()
+                        if room.state == 'active':
+                            return False
                         if e_fallback and len(e_fallback) >= 8:
                             if len(e_fallback) >= 9:
                                 e_board, e_words, e_bonus_c, e_fmt, e_paths, e_ratio, e_bonus_word, e_tr, e_params = e_fallback

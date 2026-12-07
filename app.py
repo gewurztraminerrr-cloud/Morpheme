@@ -8928,7 +8928,7 @@ def get_room_state_dict(room_id, uid=None, is_bg_poll=False):
             # NEVER fast-forward intermission while time remains (in both Solo and Multiplayer rooms)!
             # Returning players sync cleanly to the current intermission countdown.
             if room.time_remaining <= 0:
-                is_stale_start = getattr(room, 'starting_round', False) and (now_t - getattr(room, '_round_start_init_time', 0) > 45.0)
+                is_stale_start = getattr(room, 'starting_round', False) and (now_t - getattr(room, '_round_start_init_time', 0) > 12.0)
                 with room._state_lock:
                     if is_stale_start:
                         room.starting_round = False
@@ -8955,7 +8955,7 @@ def get_room_state_dict(room_id, uid=None, is_bg_poll=False):
 
         # Safeguard: if room is intermission and time is up, trigger next round asynchronously (never block HTTP thread)
         if room.state == 'intermission' and room.time_remaining <= 0:
-            is_stale_start = getattr(room, 'starting_round', False) and (time.time() - getattr(room, '_round_start_init_time', 0) > 45.0)
+            is_stale_start = getattr(room, 'starting_round', False) and (time.time() - getattr(room, '_round_start_init_time', 0) > 12.0)
             if is_stale_start:
                 print(f"[get_room_state] TR=0 for {room_id} with STALE starting_round (>45s). Force-resetting and delivering instant board.")
                 with room._state_lock:
