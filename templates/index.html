@@ -1413,7 +1413,7 @@
             'Tools - Lists': "Browse official word lists.",
             'Tools - Words to Work on': "Add or remove words to study.",
             'Tools - Sequence': "Search words containing a sequence.",
-            'Tools - Subanagrams': "Find words formed from letters.",
+            'Tools - Subanagrams': "Find words formed from letters. Use \"*\" as a wildcard to represent any letter (maximum 2 \"*\" per search — e.g., entering SELPR* can match PARLES).",
             'Tools - Random Word Generator': "Discover new words based on length and dictionary criteria.",
             'Tools - Random Word': "Generate random words from the lexicon.",
             'Tools - Reverse Dictionary': "Search for words by definition keywords, inflections, or related concepts and synonyms.",
@@ -5757,7 +5757,7 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                         style="flex-direction: column; width: 100%; box-sizing: border-box;">
                         <div class="tool-header">
                             <h2>Subanagrams</h2>
-                            <p>Find all words contained within any sequence of letters, or test your skills in interactive practice mode.</p>
+                            <p>Find all words contained within any sequence of letters (use up to 2 <code>*</code> wildcards to represent any letter, e.g. <code>SELPR*</code> → <code>PARLES</code>), or test your skills in interactive practice mode.</p>
                         </div>
 
                         <div class="combo-control-panel"
@@ -8760,6 +8760,15 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                                 <li><strong>FC (Find Count):</strong> Located in the center between CC and ADD. Clicking <strong>FC</strong> takes you to the <strong>Find Count</strong> tool and automatically enters the word to search its global historical find count and the 10 most recent players who discovered it. Your previous place and scroll position are preserved, so pressing <strong>Back</strong> takes you right back to where you were.</li>
                                 <li><strong>ADD:</strong> Located in the bottom-right corner. Clicking <strong>ADD</strong> adds the word directly to your personal <strong>"Words to Work on"</strong> list. Once added, a green <strong>"ADDED"</strong> confirmation badge displays next to it. If the word is already on your Words to Work on list, the ADD link is not shown.</li>
                             </ul>
+                        </div>
+                    </div>
+
+                    <!-- Q_tools_subanagrams_wildcard -->
+                    <div class="faq-item" id="faq-tools-subanagrams-wildcard">
+                        <div class="faq-question">How do "*" wildcards work in Subanagrams in Tools?</div>
+                        <div class="faq-answer">
+                            <p>In <strong>Tools → Subanagrams</strong>, you can include <code>*</code> in your letter search to represent any letter (A–Z), with a maximum of <strong>2 <code>*</code> wildcards</strong> per search.</p>
+                            <p>For example, entering <code>SELPR*</code> treats the <code>*</code> as any single letter, so <code>PARLES</code> (using <code>*</code> as <code>A</code>), <code>LEPERS</code> (using <code>*</code> as <code>E</code>), and shorter subanagrams are all returned.</p>
                         </div>
                     </div>
 
