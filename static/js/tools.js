@@ -9589,10 +9589,17 @@ async function findAndRevealAllSubanagrams(rawLetters, dictionary, minLength = 2
     const resultsContainer = document.getElementById('sub-results-container');
     const customInput = document.getElementById('sub-input');
 
-    const clean = rawLetters.toUpperCase().replace(/[^A-Z]/g, '');
+    const clean = rawLetters.toUpperCase().replace(/[^A-Z*]/g, '');
+    const starCount = (clean.match(/\*/g) || []).length;
+    if (starCount > 2) {
+        if (customInput) highlightToolInput(customInput, false);
+        showSubFeedback('You can use at most 2 "*" wildcards.', 'error');
+        _isSubLoading = false;
+        return;
+    }
     if (!clean || clean.length < 2) {
         if (customInput) highlightToolInput(customInput, false);
-        showSubFeedback(clean ? 'Sequence must be at least 2 letters.' : 'Please enter valid letters (A-Z)', 'error');
+        showSubFeedback(clean ? 'Sequence must be at least 2 characters.' : 'Please enter valid letters (A-Z or up to 2 *)', 'error');
         _isSubLoading = false;
         return;
     }
@@ -9792,10 +9799,17 @@ async function loadCustomSubanagrams(rawLetters, dictionary, minLength = 2) {
     const wordInput = document.getElementById('sub-word-input');
     const customInput = document.getElementById('sub-input');
 
-    const clean = rawLetters.toUpperCase().replace(/[^A-Z]/g, '');
+    const clean = rawLetters.toUpperCase().replace(/[^A-Z*]/g, '');
+    const starCount = (clean.match(/\*/g) || []).length;
+    if (starCount > 2) {
+        if (customInput) highlightToolInput(customInput, false);
+        showSubFeedback('You can use at most 2 "*" wildcards.', 'error');
+        _isSubLoading = false;
+        return;
+    }
     if (!clean || clean.length < 2) {
         if (customInput) highlightToolInput(customInput, false);
-        showSubFeedback(clean ? 'Sequence must be at least 2 letters.' : 'Please enter valid letters (A-Z)', 'error');
+        showSubFeedback(clean ? 'Sequence must be at least 2 characters.' : 'Please enter valid letters (A-Z or up to 2 *)', 'error');
         _isSubLoading = false;
         return;
     }

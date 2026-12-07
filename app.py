@@ -14410,9 +14410,13 @@ def tools_subanagrams():
     except (ValueError, TypeError):
         min_len = 3
     
-    clean_input = re.sub(r'[^A-Z]', '', raw_input.upper())
+    clean_input = re.sub(r'[^A-Z*]', '', raw_input.upper())
     if not clean_input:
         return jsonify({'error': 'No letters provided'}), 400
+    wildcards = clean_input.count('*')
+    if wildcards > 2:
+        return jsonify({'error': 'You can use at most 2 "*" wildcards.'}), 400
+    letter_chars = [c for c in clean_input if c != '*']
 
     if dict_name == 'words_to_work_on':
         raw_custom = data.get('custom_words', [])
@@ -14420,14 +14424,21 @@ def tools_subanagrams():
         if not custom_words:
             return jsonify({'error': 'Your "Words to Work on" list is empty. Add words to your list first!'}), 400
         from collections import Counter, defaultdict
-        input_counter = Counter(clean_input)
+        input_counter = Counter(letter_chars)
         input_len = len(clean_input)
         results = []
         for word in custom_words:
             if len(word) < min_len or len(word) > input_len:
                 continue
             word_counter = Counter(word)
-            if all(input_counter[ch] >= count for ch, count in word_counter.items()):
+            deficit = 0
+            for ch, count in word_counter.items():
+                avail = input_counter[ch]
+                if count > avail:
+                    deficit += count - avail
+                    if deficit > wildcards:
+                        break
+            if deficit <= wildcards:
                 results.append(word)
         results.sort(key=lambda x: (-len(x), x))
         return jsonify({
@@ -14441,11 +14452,11 @@ def tools_subanagrams():
         return jsonify({'error': f'Dictionary {dict_name} not found'}), 404
         
     from collections import Counter, defaultdict
-    input_counter = Counter(clean_input)
+    input_counter = Counter(letter_chars)
     input_len = len(clean_input)
     
     input_mask = 0
-    for char in clean_input:
+    for char in letter_chars:
         if 'A' <= char <= 'Z':
             input_mask |= (1 << (ord(char) - ord('A')))
     input_inv_mask = (~input_mask) & 0xFFFFFFFF
@@ -14458,18 +14469,20 @@ def tools_subanagrams():
     for i in range(len(word_list)):
         if lens[i] < min_len or lens[i] > input_len:
             continue
-        if (masks[i] & input_inv_mask) != 0:
+        if wildcards == 0 and (masks[i] & input_inv_mask) != 0:
             continue
             
         word = word_list[i]
         word_counter = Counter(word)
-        is_subanagram = True
+        deficit = 0
         for char, count in word_counter.items():
-            if input_counter[char] < count:
-                is_subanagram = False
-                break
+            avail = input_counter[char]
+            if count > avail:
+                deficit += count - avail
+                if deficit > wildcards:
+                    break
         
-        if is_subanagram:
+        if deficit <= wildcards:
             results.append(word)
             
     # Sort by length (descending) then alphabetically
