@@ -8815,8 +8815,23 @@ class RoomManager:
 
                         staged_sp = dict(params)
                         staged_sp['board_format'] = updated_format
-                        staged_sp['word_count_range'] = achieved_wc
                         staged_sp['min_word_length'] = _sb_min_len
+                        if (staged_sp.get('use_added_words') or '+ AW' in str(staged_sp.get('dictionary', '')).upper() or '+AW' in str(staged_sp.get('dictionary', '')).upper()) and _sb_filtered_cnt < 300:
+                            clean_sb_dict = str(staged_sp.get('dictionary', 'NWL')).replace('+ AW', '').replace('+AW', '').strip() or 'NWL'
+                            staged_sp['dictionary'] = clean_sb_dict
+                            staged_sp['use_added_words'] = False
+                            if hasattr(word_validator, 'word_validator'):
+                                all_words_dict = {w: p for w, p in all_words_dict.items() if word_validator.word_validator.is_valid_word(w, clean_sb_dict, use_added_words=False)}
+                                all_words = sorted(list(all_words_dict.keys()))
+                                scored_dict = {w: s for w, s in scored_dict.items() if w in all_words_dict}
+                                _sb_filtered_cnt = sum(1 for w in all_words if len(w) >= _sb_min_len)
+                                target_room.next_round_words = list(all_words)
+                                target_room.next_round_word_paths = all_words_dict
+                                target_room.next_round_word_scores = scored_dict
+                                target_room.next_round_total_words_count = _sb_filtered_cnt
+                                target_room.next_round_added_words = []
+                            achieved_wc = self._get_factchecked_wc_range(_sb_filtered_cnt, use_added_words=False, dictionary=clean_sb_dict)
+                        staged_sp['word_count_range'] = achieved_wc
                         if bonus_word:
                             staged_sp['bonus_word_length'] = len(bonus_word)
                         staged_sp['uniqueness'] = u_ratio
