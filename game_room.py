@@ -9760,12 +9760,22 @@ class RoomManager:
 
                 # ATOMIC PROMOTION: Carry staging data to active room state
                 if getattr(room, 'game_type', None) != 'subanagrams' and room.next_round_board:
-                    san_b, san_w, san_p, san_c, san_bw, _ = self.sanitize_board_for_room_difficulty(
-                        room, room.next_round_board, getattr(room, 'next_round_words', []),
-                        getattr(room, 'next_round_word_paths', {}), getattr(room, 'next_round_bonus_cell', None),
-                        getattr(room, 'next_round_bonus', None), getattr(room, 'next_round_format', None),
-                        getattr(room, 'current_difficulty', None) or (room.spinner_params.get('difficulty') if isinstance(room.spinner_params, dict) else 'Medium')
-                    )
+                    _san_nb = room.next_round_board
+                    _san_nw = getattr(room, 'next_round_words', [])
+                    _san_np = getattr(room, 'next_round_word_paths', {})
+                    _san_nc = getattr(room, 'next_round_bonus_cell', None)
+                    _san_nbw = getattr(room, 'next_round_bonus', None)
+                    _san_nf = getattr(room, 'next_round_format', None)
+                    _san_nd = getattr(room, 'current_difficulty', None) or (room.spinner_params.get('difficulty') if isinstance(room.spinner_params, dict) else 'Medium')
+                    room._state_lock.release()
+                    try:
+                        san_b, san_w, san_p, san_c, san_bw, _ = self.sanitize_board_for_room_difficulty(
+                            room, _san_nb, _san_nw, _san_np, _san_nc, _san_nbw, _san_nf, _san_nd
+                        )
+                    finally:
+                        room._state_lock.acquire()
+                    if room.state == 'active':
+                        return False
                     room.next_round_board = san_b
                     if san_w:
                         room.next_round_words = san_w
@@ -9850,7 +9860,16 @@ class RoomManager:
                     print(f"[RoomManager] CRITICAL WARNING: Active board and words mismatch detected for {room_id} post-promotion! Auto-healing word list...")
                     _bg = self.board_generator
                     _is_heal_aw = bool(getattr(room, 'use_added_words', False)) or ('+ AW' in str(getattr(room, 'current_dictionary', '')).upper()) or ('+AW' in str(getattr(room, 'current_dictionary', '')).upper())
-                    solved_dict = _bg._solve_board(room.board, dictionary=getattr(room, 'current_dictionary', 'NWL'), min_word_length=display_min, use_added_words=_is_heal_aw)
+                    _ih_board = room.board
+                    _ih_dict = getattr(room, 'current_dictionary', 'NWL')
+                    _ih_depth = 14 if any(x in str(room.board_dimensions) for x in ('6x8', '5x7', '3x3x3')) else 20
+                    room._state_lock.release()
+                    try:
+                        solved_dict = _bg._solve_board(_ih_board, dictionary=_ih_dict, min_word_length=display_min, max_depth=_ih_depth, timeout=2.0, use_added_words=_is_heal_aw)
+                    finally:
+                        room._state_lock.acquire()
+                    if room.state == 'active':
+                        return False
                     room.all_words_paths = {w: p for w, p in solved_dict.items() if len(w) >= display_min}
                     room.all_words = set(room.all_words_paths.keys())
                     room.total_words_count = len(room.all_words)
@@ -10085,7 +10104,17 @@ class RoomManager:
                         print(f"[RoomManager] Bonus Letter format had no bonus cell for {room_id}; assigned {room.bonus_cell}")
                         try:
                             _is_bl_aw = bool(getattr(room, 'use_added_words', False)) or ('+ AW' in str(getattr(room, 'current_dictionary', '')).upper()) or ('+AW' in str(getattr(room, 'current_dictionary', '')).upper())
-                            _solved = self.board_generator._solve_board(room.board, getattr(room, 'current_dictionary', 'NWL'), (0, 99999), display_min, max_depth=25, store_paths=True, timeout=5.0, bonus_cell=room.bonus_cell, use_added_words=_is_bl_aw)
+                            _bl_board = room.board
+                            _bl_dict = getattr(room, 'current_dictionary', 'NWL')
+                            _bl_bc = room.bonus_cell
+                            _bl_depth = 14 if any(x in str(room.board_dimensions) for x in ('6x8', '5x7', '3x3x3')) else 25
+                            room._state_lock.release()
+                            try:
+                                _solved = self.board_generator._solve_board(_bl_board, _bl_dict, (0, 99999), display_min, max_depth=_bl_depth, store_paths=True, timeout=2.0, bonus_cell=_bl_bc, use_added_words=_is_bl_aw)
+                            finally:
+                                room._state_lock.acquire()
+                            if room.state == 'active':
+                                return False
                             if _solved:
                                 _upd = {w: p for w, p in _solved.items() if w in room.all_words_paths}
                                 if len(_upd) == len(room.all_words_paths):
@@ -10127,7 +10156,16 @@ class RoomManager:
                             print(f"[RoomManager] Checkerboard Guard: Enforcing strict C/V alternation on active board for {room_id}")
                             self.board_generator._verify_checkerboard_safeguard(room.board)
                             _is_chk_aw = bool(getattr(room, 'use_added_words', False)) or ('+ AW' in str(getattr(room, 'current_dictionary', '')).upper()) or ('+AW' in str(getattr(room, 'current_dictionary', '')).upper())
-                            _re_chk = self.board_generator._solve_board(room.board, room.current_dictionary, (0, 99999), display_min, max_depth=25, store_paths=True, timeout=10.0, use_added_words=_is_chk_aw)
+                            _chk_board = room.board
+                            _chk_dict = room.current_dictionary
+                            _chk_depth = 14 if any(x in str(room.board_dimensions) for x in ('6x8', '5x7', '3x3x3')) else 25
+                            room._state_lock.release()
+                            try:
+                                _re_chk = self.board_generator._solve_board(_chk_board, _chk_dict, (0, 99999), display_min, max_depth=_chk_depth, store_paths=True, timeout=2.0, use_added_words=_is_chk_aw)
+                            finally:
+                                room._state_lock.acquire()
+                            if room.state == 'active':
+                                return False
                             room.all_words_paths = {w: p for w, p in _re_chk.items() if len(w) >= display_min}
                             room.all_words = set(room.all_words_paths.keys())
                             room.total_words_count = len(room.all_words)
@@ -10141,7 +10179,16 @@ class RoomManager:
                             print(f"[RoomManager] Checkerboard Guard: Breaking accidental checkerboard pattern on non-checkerboard board for {room_id}")
                             self.board_generator._break_accidental_checkerboard(room.board)
                             _is_acc_aw = bool(getattr(room, 'use_added_words', False)) or ('+ AW' in str(getattr(room, 'current_dictionary', '')).upper()) or ('+AW' in str(getattr(room, 'current_dictionary', '')).upper())
-                            _re_acc = self.board_generator._solve_board(room.board, room.current_dictionary, (0, 99999), display_min, max_depth=25, store_paths=True, timeout=10.0, use_added_words=_is_acc_aw)
+                            _acc_board = room.board
+                            _acc_dict = room.current_dictionary
+                            _acc_depth = 14 if any(x in str(room.board_dimensions) for x in ('6x8', '5x7', '3x3x3')) else 25
+                            room._state_lock.release()
+                            try:
+                                _re_acc = self.board_generator._solve_board(_acc_board, _acc_dict, (0, 99999), display_min, max_depth=_acc_depth, store_paths=True, timeout=2.0, use_added_words=_is_acc_aw)
+                            finally:
+                                room._state_lock.acquire()
+                            if room.state == 'active':
+                                return False
                             room.all_words_paths = {w: p for w, p in _re_acc.items() if len(w) >= display_min}
                             room.all_words = set(room.all_words_paths.keys())
                             room.total_words_count = len(room.all_words)
@@ -10823,7 +10870,7 @@ class RoomManager:
                     m_target = int(min_len or getattr(room, 'current_min_length', 3) or 3)
                     final_depth = 25 if (not is_3d and len(board)*len(board[0]) <= 16) else 14
                     new_paths = self.board_generator._solve_board(
-                        board, d_target, (0, 99999), m_target, max_depth=final_depth, store_paths=True, timeout=15.0, bonus_cell=bonus_cell, use_added_words=use_aw
+                        board, d_target, (0, 99999), m_target, max_depth=final_depth, store_paths=True, timeout=2.0, bonus_cell=bonus_cell, use_added_words=use_aw
                     )
                     new_words = sorted(list(new_paths.keys()))
                     if bonus_word and (bonus_word not in new_words or 'ING' in bonus_word.upper() or bonus_word.upper().endswith(('ING', 'INGS'))):
