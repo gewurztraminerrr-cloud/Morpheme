@@ -6716,6 +6716,51 @@ class RoomManager:
                                         room.current_min_length = _step_m
                                         print(f"[RoomManager] Stepped down min_word_length to {_step_m}L for {room_id} so board has {len(all_words)} words (>= 50).")
                                         break
+                            _cur_cnt0 = sum(1 for w in (all_words or []) if len(w) >= int(m_len or 3))
+                            if not is_24h and _cur_cnt0 < 50:
+                                from board_generator import pop_random_cached_board_balanced, LETTER_FREQ_USER
+                                _rc_pop = pop_random_cached_board_balanced(room.board_dimensions)
+                                if _rc_pop and len(_rc_pop) >= 7:
+                                    _rb, _rw, _rc, _rf, _rp, _rr, _rbw = _rc_pop[:7]
+                                    _r_par = _rc_pop[7] if len(_rc_pop) >= 8 and isinstance(_rc_pop[7], dict) else {}
+                                    _r_min = max(_grid_fl0, int(_r_par.get('min_word_length', _grid_fl0) or _grid_fl0))
+                                    _rw_filt = [w for w in (_rw or []) if len(w) >= _r_min]
+                                    if len(_rw_filt) >= 50:
+                                        board, all_words, bonus_cell, updated_format, all_words_dict, u_ratio, final_bonus_word = (
+                                            _rb, _rw_filt, _rc, _rf, {w: p for w, p in (_rp or {}).items() if len(w) >= _r_min}, _rr, _rbw
+                                        )
+                                        m_len = _r_min
+                                        room.current_min_length = _r_min
+                                        room.spinner_params['min_word_length'] = _r_min
+                                        if _r_par.get('dictionary'):
+                                            _r_d = str(_r_par.get('dictionary')).replace('+ AW', '').replace('+AW', '').strip() or 'NWL'
+                                            _r_aw = bool(_r_par.get('use_added_words', False)) and len(_rw_filt) >= 300
+                                            room.current_dictionary = f"{_r_d} + AW" if _r_aw else _r_d
+                                            room.use_added_words = _r_aw
+                                            room.spinner_params['dictionary'] = room.current_dictionary
+                                            room.spinner_params['use_added_words'] = _r_aw
+                                        room.spinner_params['board_format'] = updated_format or 'Normal'
+                                        room.current_board_format = room.spinner_params['board_format']
+                                        print(f"[RoomManager] Replaced <50w first board with balanced cached board ({len(all_words)} words) for {room_id}.")
+                                if sum(1 for w in (all_words or []) if len(w) >= int(m_len or 3)) < 50:
+                                    _d_parts = str(room.board_dimensions).split('x')
+                                    _dr = int(_d_parts[1] if len(_d_parts) == 3 else _d_parts[0])
+                                    _dc = int(_d_parts[2] if len(_d_parts) == 3 else _d_parts[1])
+                                    _dd = int(_d_parts[0]) if len(_d_parts) == 3 else 1
+                                    _fb_dense = self.board_generator._create_normal_board(_dr, _dc, LETTER_FREQ_USER, depth=_dd, difficulty='Medium', dictionary=_base_dict, word_count_range='100-200', use_added_words=use_aw_flag)
+                                    _fb_sol = self.board_generator._solve_board(_fb_dense, _base_dict, (0, 99999), _grid_fl0, max_depth=16, store_paths=True, timeout=3.0, use_added_words=use_aw_flag)
+                                    if len(_fb_sol) >= 50:
+                                        board = _fb_dense
+                                        all_words_dict = _fb_sol
+                                        all_words = sorted(list(_fb_sol.keys()))
+                                        m_len = _grid_fl0
+                                        bonus_cell = None
+                                        updated_format = 'Normal'
+                                        room.current_min_length = _grid_fl0
+                                        room.spinner_params['min_word_length'] = _grid_fl0
+                                        room.spinner_params['board_format'] = 'Normal'
+                                        room.current_board_format = 'Normal'
+                                        print(f"[RoomManager] Generated clean >=50w fallback board ({len(all_words)} words at {_grid_fl0}L) for {room_id}.")
                         except Exception as _gen_err:
                             print(f"[RoomManager] Compliant first-board generation attempt failed: {_gen_err}")
                 except Exception as _contract_err:
