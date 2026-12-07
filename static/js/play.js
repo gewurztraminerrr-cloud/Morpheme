@@ -4667,15 +4667,31 @@ async function _doUpdateGameState(incomingState = null) {
 
         // Rapid retry if server is lagged (stayed in active or intermission state but time is up, or room is waiting)
         if (state && (((state.state === 'active' || state.state === 'intermission') && state.time_remaining <= 0) || state.state === 'waiting')) {
-            console.warn(`[play.js] Server state is ${state.state} (tr=${state.time_remaining}). Scheduling rapid state check in 100ms...`);
-            if (!window._rapidPollCount || window._rapidPollCount < 25) {
+            console.warn(`[play.js] Server state is ${state.state} (tr=${state.time_remaining}). Scheduling rapid state check in 50ms...`);
+            if (!window._rapidPollCount || window._rapidPollCount < 30) {
                 window._rapidPollCount = (window._rapidPollCount || 0) + 1;
-                setTimeout(() => updateGameState(), 100);
+                setTimeout(() => updateGameState(), 50);
             } else {
                 window._rapidPollCount = 0;
             }
         } else {
             window._rapidPollCount = 0;
+            if (state && (state.state === 'active' || state.state === 'intermission') && state.time_remaining > 0 && state.time_remaining <= 1.5) {
+                if (window._exactExpiryTimer) {
+                    clearTimeout(window._exactExpiryTimer);
+                }
+                const expiryDelayMs = Math.max(40, Math.ceil((state.time_remaining + 0.025) * 1000));
+                window._exactExpiryTimer = setTimeout(() => {
+                    window._exactExpiryTimer = null;
+                    if (isOnPlayPage()) {
+                        if (isFetchingState) {
+                            window._pendingZeroCrossPoll = true;
+                        } else {
+                            updateGameState();
+                        }
+                    }
+                }, expiryDelayMs);
+            }
         }
 
     } catch (error) {
@@ -4683,6 +4699,14 @@ async function _doUpdateGameState(incomingState = null) {
     } finally {
         if (!incomingState) {
             isFetchingState = false;
+            if (window._pendingZeroCrossPoll) {
+                window._pendingZeroCrossPoll = false;
+                setTimeout(() => {
+                    if (isOnPlayPage() && !isFetchingState) {
+                        updateGameState();
+                    }
+                }, 15);
+            }
         }
         const isRetryingInitialJoin = (!window.lastGameState && joinAttemptCount > 0 && joinAttemptCount < 5);
         if (didRenderRoomView && !isRetryingInitialJoin) {
@@ -8857,8 +8881,12 @@ function updateLocalTimer() {
             if (window._zeroCrossPollKey !== zKey) {
                 window._zeroCrossPollKey = zKey;
                 setTimeout(() => {
-                    if (isOnPlayPage() && !isFetchingState) {
-                        updateGameState();
+                    if (isOnPlayPage()) {
+                        if (isFetchingState) {
+                            window._pendingZeroCrossPoll = true;
+                        } else {
+                            updateGameState();
+                        }
                     }
                 }, 25);
             }
