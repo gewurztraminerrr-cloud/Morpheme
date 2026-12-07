@@ -8957,12 +8957,13 @@ def get_room_state_dict(room_id, uid=None, is_bg_poll=False):
         if room.state == 'intermission' and room.time_remaining <= 0:
             is_stale_start = getattr(room, 'starting_round', False) and (time.time() - getattr(room, '_round_start_init_time', 0) > 12.0)
             if is_stale_start:
-                print(f"[get_room_state] TR=0 for {room_id} with STALE starting_round (>45s). Force-resetting and delivering instant board.")
                 with room._state_lock:
                     room.starting_round = False
                     room._start_round_thread_launched = False
-                if room.state == 'intermission':
-                    room_manager.force_instant_board(room_id)
+                    if room.state == 'intermission' and not getattr(room, '_force_instant_launched', False):
+                        room._force_instant_launched = True
+                        print(f"[get_room_state] TR=0 for {room_id} with STALE starting_round (>12s). Launching force_instant_board asynchronously.")
+                        threading.Thread(target=room_manager.force_instant_board, args=(room_id,), daemon=True).start()
             else:
                 with room._state_lock:
                     if not getattr(room, 'starting_round', False) and not getattr(room, '_start_round_thread_launched', False):
