@@ -314,7 +314,9 @@ class SpinnerSet:
                 if min_word_length >= 6 and wc_range not in ['50-100', '100-200', '200-300', '300-400']:
                     wc_range = '100-200'
             else:
-                if min_word_length >= 7 and wc_range not in ['50-100', '100-200', '200-300', '300-400']:
+                if min_word_length >= 8 and wc_range not in ['50-100', '100-200', '200-300']:
+                    wc_range = '100-200'
+                elif min_word_length >= 7 and wc_range not in ['50-100', '100-200', '200-300', '300-400']:
                     wc_range = '100-200'
 
         p['min_word_length'] = min_word_length
@@ -468,7 +470,7 @@ class SpinnerSet:
                     return _rng.choices(['100-200', '200-300', '300-400', '500+'], weights=[20, 38, 39, 3])[0]
             else:  # 6x8, 3x3x3
                 if mwl >= 8:
-                    return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[20, 35, 25, 20])[0]
+                    return _rng.choices(['50-100', '100-200', '200-300'], weights=[25, 45, 30])[0]
                 elif mwl == 7:
                     return _rng.choices(['50-100', '100-200', '200-300', '300-400'], weights=[15, 35, 30, 20])[0]
                 else:  # 6L
