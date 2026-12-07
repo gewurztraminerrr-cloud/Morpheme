@@ -5183,6 +5183,10 @@ function updateBoardBottomDrawer(state) {
     if (lastAutoRadarPhaseKey === phaseKey || boardDrawerUserToggledPhaseKey === phaseKey) {
         return;
     }
+    if (state.state === 'intermission' && boardDrawerOpenTab === 'unscramble') {
+        lastAutoRadarPhaseKey = phaseKey;
+        return;
+    }
 
     const boardPanel = document.getElementById('play-panel-board');
     const inputSec = document.querySelector('#play-panel-board .word-input-section');
