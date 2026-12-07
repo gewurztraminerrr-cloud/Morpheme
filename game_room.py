@@ -8786,6 +8786,24 @@ class RoomManager:
                             print(f"[RoomManager] Word generator relaxed min_word_length from {search_min} to {actual_shortest} in background. Updating room param.")
                             params['min_word_length'] = actual_shortest
 
+                    # Never stage a < 50-word board: step down min_word_length toward grid floor or abort
+                    _sb_gf = 4 if '4x6' in str(room.board_dimensions) else (5 if '5x7' in str(room.board_dimensions) else (6 if ('6x8' in str(room.board_dimensions) or '3x3x3' in str(room.board_dimensions)) else 3))
+                    _sb_cur_min = int(params.get('min_word_length', _sb_gf) or _sb_gf)
+                    _sb_cnt_chk = sum(1 for w in (all_words or []) if len(w) >= _sb_cur_min)
+                    if _sb_cnt_chk < 50 and _sb_cur_min > _sb_gf:
+                        for _step_sb in range(_sb_cur_min - 1, _sb_gf - 1, -1):
+                            _re_sb = self.board_generator._solve_board(board, search_dict, (0, 99999), _step_sb, max_depth=14, store_paths=True, timeout=1.5, bonus_cell=bonus_cell, use_added_words=use_aw_flag)
+                            if len(_re_sb) >= 50:
+                                all_words_dict = _re_sb
+                                all_words = sorted(list(_re_sb.keys()))
+                                params['min_word_length'] = _step_sb
+                                _sb_cnt_chk = len(all_words)
+                                print(f"[RoomManager] Background search stepped down min_word_length to {_step_sb}L for {room_id} ({_sb_cnt_chk} words).")
+                                break
+                    if _sb_cnt_chk < 50:
+                        print(f"[RoomManager] Discarding background search board for {room_id}: only {_sb_cnt_chk} words (< 50).")
+                        return
+
                     # Update metadata for the pending round
                     planned_wc = (
                         (target_room.frozen_revealed_params.get('word_count_range') if getattr(target_room, 'frozen_revealed_params', None) else None)
@@ -10320,6 +10338,35 @@ class RoomManager:
                         selected = set(nb[:max_cap])
                         if _bw_up and _bw_up in room.all_words: selected.add(_bw_up)
                     room.all_words = selected
+
+                # Guarantee >= 50 words on active board in standard modes (step down min_word_length if needed)
+                if getattr(room, 'game_type', None) != 'subanagrams' and len(room.all_words) < 50 and room.board:
+                    _nr_gf = 4 if '4x6' in str(room.board_dimensions) else (5 if '5x7' in str(room.board_dimensions) else (6 if ('6x8' in str(room.board_dimensions) or '3x3x3' in str(room.board_dimensions)) else 3))
+                    _nr_cur_min = int(getattr(room, 'current_min_length', _nr_gf) or _nr_gf)
+                    if _nr_cur_min > _nr_gf:
+                        _nr_board = room.board
+                        _nr_dict = getattr(room, 'current_dictionary', 'NWL')
+                        _nr_bc = getattr(room, 'bonus_cell', None)
+                        _nr_aw = bool(getattr(room, 'use_added_words', False))
+                        room._state_lock.release()
+                        _nr_solved = None
+                        _nr_new_min = _nr_cur_min
+                        try:
+                            for _step_nr in range(_nr_cur_min - 1, _nr_gf - 1, -1):
+                                _cand_nr = self.board_generator._solve_board(_nr_board, _nr_dict, (0, 99999), _step_nr, max_depth=14, store_paths=True, timeout=1.5, bonus_cell=_nr_bc, use_added_words=_nr_aw)
+                                if len(_cand_nr) >= 50:
+                                    _nr_solved = _cand_nr
+                                    _nr_new_min = _step_nr
+                                    break
+                        finally:
+                            room._state_lock.acquire()
+                        if room.state == 'active':
+                            return False
+                        if _nr_solved:
+                            room.all_words_paths = _nr_solved
+                            room.all_words = set(_nr_solved.keys())
+                            room.current_min_length = _nr_new_min
+                            print(f"[RoomManager] start_next_round stepped down min_word_length to {_nr_new_min}L for {room_id} ({len(room.all_words)} words >= 50).")
 
                 # Keep paths and scores in sync with the final word set
                 room.all_words_paths = {w: room.all_words_paths.get(w, []) for w in room.all_words}
