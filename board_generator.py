@@ -341,7 +341,7 @@ def mark_board_hash_used(board_hash, conn=None):
         return True
 
 
-def pop_any_cached_board(dimensions, min_word_length=3, target_format=None, exclude_format=None, dictionary=None, use_added_words=None, word_count_range=None, difficulty=None, allow_format_relaxation=False, allow_any_min_len=False):
+def pop_any_cached_board(dimensions, min_word_length=3, target_format=None, exclude_format=None, dictionary=None, use_added_words=None, word_count_range=None, difficulty=None, allow_format_relaxation=False, allow_any_min_len=False, strict_wc=False):
     if isinstance(dimensions, (tuple, list)):
         if len(dimensions) == 3:
             dimensions = f"{dimensions[0]}x{dimensions[1]}x{dimensions[2]}"
@@ -385,10 +385,14 @@ def pop_any_cached_board(dimensions, min_word_length=3, target_format=None, excl
                 where_clauses = ["param_key LIKE ?"]
                 query_params = [f'%"dimensions": "{dimensions}"%']
 
-                # Minimum word length filter: preserve min_word_length unless tier==4 with allow_any_min_len
-                if min_word_length is not None and not (tier == 4 and allow_any_min_len):
+                # Minimum word length filter: preserve min_word_length unless allow_any_min_len
+                if min_word_length is not None and not allow_any_min_len:
                     where_clauses.append("param_key LIKE ?")
                     query_params.append(f'%"min_word_length": {int(min_word_length)},%')
+
+                if word_count_range and (tier < 4 or strict_wc):
+                    where_clauses.append("param_key LIKE ?")
+                    query_params.append(f'%"word_count_range": "{word_count_range}"%')
 
                 if seen_ids:
                     where_clauses.append(f"id NOT IN ({','.join('?' * len(seen_ids))})")
@@ -523,7 +527,7 @@ def pop_any_cached_board(dimensions, min_word_length=3, target_format=None, excl
                     print(f"[BoardGen] Discarding any_cached board for {dimensions}: non-AW count {actual_count} invalid for NWL/CSW buckets")
                     continue
 
-                if tier < 4 and word_count_range and not is_board_count_valid(actual_count, word_count_range):
+                if (tier < 4 or strict_wc) and word_count_range and not is_board_count_valid(actual_count, word_count_range):
                     print(f"[BoardGen] Discarding any_cached board for {dimensions}: actual count {actual_count} outside requested range {word_count_range}")
                     continue
 
@@ -604,6 +608,63 @@ def pop_any_cached_board(dimensions, min_word_length=3, target_format=None, excl
             try: conn.close()
             except: pass
     return None
+
+
+def pop_random_cached_board_balanced(dimensions, exclude_word_count_range=None):
+    """Pop a random cached board while balancing across available word_count_range buckets
+    and avoiding repeating exclude_word_count_range back-to-back."""
+    if isinstance(dimensions, (tuple, list)):
+        if len(dimensions) == 3:
+            dimensions = f"{dimensions[0]}x{dimensions[1]}x{dimensions[2]}"
+        else:
+            dimensions = f"{dimensions[0]}x{dimensions[1]}"
+    elif dimensions:
+        dimensions = str(dimensions)
+
+    buckets = ['50-100', '100-200', '200-300', '300-400', '400-500', '500+']
+    available = []
+    conn = None
+    try:
+        conn = get_db_connection(timeout=30.0)
+        cursor = conn.cursor()
+        dim_pat = f'%"dimensions": "{dimensions}"%'
+        for wc in buckets:
+            cursor.execute(
+                "SELECT 1 FROM pregenerated_boards WHERE param_key LIKE ? AND param_key LIKE ? LIMIT 1;",
+                (dim_pat, f'%"word_count_range": "{wc}"%')
+            )
+            if cursor.fetchone():
+                available.append(wc)
+    except Exception as e:
+        print(f"[BoardGen] Error scanning buckets in pop_random_cached_board_balanced: {e}")
+    finally:
+        if conn:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+    if available:
+        excl = str(exclude_word_count_range or '').strip()
+        non_excluded = [wc for wc in available if wc != excl]
+        candidates = non_excluded if non_excluded else available
+        random.SystemRandom().shuffle(candidates)
+        for cand_wc in candidates:
+            res = pop_any_cached_board(
+                dimensions,
+                word_count_range=cand_wc,
+                allow_format_relaxation=True,
+                allow_any_min_len=True,
+                strict_wc=True,
+            )
+            if res:
+                return res
+
+    return pop_any_cached_board(
+        dimensions,
+        allow_format_relaxation=True,
+        allow_any_min_len=True,
+    )
 
 def cached_mania_board_is_valid(board, board_format):
     """A '<L> Mania' board must really contain its letter in the required abundance

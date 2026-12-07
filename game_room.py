@@ -1885,7 +1885,15 @@ class GameRoom:
             difficulty = SpinnerSet.strip_difficulty_pct(difficulty_choice)
 
         if not wc_choice or wc_choice == 'random':
+            prev_sp = getattr(self, 'spinner_params', None)
+            prev_wc = str(prev_sp.get('word_count_range', '')).strip() if isinstance(prev_sp, dict) else ''
             wc_range = SpinnerSet._spin_word_count(dictionary, min_word_len, difficulty, self.board_dimensions, use_added_words=use_aw)
+            if prev_wc and wc_range == prev_wc:
+                for _ in range(10):
+                    alt_wc = SpinnerSet._spin_word_count(dictionary, min_word_len, difficulty, self.board_dimensions, use_added_words=use_aw)
+                    if alt_wc != prev_wc:
+                        wc_range = alt_wc
+                        break
         else:
             wc_range = wc_choice
 
@@ -7909,7 +7917,7 @@ class RoomManager:
 
             def _run_rescue_bg():
                 try:
-                    from board_generator import pop_any_cached_board, pop_compatible_cached_board
+                    from board_generator import pop_any_cached_board, pop_compatible_cached_board, pop_random_cached_board_balanced
                     e_format = sp_snap.get('board_format', 'Normal')
                     e_dict = sp_snap.get('dictionary', 'NWL')
                     e_use_aw = sp_snap.get('use_added_words', False)
@@ -7954,10 +7962,10 @@ class RoomManager:
 
                     # If no board found by 0:50 for the spun params, discard them and fetch a random pregenerated board
                     if not cached_res:
-                        any_cand = pop_any_cached_board(
+                        prev_wc_excl = getattr(room, 'current_word_count_range', None)
+                        any_cand = pop_random_cached_board_balanced(
                             room.board_dimensions,
-                            allow_format_relaxation=True,
-                            allow_any_min_len=True
+                            exclude_word_count_range=prev_wc_excl
                         )
                         if any_cand:
                             _fb, _fw, _fc, _ff, _fp, _fr, _fbw, _fparams = any_cand
