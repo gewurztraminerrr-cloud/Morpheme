@@ -2067,10 +2067,8 @@ class GameRoom:
                 
                 if is_aw_effective:
                     min_accept = max(300, min_accept)
-                elif f_min_l >= 6:
-                    min_accept = min(min_accept, 30)
                 else:
-                    min_accept = max(30, min_accept)
+                    min_accept = max(50, min_accept)
                     
                 if actual_cnt >= min_accept:
                     if str(fmt_val).lower() in ['equality freq', 'checkerboard'] and str(ff).lower() != str(fmt_val).lower():
@@ -3763,10 +3761,8 @@ def get_emergency_fallback_board(dimensions, board_format='Normal', time_limit=6
         min_accept = max(300, min_accept)
         if max_accept < 399:
             max_accept = 399
-    elif min_word_length >= 6:
-        min_accept = min(min_accept, 30)
     else:
-        min_accept = max(30, min_accept)
+        min_accept = max(50, min_accept)
     
     parts = dimensions.split("x")
     is_3d = len(parts) == 3
@@ -6393,10 +6389,8 @@ class RoomManager:
                         elif '500' in str(target_range): min_accept = 500
                 if use_aw_flag:
                     min_accept = max(300, min_accept)
-                elif m_len >= 6:
-                    min_accept = min(min_accept, 30)
                 else:
-                    min_accept = max(30, min_accept)
+                    min_accept = max(50, min_accept)
 
                 # OPTIMIZATION: Try to get a cached board instantly for all rooms to avoid any creation delay
                 res = None
@@ -6676,6 +6670,20 @@ class RoomManager:
                             if _g and len(_g) >= 7:
                                 board, all_words, bonus_cell, updated_format, all_words_dict, u_ratio, final_bonus_word = _g[:7]
                                 print(f"[RoomManager] Compliant first board generated for {room_id}: {len(all_words)} words")
+                            # Never serve < 50 words: if high min_word_length (e.g. 8L on 6x8) fell short, step down min_word_length toward grid floor and re-solve
+                            _grid_fl0 = 4 if '4x6' in str(room.board_dimensions) else (5 if '5x7' in str(room.board_dimensions) else (6 if ('6x8' in str(room.board_dimensions) or '3x3x3' in str(room.board_dimensions)) else 3))
+                            _cur_cnt0 = sum(1 for w in (all_words or []) if len(w) >= int(m_len or 3))
+                            if not is_24h and _cur_cnt0 < 50 and int(m_len or 3) > _grid_fl0:
+                                for _step_m in range(int(m_len) - 1, _grid_fl0 - 1, -1):
+                                    _re_sol = self.board_generator._solve_board(board, _base_dict, (0, 99999), _step_m, store_paths=True, timeout=5.0, bonus_cell=bonus_cell, use_added_words=use_aw_flag)
+                                    if len(_re_sol) >= 50:
+                                        all_words_dict = _re_sol
+                                        all_words = sorted(list(_re_sol.keys()))
+                                        m_len = _step_m
+                                        room.spinner_params['min_word_length'] = _step_m
+                                        room.current_min_length = _step_m
+                                        print(f"[RoomManager] Stepped down min_word_length to {_step_m}L for {room_id} so board has {len(all_words)} words (>= 50).")
+                                        break
                         except Exception as _gen_err:
                             print(f"[RoomManager] Compliant first-board generation attempt failed: {_gen_err}")
                 except Exception as _contract_err:
