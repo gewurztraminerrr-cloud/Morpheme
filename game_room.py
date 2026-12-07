@@ -7912,7 +7912,7 @@ class RoomManager:
                     room._did_6x8_fallback_rescue = True
                     print(f"[Rescue] Intermission 0:50 mark reached without board for {room.room_id}. Consulting pregenerated cache/fallback...")
 
-                sp_snap = dict(room.spinner_params) if room.spinner_params else {}
+                sp_snap = dict(getattr(room, 'next_spinner_params', None) or room.spinner_params or {})
                 bw_len_snap = sp_snap.get('bonus_word_length')
 
             def _run_rescue_bg():
@@ -8440,7 +8440,7 @@ class RoomManager:
                     board_attempts = 0
                     search_deadline = time.time() + search_timeout
                     while time.time() < search_deadline and board_attempts < 10:
-                        if getattr(room, 'next_round_board', None) or getattr(room, '_spinner_params_locked', False):
+                        if getattr(room, 'next_round_board', None) or (room.state != 'active' and getattr(room, '_spinner_params_locked', False)):
                             break
                         rem_timeout = max(2.0, search_deadline - time.time())
                         import random
@@ -8586,7 +8586,7 @@ class RoomManager:
                     # Once 0:50 fallback or 0:45 reveal has already staged a board and locked/revealed the Spinner Set,
                     # a late-finishing background search thread must NEVER overwrite the staged board or parameters!
                     if (
-                        getattr(target_room, '_spinner_params_locked', False)
+                        (target_room.state != 'active' and getattr(target_room, '_spinner_params_locked', False))
                         or getattr(target_room, 'spinner_params_revealed', False)
                     ) and getattr(target_room, 'next_round_board', None):
                         print(f"[RoomManager] Background board search finished after 0:50 fallback / 0:45 reveal lock for {room_id}. Preserving locked staged board & params.")
@@ -8775,7 +8775,7 @@ class RoomManager:
                             print(f"[RoomManager] Stale board search discarded inside lock for {room_id} (search_round: {search_round}, current_round: {target_room.current_round})")
                             return
                         if (
-                            getattr(target_room, '_spinner_params_locked', False)
+                            (target_room.state != 'active' and getattr(target_room, '_spinner_params_locked', False))
                             or getattr(target_room, 'spinner_params_revealed', False)
                         ) and getattr(target_room, 'next_round_board', None):
                             print(f"[RoomManager] Late board search discarded inside lock for {room_id}: 0:50 fallback or 0:45 reveal already locked board & params.")
