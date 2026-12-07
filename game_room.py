@@ -3764,6 +3764,7 @@ def get_emergency_fallback_board(dimensions, board_format='Normal', time_limit=6
     else:
         min_accept = max(50, min_accept)
     
+    em_deadline = time.time() + 3.0
     parts = dimensions.split("x")
     is_3d = len(parts) == 3
     is_24h = time_limit >= 7200
@@ -4036,15 +4037,15 @@ def get_emergency_fallback_board(dimensions, board_format='Normal', time_limit=6
             min_word_length=min_word_length,
             difficulty=difficulty or "Medium",
             is_emergency=True,
-            timeout=3.0,
+            timeout=1.5,
             use_added_words=use_added_words
         )
         if live_res and len(live_res) >= 6:
             l_b, l_w, l_c, l_f, l_p, l_r = live_res[:6]
             norm_diff_req = SpinnerSet.strip_difficulty_pct(difficulty or "Medium")
-            if norm_diff_req == 'Easy' and l_r > 0.15:
+            if norm_diff_req == 'Easy' and l_r > 0.15 and time.time() < em_deadline:
                 bg._sanitize_uniqueness(l_b, dictionary, max_ratio=0.15, depth=6 if is_3d else 1, bonus_cell=l_c, min_word_length=min_word_length, use_added_words=use_added_words, min_words=min_accept, max_words=max_accept)
-                _re_s = bg._solve_board(l_b, dictionary, (0, 99999), min_word_length, max_depth=20, store_paths=True, timeout=5.0, bonus_cell=l_c, use_added_words=use_added_words)
+                _re_s = bg._solve_board(l_b, dictionary, (0, 99999), min_word_length, max_depth=20, store_paths=True, timeout=max(0.5, min(1.5, em_deadline - time.time())), bonus_cell=l_c, use_added_words=use_added_words)
                 l_w = [w for w in _re_s if len(w) >= min_word_length]
                 l_p = {w: p for w, p in _re_s.items() if len(w) >= min_word_length}
                 l_r = bg._calculate_uniqueness_ratio(l_b, dictionary, 6 if is_3d else 1, l_c, min_word_length, use_added_words=use_added_words)
@@ -4085,6 +4086,7 @@ def get_emergency_fallback_board(dimensions, board_format='Normal', time_limit=6
 
     # --- INSTANT EMERGENCY FALLBACK (Random grid solve) ---
     print(f"[get_emergency_fallback_board] Delivering instant pre-built emergency board for {dimensions}...")
+    em_deadline = time.time() + 3.0
     parts = dimensions.split("x")
     is_3d = len(parts) == 3
     is_bl_fmt = ('bonus letter' in str(fmt).lower() or str(fmt).lower().strip() == 'bonus')
@@ -4142,14 +4144,14 @@ def get_emergency_fallback_board(dimensions, board_format='Normal', time_limit=6
         if bg._is_checkerboard_layout(board):
             bg._break_accidental_checkerboard(board)
 
-    # Solve emergency board with 5s timeout
-    emergency_solve = bg._solve_board(board, dictionary, (0, 99999), min_word_length, max_depth=15, store_paths=True, timeout=5.0, bonus_cell=bonus_cell, use_added_words=use_added_words)
+    # Solve emergency board within remaining deadline
+    emergency_solve = bg._solve_board(board, dictionary, (0, 99999), min_word_length, max_depth=15, store_paths=True, timeout=max(0.5, min(1.5, em_deadline - time.time())), bonus_cell=bonus_cell, use_added_words=use_added_words)
     words_filtered = [w for w in emergency_solve if len(w) >= min_word_length]
     paths_filtered = {w: p for w, p in emergency_solve.items() if len(w) >= min_word_length}
 
     # CRITICAL SAFEGUARD: If min_word_length on random grid yields fewer than 15 words, solve with 3L floor
     if len(words_filtered) < 15:
-        emergency_solve_relaxed = bg._solve_board(board, dictionary, (0, 99999), 3, max_depth=15, store_paths=True, timeout=5.0, bonus_cell=bonus_cell, use_added_words=use_added_words)
+        emergency_solve_relaxed = bg._solve_board(board, dictionary, (0, 99999), 3, max_depth=15, store_paths=True, timeout=max(0.5, min(1.5, em_deadline - time.time())), bonus_cell=bonus_cell, use_added_words=use_added_words)
         words_filtered = [w for w in emergency_solve_relaxed if len(w) >= 3]
         paths_filtered = {w: p for w, p in emergency_solve_relaxed.items() if len(w) >= 3}
         min_word_length = 3
@@ -4291,17 +4293,17 @@ def get_emergency_fallback_board(dimensions, board_format='Normal', time_limit=6
             words_filtered = [w for w in emergency_solve if len(w) >= min_word_length]
             paths_filtered = {w: p for w, p in emergency_solve.items() if len(w) >= min_word_length}
 
-    # Strict uniqueness sanitization for Easy fallback boards
+    # Strict uniqueness sanitization for Easy fallback boards (only if within deadline)
     cur_em_ratio = bg._calculate_uniqueness_ratio(board, dictionary, 6 if is_3d else 1, bonus_cell, min_word_length, use_added_words=use_added_words)
-    if norm_diff_em == 'Easy' and cur_em_ratio > 0.15:
+    if norm_diff_em == 'Easy' and cur_em_ratio > 0.15 and time.time() < em_deadline:
         bg._sanitize_uniqueness(board, dictionary, max_ratio=0.15, depth=6 if is_3d else 1, bonus_cell=bonus_cell, min_word_length=min_word_length, use_added_words=use_added_words, min_words=min_accept, max_words=max_accept)
-        emergency_solve = bg._solve_board(board, dictionary, (0, 99999), min_word_length, max_depth=20, store_paths=True, timeout=5.0, bonus_cell=bonus_cell, use_added_words=use_added_words)
+        emergency_solve = bg._solve_board(board, dictionary, (0, 99999), min_word_length, max_depth=20, store_paths=True, timeout=max(0.5, min(1.5, em_deadline - time.time())), bonus_cell=bonus_cell, use_added_words=use_added_words)
         words_filtered = [w for w in emergency_solve if len(w) >= min_word_length]
         paths_filtered = {w: p for w, p in emergency_solve.items() if len(w) >= min_word_length}
         cur_em_ratio = bg._calculate_uniqueness_ratio(board, dictionary, 6 if is_3d else 1, bonus_cell, min_word_length, use_added_words=use_added_words)
-    elif norm_diff_em == 'Hard' and cur_em_ratio < 0.28:
+    elif norm_diff_em == 'Hard' and cur_em_ratio < 0.28 and time.time() < em_deadline:
         bg._boost_uniqueness(board, dictionary, min_ratio=0.28, depth=6 if is_3d else 1, bonus_cell=bonus_cell, min_word_length=min_word_length, use_added_words=use_added_words, min_words=min_accept)
-        emergency_solve = bg._solve_board(board, dictionary, (0, 99999), min_word_length, max_depth=20, store_paths=True, timeout=5.0, bonus_cell=bonus_cell, use_added_words=use_added_words)
+        emergency_solve = bg._solve_board(board, dictionary, (0, 99999), min_word_length, max_depth=20, store_paths=True, timeout=max(0.5, min(1.5, em_deadline - time.time())), bonus_cell=bonus_cell, use_added_words=use_added_words)
         words_filtered = [w for w in emergency_solve if len(w) >= min_word_length]
         paths_filtered = {w: p for w, p in emergency_solve.items() if len(w) >= min_word_length}
         cur_em_ratio = bg._calculate_uniqueness_ratio(board, dictionary, 6 if is_3d else 1, bonus_cell, min_word_length, use_added_words=use_added_words)
@@ -4380,6 +4382,7 @@ def get_emergency_fallback_board(dimensions, board_format='Normal', time_limit=6
 
     # Last resort if no static fallback exists in cache
     print(f"[get_emergency_fallback_board] CRITICAL: Static fallback cache empty! Returning empty mock board.")
+    em_deadline = time.time() + 3.0
     parts = dimensions.split("x")
     is_3d = len(parts) == 3
     if is_3d:
@@ -8003,7 +8006,7 @@ class RoomManager:
                                 pass
 
                     cached_res = None
-                    for _ in range(5):
+                    for _ in range(2):
                         candidate = pop_compatible_cached_board(
                             room.board_dimensions, e_dict, e_format, search_min, e_use_aw, bonus_word_len=bw_len_snap
                         )
