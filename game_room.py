@@ -7952,25 +7952,18 @@ class RoomManager:
                             cached_res = (_fb, _fw_filtered, _fc, _ff, _fp, _fr, _fbw, _ctr, _fparams)
                             break
 
-                    # Consult pregenerated boards (preferring spun dict/AW/range/min_len before relaxing to any cached board)
+                    # If no board found by 0:50 for the spun params, discard them and fetch a random pregenerated board
                     if not cached_res:
                         any_cand = pop_any_cached_board(
-                            room.board_dimensions, min_word_length=search_min,
-                            dictionary=e_dict, use_added_words=e_use_aw,
-                            word_count_range=e_wc, difficulty=e_diff,
-                            allow_format_relaxation=True
+                            room.board_dimensions,
+                            allow_format_relaxation=True,
+                            allow_any_min_len=True
                         )
-                        if not any_cand:
-                            any_cand = pop_any_cached_board(
-                                room.board_dimensions, dictionary=e_dict,
-                                use_added_words=e_use_aw, word_count_range=e_wc,
-                                allow_format_relaxation=True, allow_any_min_len=True
-                            )
                         if any_cand:
                             _fb, _fw, _fc, _ff, _fp, _fr, _fbw, _fparams = any_cand
                             _ctr = _fparams.get('word_count_range') if _fparams else None
                             cached_res = (_fb, _fw, _fc, _ff, _fp, _fr, _fbw, _ctr, _fparams)
-                            print(f"[Rescue] {room.room_id} fell back to pregenerated board from different params ({_ff}, {len(_fw)} words).")
+                            print(f"[Rescue] {room.room_id} discarded unfound params at 0:50 and pulled random pregenerated board ({_ff}, {len(_fw)} words).")
 
                     if not cached_res:
                         print(f"[Rescue] Cache empty for {room.room_id}. Pulling emergency fallback board.")
