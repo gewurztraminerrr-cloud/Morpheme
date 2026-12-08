@@ -126,6 +126,25 @@ def is_board_count_valid(word_count, target_range):
         return False
     return False
 
+def get_min_allowed_words(dimensions, min_word_length, use_added_words=False):
+    """50-100 is only allowed for the two highest min-lengths on each grid (4L/5L on 4x4, 5L/6L on 4x6, 6L/7L on 5x7, 7L/8L on 6x8/3x3x3)."""
+    if use_added_words:
+        return 300
+    dims = str(dimensions).lower().replace(' ', '')
+    try:
+        mwl = int(min_word_length)
+    except Exception:
+        mwl = 3
+    if '4x4' in dims:
+        return 100 if mwl <= 3 else 50
+    if '4x6' in dims:
+        return 100 if mwl <= 4 else 50
+    if '5x7' in dims:
+        return 100 if mwl <= 5 else 50
+    if '6x8' in dims or '3x3x3' in dims:
+        return 100 if mwl <= 6 else 50
+    return 50
+
 def proportionally_sample_words(all_words_collection, max_limit, seed_val=None):
     """
     Proportionally sample words across all length categories (3L, 4L, 5L, 6L, 7L+)
@@ -392,6 +411,8 @@ class GameRoom:
     previous_total_words: int = 0
     previous_total_counts_by_len: Dict = field(default_factory=dict)
     _did_6x8_fallback_rescue: bool = False
+    _rescue_in_progress: bool = False
+    _rescue_start_time: float = 0.0
     last_round_placements: Dict[str, int] = field(default_factory=dict)
     @property
     def round_end_time(self):
@@ -1822,6 +1843,8 @@ class GameRoom:
             intermission_duration = 5 if self.time_limit >= 7200 else 60
             reveal_threshold = 15.0 if intermission_duration >= 20 else 0.5
             if elapsed >= reveal_threshold and not getattr(self, 'spinner_params_revealed', False):
+                if getattr(self, '_rescue_in_progress', False) and (now - getattr(self, '_rescue_start_time', 0)) < 20.0:
+                    return None
                 return 'reveal'
 
         # 3. Proactive Parameter Generation (1s into ANY state)
@@ -2479,6 +2502,8 @@ class GameRoom:
                 self.frozen_revealed_params = None
                 self._did_050_fallback_rescue = False
                 self._did_6x8_fallback_rescue = False
+                self._rescue_in_progress = False
+                self._rescue_start_time = 0.0
                 self._fallback_at_50s_done = False
                 self.easy_fallback_applied = False
                 print(f"[TRANSITION] Room {self.room_id}: ACTIVE -> INTERMISSION (Time: {self.intermission_start_time}, Elapsed: {now - self.round_start_time})")
@@ -4051,7 +4076,7 @@ def get_emergency_fallback_board(dimensions, board_format='Normal', time_limit=6
                 l_r = bg._calculate_uniqueness_ratio(l_b, dictionary, 6 if is_3d else 1, l_c, min_word_length, use_added_words=use_added_words)
             l_bw = live_res[6] if len(live_res) >= 7 else (l_w[0] if l_w else 'PLANETS')
             l_w_filt = [w for w in (l_w or []) if len(w) >= min_word_length]
-            min_required = 300 if (is_aw or is_24h) else 50
+            min_required = 300 if (is_aw or is_24h) else get_min_allowed_words(dimensions, min_word_length, is_aw)
             if len(l_w_filt) >= min_required and (not is_24h or len(l_w_filt) <= 399) and (is_aw or not (400 <= len(l_w_filt) <= 499)):
                 # If target_range_resolved was provided and generated board exceeded max_accept, sample down
                 if False and max_accept < 99999 and len(l_w_filt) > max_accept:  # never truncate valid words
@@ -7265,6 +7290,11 @@ class RoomManager:
             # 1. Check if already revealed - if so, NOOP (only honor _spinner_params_locked outside active round)
             if getattr(room, 'spinner_params_revealed', False) or (room.state != 'active' and getattr(room, '_spinner_params_locked', False)):
                 return True
+
+            # Wait for in-flight 0:50 intermission rescue to stage its board & parameters before 0:45 locks
+            if reveal and not getattr(room, 'next_round_board', None) and getattr(room, '_rescue_in_progress', False):
+                if (time.time() - getattr(room, '_rescue_start_time', 0)) < 20.0:
+                    return False
                 
             # 2. Check if already generated but not yet revealed
             if reveal and getattr(room, 'spinner_params_generated', False):
@@ -8020,6 +8050,8 @@ class RoomManager:
                     if room.next_round_board or getattr(room, '_did_6x8_fallback_rescue', False):
                         return
                     room._did_6x8_fallback_rescue = True
+                    room._rescue_in_progress = True
+                    room._rescue_start_time = now
                     print(f"[Rescue] Intermission 0:50 mark reached without board for {room.room_id}. Consulting pregenerated cache/fallback...")
 
                 sp_snap = dict(getattr(room, 'next_spinner_params', None) or room.spinner_params or {})
@@ -8182,6 +8214,8 @@ class RoomManager:
                             print(f"[Rescue-Success] {room.room_id} staged pregenerated/fallback board ({actual_wc} words, {cfmt}) before 0:00!")
                 except Exception as rescue_err:
                     print(f"[Rescue] Background rescue error for {room.room_id}: {rescue_err}")
+                finally:
+                    room._rescue_in_progress = False
 
             threading.Thread(target=_run_rescue_bg, daemon=True).start()
             return
@@ -8625,7 +8659,8 @@ class RoomManager:
                                     is_duplicate = True
                                     break
                         fw_cnt = sum(1 for w in (all_words or []) if len(w) >= search_min)
-                        if (fw_cnt < min_accept or fw_cnt > max_accept) and board_attempts < 3:
+                        min_floor = get_min_allowed_words(room.board_dimensions, search_min, use_aw_flag)
+                        if (fw_cnt < min_accept or fw_cnt > max_accept) and (board_attempts < 3 or fw_cnt < min_floor):
                             print(f"[RoomManager] Generated board has {fw_cnt} words of len>={search_min} (needed {min_accept}-{max_accept}). Retrying...")
                             board_attempts += 1
                             continue
@@ -9473,6 +9508,8 @@ class RoomManager:
                     room.starting_round = False
                     return False
                 room._did_6x8_fallback_rescue = False
+                room._rescue_in_progress = False
+                room._rescue_start_time = 0.0
                 room._did_050_fallback_rescue = False
                 room._fallback_at_50s_done = False
                 # Reset players active stats and roster for the next round BEFORE database save
