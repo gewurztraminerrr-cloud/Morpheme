@@ -8456,6 +8456,17 @@ class RoomManager:
                             word_count_range='300-400' if room.time_limit >= 7200 else search_wc,
                             difficulty=search_diff
                         )
+                        if not candidate and bonus_word:
+                            candidate = pop_compatible_cached_board(
+                                room.board_dimensions,
+                                search_dict,
+                                search_fmt,
+                                search_min,
+                                use_aw_flag,
+                                bonus_word_len=None,
+                                word_count_range='300-400' if room.time_limit >= 7200 else search_wc,
+                                difficulty=search_diff
+                            )
                         if not candidate:
                             break
                         _fb, _fw, _fc, _ff, _fp, _fr, _fbw, _fparams = candidate
@@ -8578,7 +8589,68 @@ class RoomManager:
                         room.board_search_started_actual = False
                         return
                     
-                    # STEP 1: No cache hit — proceed with live generation
+                    # STEP 1: No cache hit — check if empty public room can use balanced cache instead of hogging GIL/CPU
+                    has_active_h = any(
+                        not getattr(p, 'is_ai', False) and (time.time() - getattr(p, 'last_active', 0)) < 120.0
+                        for p in (room.players + room.spectators)
+                    )
+                    if str(room_id).startswith('pub_') and room.time_limit < 7200 and not has_active_h:
+                        try:
+                            from board_generator import pop_random_cached_board_balanced
+                            bal_cand = pop_random_cached_board_balanced(
+                                room.board_dimensions,
+                                exclude_word_count_range=getattr(room, 'current_word_count_range', None)
+                            )
+                            if bal_cand:
+                                _fb, _fw, _fc, _ff, _fp, _fr, _fbw, _fparams = bal_cand
+                                if _fw and len(_fw) >= 50:
+                                    _fp_dict = dict(_fparams or {})
+                                    _dict_v = _fp_dict.get('dictionary', 'NWL')
+                                    _use_aw_v = bool(_fp_dict.get('use_added_words', False)) or '+ AW' in str(_dict_v).upper() or '+AW' in str(_dict_v).upper()
+                                    if _use_aw_v and len(_fw) < 300:
+                                        _use_aw_v = False
+                                        _dict_v = str(_dict_v).replace('+ AW', '').replace('+AW', '').strip() or 'NWL'
+                                    _wc_lbl = self._get_factchecked_wc_range(len(_fw), use_added_words=_use_aw_v, dictionary=_dict_v)
+                                    _m_len_v = _fp_dict.get('min_word_length') or min(len(w) for w in _fw)
+                                    _scored_bal = {
+                                        w: calculate_word_score(w, bonus_word=_fbw, board_format=_ff, bonus_cell=_fc, board=_fb, path=_get_word_path(_fp, w), return_details=True)
+                                        for w in _fw
+                                    }
+                                    with room._state_lock:
+                                        if not getattr(room, 'next_round_board', None) and not (room.state != 'active' and getattr(room, '_spinner_params_locked', False)):
+                                            _new_sp = dict(_fp_dict)
+                                            _new_sp['dictionary'] = _dict_v
+                                            _new_sp['use_added_words'] = _use_aw_v
+                                            _new_sp['board_format'] = _ff
+                                            _new_sp['word_count_range'] = _wc_lbl
+                                            _new_sp['min_word_length'] = _m_len_v
+                                            _new_sp['uniqueness'] = _fr
+                                            _new_sp['difficulty'] = SpinnerSet.format_difficulty_with_pct(_new_sp.get('difficulty', 'Medium'), _fr)
+                                            _new_sp['bonus_word_length'] = len(_fbw) if _fbw else _new_sp.get('bonus_word_length', 7)
+                                            _new_sp['board_dimensions'] = room.board_dimensions
+                                            _new_sp['time_limit'] = room.time_limit
+                                            _new_sp['generated_at'] = time.time()
+                                            room.next_spinner_params = dict(_new_sp)
+                                            room.next_round_spinner_params = dict(_new_sp)
+                                            if room.state != 'active':
+                                                room.spinner_params = dict(_new_sp)
+                                            room.next_round_board = _fb
+                                            room.next_round_words = _fw
+                                            room.next_round_word_paths = _fp
+                                            room.next_round_bonus_cell = _fc
+                                            room.next_round_bonus = _fbw
+                                            room.next_round_format = _ff
+                                            room.next_round_uniqueness = _fr
+                                            room.next_round_total_words_count = len(_fw)
+                                            room.next_round_word_scores = _scored_bal
+                                            room.next_round_min_length = _m_len_v
+                                            room.solving_complete = True
+                                            room.board_search_loading = False
+                                            room.board_search_started_actual = False
+                                            print(f"[start_board_search] Empty public room {room_id} staged 1-ms balanced cached board ({len(_fw)} words, {_ff}) to preserve CPU/GIL.")
+                                            return
+                        except Exception as _bal_err:
+                            print(f"[start_board_search] Empty public room cache fallback error for {room_id}: {_bal_err}")
 
                     print(f"[RoomManager] [DEBUG-GEN] Room {room_id} calling generate_board with search_min={search_min}, range={search_wc}")
                     
@@ -8589,13 +8661,9 @@ class RoomManager:
                     if room.time_limit >= 7200:
                         search_timeout = 180.0  # 24h rooms get 3 mins
                     elif '6x8' in str(room.board_dimensions):
-                        has_active_h = any(
-                            not getattr(p, 'is_ai', False) and (time.time() - getattr(p, 'last_active', 0)) < 120.0
-                            for p in (room.players + room.spectators)
-                        )
-                        search_timeout = min(search_timeout, 40.0 if has_active_h else 15.0)
+                        search_timeout = min(search_timeout, 40.0 if has_active_h else 10.0)
                     else:
-                        search_timeout = min(search_timeout, 25.0)
+                        search_timeout = min(search_timeout, 25.0 if has_active_h else 10.0)
                     
                     # Database board check to prevent duplicate boards across restarts
                     recent_boards = []

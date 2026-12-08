@@ -19501,5 +19501,5 @@ if __name__ == '__main__':
     except Exception as e:
         print(f"Server startup error: {e}. Attempting fallback...")
         from waitress import serve
-        serve(app, host='0.0.0.0', port=5001, threads=16, connection_limit=200, channel_timeout=20, asyncore_use_poll=True)
+        serve(app, host='0.0.0.0', port=5001, threads=32, connection_limit=1000, channel_timeout=20, asyncore_use_poll=True)
 
