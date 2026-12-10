@@ -19352,6 +19352,10 @@ def room_tick_worker():
             
         time.sleep(2) # Polling every 2s for better response
 
+@app.route('/privacy')
+def privacy_policy():
+    return render_template('privacy.html')
+
 @app.route('/<path:path>')
 def static_files(path):
     if path.startswith('api/'):
