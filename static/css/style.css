@@ -10623,14 +10623,14 @@ select option,
 }
 
 /* Mobile CAPTCHA keyboard visibility fix */
-@media (max-width: 768px) {
+@media (max-width: 900px), (pointer: coarse) {
     #page-login {
-        padding-bottom: 45vh !important;
+        padding-bottom: max(65vh, 460px) !important;
         align-items: flex-start !important;
     }
     #page-login .captcha-container {
-        scroll-margin-top: 24px;
-        scroll-margin-bottom: 220px;
+        scroll-margin-top: 20px;
+        scroll-margin-bottom: 320px;
     }
 }
 

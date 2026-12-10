@@ -3062,7 +3062,11 @@ async function handleGuestLogin() {
     if (!captcha) {
         if (errorEl) errorEl.textContent = 'Please complete the CAPTCHA first to play as a guest.';
         if (captchaInput) {
-            captchaInput.focus();
+            try {
+                captchaInput.focus({ preventScroll: true });
+            } catch (e) {
+                captchaInput.focus();
+            }
             if (typeof window.scrollCaptchaIntoView === 'function') {
                 window.scrollCaptchaIntoView(captchaInput);
             }
@@ -3432,28 +3436,61 @@ function setupAuth() {
     });
 
     // Keep CAPTCHA input + image visible above mobile virtual keyboard on focus
-    window.scrollCaptchaIntoView = function(inputEl) {
+    const isMobileViewport = () => window.innerWidth <= 900 || 'ontouchstart' in window || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const scrollCaptchaContainerNow = (inputEl) => {
         if (!inputEl) return;
         const container = inputEl.closest('.captcha-container') || inputEl;
-        const doScroll = () => {
+        try {
+            const rect = container.getBoundingClientRect();
+            const vv = window.visualViewport;
+            const vvTop = vv ? vv.offsetTop : 0;
+            const vvHeight = vv ? vv.height : window.innerHeight;
+            // Keep CAPTCHA near the upper portion of the visible area so the bottom keyboard never covers it
+            const topMargin = Math.max(16, Math.min(48, Math.round((vvHeight - rect.height) * 0.15)));
+            const targetY = window.scrollY + rect.top - vvTop - topMargin;
+            window.scrollTo({
+                top: Math.max(0, targetY),
+                behavior: 'auto'
+            });
+        } catch (e) {
             try {
-                container.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            } catch (e) {}
-        };
-        doScroll();
-        setTimeout(doScroll, 300);
-        setTimeout(doScroll, 600);
+                container.scrollIntoView({ behavior: 'auto', block: 'start' });
+            } catch (e2) {}
+        }
+    };
+    window.scrollCaptchaIntoView = function(inputEl) {
+        if (!inputEl) return;
+        const doScroll = () => scrollCaptchaContainerNow(inputEl);
+        requestAnimationFrame(doScroll);
+        setTimeout(doScroll, 100);
+        setTimeout(doScroll, 250);
+        setTimeout(doScroll, 450);
+        setTimeout(doScroll, 750);
     };
     ['signin-captcha', 'signup-captcha'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
             el.addEventListener('focus', () => {
-                if (window.innerWidth <= 768 || 'ontouchstart' in window) {
+                if (isMobileViewport()) {
                     window.scrollCaptchaIntoView(el);
                 }
             });
         }
     });
+    if (!window._captchaViewportResizeBound) {
+        window._captchaViewportResizeBound = true;
+        const onViewportResize = () => {
+            if (!isMobileViewport()) return;
+            const active = document.activeElement;
+            if (active && (active.id === 'signin-captcha' || active.id === 'signup-captcha')) {
+                scrollCaptchaContainerNow(active);
+            }
+        };
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', onViewportResize, { passive: true });
+        }
+        window.addEventListener('resize', onViewportResize, { passive: true });
+    }
 
     // Initial CAPTCHA population
     window.refreshCaptchas();
