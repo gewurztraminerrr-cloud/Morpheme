@@ -3061,7 +3061,12 @@ async function handleGuestLogin() {
     
     if (!captcha) {
         if (errorEl) errorEl.textContent = 'Please complete the CAPTCHA first to play as a guest.';
-        if (captchaInput) captchaInput.focus();
+        if (captchaInput) {
+            captchaInput.focus();
+            if (typeof window.scrollCaptchaIntoView === 'function') {
+                window.scrollCaptchaIntoView(captchaInput);
+            }
+        }
         return;
     }
 
@@ -3424,6 +3429,30 @@ function setupAuth() {
         box.addEventListener('click', () => {
             window.refreshCaptchas();
         });
+    });
+
+    // Keep CAPTCHA input + image visible above mobile virtual keyboard on focus
+    window.scrollCaptchaIntoView = function(inputEl) {
+        if (!inputEl) return;
+        const container = inputEl.closest('.captcha-container') || inputEl;
+        const doScroll = () => {
+            try {
+                container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } catch (e) {}
+        };
+        doScroll();
+        setTimeout(doScroll, 300);
+        setTimeout(doScroll, 600);
+    };
+    ['signin-captcha', 'signup-captcha'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('focus', () => {
+                if (window.innerWidth <= 768 || 'ontouchstart' in window) {
+                    window.scrollCaptchaIntoView(el);
+                }
+            });
+        }
     });
 
     // Initial CAPTCHA population

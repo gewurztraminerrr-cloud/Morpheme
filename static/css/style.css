@@ -10622,6 +10622,18 @@ select option,
     }
 }
 
+/* Mobile CAPTCHA keyboard visibility fix */
+@media (max-width: 768px) {
+    #page-login {
+        padding-bottom: 45vh !important;
+        align-items: flex-start !important;
+    }
+    #page-login .captcha-container {
+        scroll-margin-top: 24px;
+        scroll-margin-bottom: 220px;
+    }
+}
+
 /* Mobile responsive fixes for Friends Invite panel */
 @media (max-width: 600px) {
     .friends-invite-header {
