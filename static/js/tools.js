@@ -1024,12 +1024,12 @@ function setupToolsNavigation() {
             if (e.changedTouches.length > 0) {
                 touchStartX = e.changedTouches[0].screenX;
                 touchStartY = e.changedTouches[0].screenY;
-                startedInTable = !!e.target.closest('.horizontal-scroll-container, .word-chart-table-container, #subtab-pane-wc-points, #subtab-pane-wc-dicts, #tool-word-chart, [data-prevent-swipe-back="true"]');
+                startedInTable = !!e.target.closest('.horizontal-scroll-container, .word-chart-table-container, #subtab-pane-wc-points, #subtab-pane-wc-dicts, #tool-word-chart, #new-users-table-container, #new-users-table-scroll, #subtab-pane-new-users, [data-prevent-swipe-back="true"]');
             }
         }, { passive: true });
         
         toolsContent.addEventListener('touchend', (e) => {
-            if (startedInTable || e.target.closest('.horizontal-scroll-container, .word-chart-table-container, #subtab-pane-wc-points, #subtab-pane-wc-dicts, #tool-word-chart, [data-prevent-swipe-back="true"]')) {
+            if (startedInTable || e.target.closest('.horizontal-scroll-container, .word-chart-table-container, #subtab-pane-wc-points, #subtab-pane-wc-dicts, #tool-word-chart, #new-users-table-container, #new-users-table-scroll, #subtab-pane-new-users, [data-prevent-swipe-back="true"]')) {
                 return; // Ignore swipes that start or end inside the scrollable tables or Word Chart
             }
             
@@ -13281,10 +13281,15 @@ window.loadNewUsersTool = async function(forceRefresh = false) {
         }
     } finally {
         const scrollArea = document.getElementById('new-users-table-scroll');
-        if (scrollArea && typeof scrollArea._updateCustomScrollbar === 'function') {
-            scrollArea._updateCustomScrollbar();
-        } else if (typeof initCustomScrollbarForElement === 'function') {
-            initCustomScrollbarForElement('new-users-table-scroll', 'new-users-scrollbar-track', 'new-users-scrollbar-thumb');
+        if (scrollArea) {
+            if (typeof window.attachHorizontalScrollChainingPrevention === 'function') {
+                window.attachHorizontalScrollChainingPrevention(scrollArea);
+            }
+            if (typeof scrollArea._updateCustomScrollbar === 'function') {
+                scrollArea._updateCustomScrollbar();
+            } else if (typeof initCustomScrollbarForElement === 'function') {
+                initCustomScrollbarForElement('new-users-table-scroll', 'new-users-scrollbar-track', 'new-users-scrollbar-thumb');
+            }
         }
     }
 };
@@ -13309,10 +13314,15 @@ window.switchPlayerStatsSubtab = function(subtab) {
         if (actPane) actPane.style.display = 'none';
 
         const scrollArea = document.getElementById('new-users-table-scroll');
-        if (scrollArea && typeof scrollArea._updateCustomScrollbar === 'function') {
-            scrollArea._updateCustomScrollbar();
-        } else if (typeof initCustomScrollbarForElement === 'function') {
-            initCustomScrollbarForElement('new-users-table-scroll', 'new-users-scrollbar-track', 'new-users-scrollbar-thumb');
+        if (scrollArea) {
+            if (typeof window.attachHorizontalScrollChainingPrevention === 'function') {
+                window.attachHorizontalScrollChainingPrevention(scrollArea);
+            }
+            if (typeof scrollArea._updateCustomScrollbar === 'function') {
+                scrollArea._updateCustomScrollbar();
+            } else if (typeof initCustomScrollbarForElement === 'function') {
+                initCustomScrollbarForElement('new-users-table-scroll', 'new-users-scrollbar-track', 'new-users-scrollbar-thumb');
+            }
         }
     }
 };

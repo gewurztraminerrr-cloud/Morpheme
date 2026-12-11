@@ -15515,6 +15515,8 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     border-radius: 8px;
     border: 1px solid rgba(var(--text-primary-rgb), 0.1);
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    overscroll-behavior: contain;
     max-height: 550px;
     overflow-y: auto;
     width: 100%;
@@ -15656,6 +15658,11 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
         overflow-y: auto !important;
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x pan-y !important;
+        overscroll-behavior: contain !important;
+        pointer-events: auto !important;
+        position: relative !important;
+        z-index: 1 !important;
         margin: 0 !important;
         border-radius: 8px !important;
         padding-right: 16px !important;
@@ -16796,6 +16803,14 @@ body.is-mobile #page-tools .tools-content.has-good-at-active {
     max-height: 100% !important;
     flex: 1 1 0px !important;
     min-height: 0 !important;
+}
+
+body.is-mobile #page-tools #new-users-table-scroll {
+    touch-action: pan-x pan-y !important;
+    overscroll-behavior: contain !important;
+    pointer-events: auto !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
 }
 
 body.is-mobile #page-tools #new-users-table-scroll,
