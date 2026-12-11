@@ -13193,6 +13193,20 @@ if (document.readyState === 'loading') {
 // ==========================================
 // PLAYER ACTIVITY & STATS / NEW USERS TOOL
 // ==========================================
+function bindNewUsersWheelScroll(scrollArea) {
+    if (!scrollArea || scrollArea._newUsersWheelBound) return;
+    scrollArea._newUsersWheelBound = true;
+    scrollArea.addEventListener('wheel', (e) => {
+        if (scrollArea.scrollHeight > scrollArea.clientHeight && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+            const prev = scrollArea.scrollTop;
+            scrollArea.scrollTop += e.deltaY;
+            if (scrollArea.scrollTop !== prev && e.cancelable) {
+                e.preventDefault();
+            }
+        }
+    }, { passive: false });
+}
+
 window.loadNewUsersTool = async function(forceRefresh = false) {
     const tableBody = document.getElementById('new-users-table-body');
     const weekCountEl = document.getElementById('new-users-week-count');
@@ -13282,6 +13296,7 @@ window.loadNewUsersTool = async function(forceRefresh = false) {
     } finally {
         const scrollArea = document.getElementById('new-users-table-scroll');
         if (scrollArea) {
+            bindNewUsersWheelScroll(scrollArea);
             if (typeof window.attachHorizontalScrollChainingPrevention === 'function') {
                 window.attachHorizontalScrollChainingPrevention(scrollArea);
             }
@@ -13315,6 +13330,7 @@ window.switchPlayerStatsSubtab = function(subtab) {
 
         const scrollArea = document.getElementById('new-users-table-scroll');
         if (scrollArea) {
+            bindNewUsersWheelScroll(scrollArea);
             if (typeof window.attachHorizontalScrollChainingPrevention === 'function') {
                 window.attachHorizontalScrollChainingPrevention(scrollArea);
             }
