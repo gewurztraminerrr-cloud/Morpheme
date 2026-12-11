@@ -9291,6 +9291,24 @@ async function updateWotd() {
             window.applyDynamicValidationStyle(displayEl, data.word);
         }, 60);
 
+        const badgesEl = document.getElementById('wotd-badges');
+        const lenBadgeEl = document.getElementById('wotd-len-badge');
+        const listsEl = document.getElementById('wotd-lists-container');
+        if (badgesEl && lenBadgeEl && listsEl) {
+            lenBadgeEl.textContent = `${data.word.length}L`;
+            listsEl.innerHTML = '';
+            const lists = Array.isArray(data && data.lists) ? data.lists : [];
+            ['NWL', 'CSW', 'AW'].forEach(dictName => {
+                if (lists.includes(dictName)) {
+                    const badge = document.createElement('span');
+                    badge.className = `work-on-badge work-on-badge-${dictName.toLowerCase()}`;
+                    badge.textContent = dictName;
+                    listsEl.appendChild(badge);
+                }
+            });
+            badgesEl.style.display = 'flex';
+        }
+
         lastWotdDate = data.date; // Use the date confirmed by the server
         const defEl = document.getElementById('wotd-definition');
         if (defEl) {
