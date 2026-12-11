@@ -4344,6 +4344,17 @@ document.addEventListener('visibilitychange', () => {
 
     function attemptFullscreen(force) {
         if (!isMobileDevice()) return;
+
+        // Inside the native Flutter WebView app, Android is already in SystemUiMode.immersiveSticky.
+        // Calling DOM requestFullscreen() triggers WebChromeClient.onShowCustomView(), causing a white flash & distortion.
+        if (window.MorphemeAudioBridge || window.MorphemeFilePicker) {
+            if (window.MorphemeAudioBridge && window.MorphemeAudioBridge.postMessage) {
+                try {
+                    window.MorphemeAudioBridge.postMessage(JSON.stringify({ action: 'hideSystemBars' }));
+                } catch (e) {}
+            }
+            return;
+        }
         
         // Return early if already in fullscreen
         if (document.fullscreenElement || document.webkitFullscreenElement) return;
