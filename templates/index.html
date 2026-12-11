@@ -258,12 +258,12 @@
         }
     </script>
     <link rel="preload" href="/music/lobby.mp3" as="fetch" crossorigin>
-    <link rel="preload" href="/css/style.css?v=1795770006" as="style">
+    <link rel="preload" href="/css/style.css?v=1795770007" as="style">
     <link rel="preload" href="/css/lobby.css?v=1795770031" as="style">
-    <link rel="preload" href="/css/play.css?v=1795770081" as="style">
-    <link rel="stylesheet" href="/css/style.css?v=1795770006" onerror="_handleStyleRetry(this)">
+    <link rel="preload" href="/css/play.css?v=1795770082" as="style">
+    <link rel="stylesheet" href="/css/style.css?v=1795770007" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1795770031" onerror="_handleStyleRetry(this)">
-    <link rel="stylesheet" href="/css/play.css?v=1795770081" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/play.css?v=1795770082" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795770031" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/forum.css?v=1795770046" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/donate.css?v=1791060000" onerror="_handleStyleRetry(this)">
@@ -2672,17 +2672,12 @@
                         if (un) un.textContent = '';
                         if (loginBtn) { loginBtn.classList.remove('hidden'); loginBtn.style.display = ''; }
                         
-                        // When not logged in on desktop (or if logged out):
+                        // When not logged in (mobile or desktop):
                         // Show LOGIN button on gateway screen, hide ENTER LOBBY
-                        if (isDesktop || loggedOut) {
-                            if (enterBtn) enterBtn.style.display = 'none';
-                            if (loginGwBtn) {
-                                loginGwBtn.style.display = '';
-                                loginGwBtn.textContent = 'LOGIN';
-                            }
-                        } else {
-                            if (enterBtn) { enterBtn.style.display = ''; enterBtn.textContent = 'ENTER LOBBY'; }
-                            if (loginGwBtn) loginGwBtn.style.display = 'none';
+                        if (enterBtn) enterBtn.style.display = 'none';
+                        if (loginGwBtn) {
+                            loginGwBtn.style.display = '';
+                            loginGwBtn.textContent = 'LOGIN';
                         }
                     } else {
                         window.currentUser = storedUser;
@@ -11345,7 +11340,7 @@ Achievements Tables (Top to Bottom):
     <!-- Core Scripts -->
     <script src="/js/settings.js?v=1795700000"></script>
     <script src="/js/forum.js?v=1795770044"></script>
-    <script src="/js/app.js?v=1796250001"></script>
+    <script src="/js/app.js?v=1796250002"></script>
     <script src="/js/lobby.js?v=1796250000"></script>
     <script src="/js/play.js?v=1796250000"></script>
     <script src="/js/tournaments.js?v=1795770011"></script>

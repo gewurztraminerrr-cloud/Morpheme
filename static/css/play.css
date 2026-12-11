@@ -15509,17 +15509,54 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     font-size: 1.8rem;
 }
 
+#page-tools .tools-content:has(#tool-new-users.active),
+#page-tools .tools-content.has-new-users-active {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+}
+
+#page-tools #tool-new-users.tool-pane.active {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 0px !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+}
+
+#page-tools #tool-new-users #subtab-pane-new-users {
+    flex: 1 1 0px !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+#page-tools #tool-new-users #new-users-table-container {
+    flex: 1 1 0px !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+    overflow: hidden !important;
+}
+
 #new-users-table-scroll {
-    overflow-x: auto;
+    flex: 1 1 0px !important;
+    min-height: 0 !important;
+    overflow-x: auto !important;
     background: rgba(0, 0, 0, 0.2);
     border-radius: 8px;
     border: 1px solid rgba(var(--text-primary-rgb), 0.1);
     -webkit-overflow-scrolling: touch;
     touch-action: pan-x pan-y;
     overscroll-behavior: contain;
+    pointer-events: auto !important;
     max-height: 550px;
-    overflow-y: auto;
+    overflow-y: auto !important;
     width: 100%;
+    position: relative;
+    z-index: 1;
 }
 
 #new-users-table {

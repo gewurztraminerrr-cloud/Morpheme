@@ -1282,24 +1282,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 document.body.classList.remove('loading-active');
                 handleLobbyMusicState();
 
-                const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-                const isDesktop = !isMobileUA;
-                const isLoggedOutExplicitly = (sessionStorage.getItem('morpheme_logged_out') === 'true' || localStorage.getItem('morpheme_logged_out') === 'true');
-
-                if (isDesktop || isLoggedOutExplicitly) {
-                    if (gatewayBtn) gatewayBtn.style.display = 'none';
-                    if (loginGwBtn) {
-                        loginGwBtn.style.display = '';
-                        loginGwBtn.textContent = 'LOGIN';
-                        attach3DGatewayButtonInteractions(loginGwBtn, executeLoginGatewayTransition);
-                    }
-                } else {
-                    if (gatewayBtn) {
-                        gatewayBtn.style.display = '';
-                        gatewayBtn.textContent = 'ENTER LOBBY';
-                        attach3DGatewayButtonInteractions(gatewayBtn, executeGatewayTransition);
-                    }
-                    if (loginGwBtn) loginGwBtn.style.display = 'none';
+                if (gatewayBtn) gatewayBtn.style.display = 'none';
+                if (loginGwBtn) {
+                    loginGwBtn.style.display = '';
+                    loginGwBtn.textContent = 'LOGIN';
+                    attach3DGatewayButtonInteractions(loginGwBtn, executeLoginGatewayTransition);
                 }
             } else {
                 showPage('page-login');

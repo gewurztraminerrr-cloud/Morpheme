@@ -10622,15 +10622,51 @@ select option,
     }
 }
 
-/* Mobile CAPTCHA keyboard visibility fix */
+/* Mobile Login layout & CAPTCHA keyboard visibility fix */
 @media (max-width: 900px), (pointer: coarse) {
     #page-login {
         padding-bottom: max(65vh, 460px) !important;
         align-items: flex-start !important;
     }
+    #page-login .auth-container {
+        margin: 8px auto !important;
+        padding: 18px 16px !important;
+    }
+    #page-login .auth-container h2 {
+        margin-bottom: 6px !important;
+        font-size: 1.45rem !important;
+    }
+    #page-login #total-user-count {
+        margin-bottom: 8px !important;
+        font-size: 0.8rem !important;
+    }
+    #page-login .auth-tabs {
+        margin-bottom: 12px !important;
+    }
+    #page-login .tab-btn {
+        padding: 9px 10px !important;
+        font-size: 0.92rem !important;
+    }
+    #page-login .auth-form {
+        gap: 9px !important;
+    }
+    #page-login .auth-form input,
+    #page-login .auth-form select {
+        padding: 10px 12px !important;
+        font-size: 0.95rem !important;
+    }
     #page-login .captcha-container {
+        margin-bottom: 4px !important;
         scroll-margin-top: 20px;
         scroll-margin-bottom: 320px;
+    }
+    #page-login .auth-form .error-message {
+        min-height: 0 !important;
+    }
+    #page-login #signin-form button[type="submit"],
+    #page-login #guest-login-btn {
+        padding: 11px 16px !important;
+        margin-top: 0 !important;
     }
 }
 
