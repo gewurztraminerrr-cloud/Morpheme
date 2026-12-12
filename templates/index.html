@@ -260,10 +260,10 @@
     <link rel="preload" href="/music/lobby.mp3" as="fetch" crossorigin>
     <link rel="preload" href="/css/style.css?v=1795770007" as="style">
     <link rel="preload" href="/css/lobby.css?v=1795770031" as="style">
-    <link rel="preload" href="/css/play.css?v=1795770082" as="style">
+    <link rel="preload" href="/css/play.css?v=1795770083" as="style">
     <link rel="stylesheet" href="/css/style.css?v=1795770007" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1795770031" onerror="_handleStyleRetry(this)">
-    <link rel="stylesheet" href="/css/play.css?v=1795770082" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/play.css?v=1795770083" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795770031" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/forum.css?v=1795770046" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/donate.css?v=1791060000" onerror="_handleStyleRetry(this)">
@@ -6020,35 +6020,41 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                                     <option value="20">20 Letters</option>
                                     <option value="21">21 Letters</option>
                                 </select>
-                                <select id="list-start-filter" style="width: 140px;">
-                                    <option value="all">Starts With: All</option>
-                                    <option value="A">A</option>
-                                    <option value="B">B</option>
-                                    <option value="C">C</option>
-                                    <option value="D">D</option>
-                                    <option value="E">E</option>
-                                    <option value="F">F</option>
-                                    <option value="G">G</option>
-                                    <option value="H">H</option>
-                                    <option value="I">I</option>
-                                    <option value="J">J</option>
-                                    <option value="K">K</option>
-                                    <option value="L">L</option>
-                                    <option value="M">M</option>
-                                    <option value="N">N</option>
-                                    <option value="O">O</option>
-                                    <option value="P">P</option>
-                                    <option value="Q">Q</option>
-                                    <option value="R">R</option>
-                                    <option value="S">S</option>
-                                    <option value="T">T</option>
-                                    <option value="U">U</option>
-                                    <option value="V">V</option>
-                                    <option value="W">W</option>
-                                    <option value="X">X</option>
-                                    <option value="Y">Y</option>
-                                    <option value="Z">Z</option>
-                                </select>
+                                <div class="list-letter-filter-pair">
+                                    <select id="list-letter-mode-filter" style="width: 125px;">
+                                        <option value="starts_with" selected>Starts With</option>
+                                        <option value="contains">Contains</option>
+                                    </select>
+                                    <select id="list-start-filter" style="width: 85px;">
+                                        <option value="all" id="list-start-all-option">All</option>
+                                        <option value="A">A</option>
+                                        <option value="B">B</option>
+                                        <option value="C">C</option>
+                                        <option value="D">D</option>
+                                        <option value="E">E</option>
+                                        <option value="F">F</option>
+                                        <option value="G">G</option>
+                                        <option value="H">H</option>
+                                        <option value="I">I</option>
+                                        <option value="J">J</option>
+                                        <option value="K">K</option>
+                                        <option value="L">L</option>
+                                        <option value="M">M</option>
+                                        <option value="N">N</option>
+                                        <option value="O">O</option>
+                                        <option value="P">P</option>
+                                        <option value="Q">Q</option>
+                                        <option value="R">R</option>
+                                        <option value="S">S</option>
+                                        <option value="T">T</option>
+                                        <option value="U">U</option>
+                                        <option value="V">V</option>
+                                        <option value="W">W</option>
+                                        <option value="X">X</option>
+                                        <option value="Y">Y</option>
+                                        <option value="Z">Z</option>
+                                    </select>
+                                </div>
                                 <select id="list-type-filter" style="width: 190px;">
                                     <option value="nwl" selected>WORD LIST: NWL</option>
                                     <option value="csw">WORD LIST: CSW</option>
@@ -11355,7 +11361,7 @@ Achievements Tables (Top to Bottom):
     <script src="/js/tournaments.js?v=1795770011"></script>
     <script src="/js/leaderboard.js?v=1793464001"></script>
     <script src="/js/mobile_scroller.js?v=1794073000"></script>
-    <script src="/js/tools.js?v=1795770061"></script>
+    <script src="/js/tools.js?v=1795770062"></script>
     <script src="/js/store.js?v=1794019000"></script>
     <script src="/js/mouse_selection.js?v=33806"></script>
     <script src="/js/mods.js?v=1796514000"></script>

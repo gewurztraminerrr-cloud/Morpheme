@@ -14004,12 +14004,13 @@ def tools_get_lists():
         # Get Filter Params
         length_filter = request.args.get('length')
         start_filter = request.args.get('starts_with')
+        contains_filter = request.args.get('contains')
         list_type = request.args.get('list_type', 'all').lower()
         no_limit = request.args.get('no_limit', 'false').lower() == 'true'
         order_filter = request.args.get('order', 'alphabetical').lower()
 
         # Check cache first (only for deterministic alphabetical order)
-        cache_key = f"endpoint_{list_type}_{length_filter}_{start_filter}_{no_limit}_{order_filter}_{bool(getattr(word_validator, 'use_offensive_words', False))}"
+        cache_key = f"endpoint_{list_type}_{length_filter}_{start_filter}_{contains_filter}_{no_limit}_{order_filter}_{bool(getattr(word_validator, 'use_offensive_words', False))}"
         if order_filter != 'random' and cache_key in LISTS_CACHE:
             cached_val = LISTS_CACHE[cache_key]
             if isinstance(cached_val, (str, bytes)):
@@ -14024,11 +14025,23 @@ def tools_get_lists():
             except ValueError:
                 pass
         
-        # Normalize start letter
+        # Normalize start / contains letter filters
         start_char = None
-        if start_filter and start_filter.lower() != 'all':
+        if start_filter and start_filter.lower() not in ('all', 'any'):
             start_char = start_filter.upper().strip()
             if not start_char: start_char = None
+
+        contains_char = None
+        if contains_filter and contains_filter.lower() not in ('all', 'any'):
+            contains_char = contains_filter.upper().strip()
+            if not contains_char: contains_char = None
+
+        def matches_letter_filter(w):
+            if start_char is not None and not w.startswith(start_char):
+                return False
+            if contains_char is not None and contains_char not in w:
+                return False
+            return True
 
         base_dir = os.path.dirname(__file__)
         dict_dir = os.path.join(base_dir, 'dictionaries')
@@ -14070,7 +14083,7 @@ def tools_get_lists():
                     base_set = set()
             
             # Filter the base_set in-memory
-            if target_len is None and start_char is None:
+            if target_len is None and start_char is None and contains_char is None:
                 return {w for w in base_set if len(w) < 16}
 
             filtered = set()
@@ -14079,7 +14092,7 @@ def tools_get_lists():
                     continue
                 if target_len is not None and len(w) != target_len:
                     continue
-                if start_char is not None and not w.startswith(start_char):
+                if not matches_letter_filter(w):
                     continue
                 filtered.add(w)
             return filtered
@@ -14209,9 +14222,9 @@ def tools_get_lists():
             unique_added = []
             seen_added = set()
             for w in raw_lines:
-                # Filter by length and start char if provided
+                # Filter by length and start/contains char if provided
                 if target_len is not None and len(w) != target_len: continue
-                if start_char is not None and not w.startswith(start_char): continue
+                if not matches_letter_filter(w): continue
                 if w not in seen_added:
                     seen_added.add(w)
                     unique_added.append(w)
@@ -14234,7 +14247,7 @@ def tools_get_lists():
                 unique_added = [
                     w for w in raw_lines
                     if (target_len is None or len(w) == target_len) and
-                       (start_char is None or w.startswith(start_char))
+                       matches_letter_filter(w)
                 ]
             all_set.update(unique_added)
             if list_type in ['all', 'all_words']:
@@ -14251,7 +14264,7 @@ def tools_get_lists():
             filtered = [
                 it for it in items
                 if (target_len is None or len(it['word']) == target_len) and
-                   (start_char is None or it['word'].startswith(start_char))
+                   matches_letter_filter(it['word'])
             ]
             response['new_added'] = order_new_words_list(filtered)
 
@@ -14261,7 +14274,7 @@ def tools_get_lists():
             filtered = [
                 it for it in items
                 if (target_len is None or len(it['word']) == target_len) and
-                   (start_char is None or it['word'].startswith(start_char))
+                   matches_letter_filter(it['word'])
             ]
             response['new_nwl'] = order_new_words_list(filtered)
 
@@ -14271,7 +14284,7 @@ def tools_get_lists():
             filtered = [
                 it for it in items
                 if (target_len is None or len(it['word']) == target_len) and
-                   (start_char is None or it['word'].startswith(start_char))
+                   matches_letter_filter(it['word'])
             ]
             response['new_csw'] = order_new_words_list(filtered)
 
@@ -14282,7 +14295,7 @@ def tools_get_lists():
             path_nwl = os.path.join(dict_dir, 'new_NWL.txt')
             for it in load_word_date_pairs(path_nwl, default_fallback_date='22/05/2026'):
                 w = it['word']
-                if (target_len is None or len(w) == target_len) and (start_char is None or w.startswith(start_char)):
+                if (target_len is None or len(w) == target_len) and matches_letter_filter(w):
                     if w not in seen_all_new:
                         seen_all_new.add(w)
                         new_all_items.append(it)
@@ -14290,7 +14303,7 @@ def tools_get_lists():
             path_csw = os.path.join(dict_dir, 'new_CSW.txt')
             for it in load_word_date_pairs(path_csw, default_fallback_date='21/05/2026'):
                 w = it['word']
-                if (target_len is None or len(w) == target_len) and (start_char is None or w.startswith(start_char)):
+                if (target_len is None or len(w) == target_len) and matches_letter_filter(w):
                     if w not in seen_all_new:
                         seen_all_new.add(w)
                         new_all_items.append(it)
@@ -14298,7 +14311,7 @@ def tools_get_lists():
             path_aw_dates = os.path.join(dict_dir, 'added_words_dates.txt')
             for it in load_word_date_pairs(path_aw_dates, default_fallback_date=get_default_added_word_date()):
                 w = it['word']
-                if (target_len is None or len(w) == target_len) and (start_char is None or w.startswith(start_char)):
+                if (target_len is None or len(w) == target_len) and matches_letter_filter(w):
                     if w not in seen_all_new:
                         seen_all_new.add(w)
                         new_all_items.append(it)

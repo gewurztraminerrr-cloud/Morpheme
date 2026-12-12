@@ -6625,6 +6625,19 @@ function renderNextWordsPage() {
 }
 
 function setupListsTool() {
+    const modeSelect = document.getElementById('list-letter-mode-filter');
+    const allOpt = document.getElementById('list-start-all-option');
+    if (modeSelect && !modeSelect._modeSyncBound) {
+        modeSelect._modeSyncBound = true;
+        const syncDefaultLabel = () => {
+            if (allOpt) {
+                allOpt.textContent = (modeSelect.value === 'contains') ? 'Any' : 'All';
+            }
+        };
+        modeSelect.addEventListener('change', syncDefaultLabel);
+        syncDefaultLabel();
+    }
+
     const updateBtn = document.getElementById('list-update-btn');
     if (updateBtn) {
         updateBtn.addEventListener('click', () => {
@@ -7258,14 +7271,16 @@ window.openFullListModal = function() {
     }
 
     const lengthSelect = document.getElementById('list-length-filter');
+    const modeSelect = document.getElementById('list-letter-mode-filter');
     const startSelect = document.getElementById('list-start-filter');
     const typeSelect = document.getElementById('list-type-filter');
     const orderSelect = document.getElementById('list-order-filter');
     const selectedType = (typeof currentWordsType !== 'undefined' && currentWordsType) ? currentWordsType : (typeSelect ? typeSelect.value : 'nwl');
     const selectedLength = lengthSelect ? lengthSelect.value : 'all';
+    const selectedMode = modeSelect ? modeSelect.value : 'starts_with';
     const selectedStart = startSelect ? startSelect.value : 'all';
     const selectedOrder = (typeof currentWordsOrder !== 'undefined' && currentWordsOrder) ? currentWordsOrder : (orderSelect ? orderSelect.value : 'alphabetical');
-    const currentFilterKey = `${selectedType}_${selectedLength}_${selectedStart}_${selectedOrder}`;
+    const currentFilterKey = `${selectedType}_${selectedLength}_${selectedMode}_${selectedStart}_${selectedOrder}`;
 
     const titleEl = document.getElementById('list-display-title');
     const fullListTitle = document.getElementById('full-list-modal-title');
@@ -7383,7 +7398,9 @@ window.openFullListModal = function() {
 
     let url = `/api/tools/lists?list_type=${selectedType}&order=${selectedOrder}&no_limit=true`;
     if (selectedLength && selectedLength !== 'all') url += `&length=${selectedLength}`;
-    if (selectedStart && selectedStart !== 'all') url += `&starts_with=${selectedStart}`;
+    if (selectedStart && selectedStart !== 'all') {
+        url += (selectedMode === 'contains') ? `&contains=${selectedStart}` : `&starts_with=${selectedStart}`;
+    }
     url += `&t=${Date.now()}`;
 
     const controller = new AbortController();
@@ -7808,6 +7825,7 @@ async function fetchListsData(typeOverride) {
 
     // Get Filter Values
     const lengthSelect = document.getElementById('list-length-filter');
+    const modeSelect = document.getElementById('list-letter-mode-filter');
     const startSelect = document.getElementById('list-start-filter');
     const typeSelect = document.getElementById('list-type-filter');
     const orderSelect = document.getElementById('list-order-filter');
@@ -7819,6 +7837,7 @@ async function fetchListsData(typeOverride) {
     
     const selectedType = typeSelect ? typeSelect.value : 'nwl';
     const selectedLength = lengthSelect ? lengthSelect.value : 'all';
+    const selectedMode = modeSelect ? modeSelect.value : 'starts_with';
     const selectedStart = startSelect ? startSelect.value : 'all';
     const selectedOrder = orderSelect ? orderSelect.value : 'alphabetical';
 
@@ -7868,8 +7887,8 @@ async function fetchListsData(typeOverride) {
             words = words.filter(w => w.length === reqLen);
         }
         if (startSelect && startSelect.value !== 'all') {
-            const reqStart = startSelect.value.toUpperCase();
-            words = words.filter(w => w.startsWith(reqStart));
+            const reqChar = startSelect.value.toUpperCase();
+            words = words.filter(w => selectedMode === 'contains' ? w.includes(reqChar) : w.startsWith(reqChar));
         }
 
         if (selectedOrder === 'random') {
@@ -7936,7 +7955,7 @@ async function fetchListsData(typeOverride) {
             url += `length=${lengthSelect.value}&`;
         }
         if (startSelect && startSelect.value !== 'all') {
-            url += `starts_with=${startSelect.value}`;
+            url += (selectedMode === 'contains') ? `contains=${startSelect.value}` : `starts_with=${startSelect.value}`;
         }
 
         const response = await fetch(url + `&t=${Date.now()}`, { signal: controller.signal });
@@ -7978,7 +7997,7 @@ async function fetchListsData(typeOverride) {
 
         const modalEl = document.getElementById('full-list-modal');
         const modalIsOpen = modalEl && !modalEl.classList.contains('hidden');
-        const activeFilterKey = `${selectedType}_${lengthSelect ? lengthSelect.value : 'all'}_${startSelect ? startSelect.value : 'all'}_${selectedOrder}`;
+        const activeFilterKey = `${selectedType}_${lengthSelect ? lengthSelect.value : 'all'}_${selectedMode}_${startSelect ? startSelect.value : 'all'}_${selectedOrder}`;
         if (!data.is_truncated) {
             currentWordsList._isFull = true;
             if (!window._cachedFullWordLists) window._cachedFullWordLists = {};

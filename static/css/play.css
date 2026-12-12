@@ -6493,6 +6493,7 @@ body[class*="theme-light-"] #random-words-table-body .suggested-word-cell,
 #combo-dict,
 #valid-dict,
 #list-length-filter,
+#list-letter-mode-filter,
 #list-start-filter,
 #list-type-filter,
 #list-order-filter,
@@ -6510,6 +6511,22 @@ body[class*="theme-light-"] #random-words-table-body .suggested-word-cell,
     display: inline-flex !important;
     align-items: center !important;
     vertical-align: middle !important;
+}
+
+/* Blue border grouping the paired Starts With / Contains + Letter dropdowns in Tools -> Lists */
+.list-letter-filter-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px;
+    border: 2px solid #3b82f6 !important;
+    border-radius: 10px !important;
+    background: rgba(59, 130, 246, 0.08);
+    box-sizing: border-box;
+}
+
+.list-letter-filter-pair select {
+    border: 1px solid rgba(59, 130, 246, 0.45) !important;
 }
 
 /* Unified Input Textboxes Across All Tools (Vertically Equal at 42px) */
@@ -15810,6 +15827,8 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
 
     #page-tools #tool-lists .combo-control-panel .input-row > select,
     body.is-mobile #page-tools #tool-lists .combo-control-panel .input-row > select,
+    #page-tools #tool-lists .list-letter-filter-pair select,
+    body.is-mobile #page-tools #tool-lists .list-letter-filter-pair select,
     #page-tools #tool-good-at .combo-control-panel .input-row > select,
     #page-tools #tool-good-at .combo-control-panel .input-row > input,
     body.is-mobile #page-tools #tool-good-at .combo-control-panel .input-row > select,
@@ -15826,6 +15845,22 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
         background: var(--input-bg) !important;
         color: var(--text-primary) !important;
         box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-lists .list-letter-filter-pair,
+    body.is-mobile #page-tools #tool-lists .list-letter-filter-pair {
+        grid-column: 1 / -1 !important;
+        display: flex !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-lists .list-letter-filter-pair select,
+    body.is-mobile #page-tools #tool-lists .list-letter-filter-pair select {
+        flex: 1 1 0px !important;
+        min-width: 0 !important;
+        width: auto !important;
+        border: 1px solid rgba(59, 130, 246, 0.45) !important;
     }
 
     #page-tools #tool-lists .combo-control-panel .input-row > button,
@@ -18189,10 +18224,24 @@ body.theme-white .find-count-division-badge,
         width: 135px !important;
     }
 
-    #page-tools #tool-lists #list-start-filter {
-        flex: 0 1 135px !important;
+    #page-tools #tool-lists .list-letter-filter-pair {
+        flex: 0 1 auto !important;
+        display: inline-flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 6px !important;
+    }
+
+    #page-tools #tool-lists #list-letter-mode-filter {
+        flex: 0 1 125px !important;
         min-width: 110px !important;
-        width: 135px !important;
+        width: 125px !important;
+    }
+
+    #page-tools #tool-lists #list-start-filter {
+        flex: 0 1 85px !important;
+        min-width: 72px !important;
+        width: 85px !important;
     }
 
     #page-tools #tool-lists #list-type-filter {
