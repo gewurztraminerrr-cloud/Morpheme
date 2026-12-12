@@ -31,7 +31,7 @@ class MorphemeApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Morpheme Word Game',
+      title: 'Morpheme',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
