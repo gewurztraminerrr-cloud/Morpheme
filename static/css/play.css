@@ -6517,16 +6517,33 @@ body[class*="theme-light-"] #random-words-table-body .suggested-word-cell,
 .list-letter-filter-pair {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 3px;
+    gap: 3px;
+    padding: 2px;
+    height: 42px !important;
+    min-height: 42px !important;
     border: 2px solid #3b82f6 !important;
-    border-radius: 10px !important;
+    border-radius: 8px !important;
     background: rgba(59, 130, 246, 0.08);
     box-sizing: border-box;
+    vertical-align: middle;
 }
 
 .list-letter-filter-pair select {
+    height: 100% !important;
+    min-height: 0 !important;
     border: 1px solid rgba(59, 130, 246, 0.45) !important;
+    border-radius: 6px !important;
+    padding: 0 4px !important;
+    font-size: 0.8rem !important;
+    min-width: 0 !important;
+}
+
+#list-letter-mode-filter {
+    flex: 1.55 1 0px !important;
+}
+
+#list-start-filter {
+    flex: 1 1 0px !important;
 }
 
 /* Unified Input Textboxes Across All Tools (Vertically Equal at 42px) */
@@ -15849,18 +15866,39 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
 
     #page-tools #tool-lists .list-letter-filter-pair,
     body.is-mobile #page-tools #tool-lists .list-letter-filter-pair {
-        grid-column: 1 / -1 !important;
         display: flex !important;
         width: 100% !important;
+        max-width: 100% !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        padding: 2px !important;
+        gap: 3px !important;
+        border-radius: 6px !important;
         box-sizing: border-box !important;
     }
 
     #page-tools #tool-lists .list-letter-filter-pair select,
     body.is-mobile #page-tools #tool-lists .list-letter-filter-pair select {
-        flex: 1 1 0px !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        max-height: 100% !important;
         min-width: 0 !important;
         width: auto !important;
+        padding: 0 4px !important;
+        font-size: 0.74rem !important;
+        border-radius: 4px !important;
         border: 1px solid rgba(59, 130, 246, 0.45) !important;
+    }
+
+    #page-tools #tool-lists #list-letter-mode-filter,
+    body.is-mobile #page-tools #tool-lists #list-letter-mode-filter {
+        flex: 1.55 1 0px !important;
+    }
+
+    #page-tools #tool-lists #list-start-filter,
+    body.is-mobile #page-tools #tool-lists #list-start-filter {
+        flex: 1 1 0px !important;
     }
 
     #page-tools #tool-lists .combo-control-panel .input-row > button,
@@ -18225,23 +18263,36 @@ body.theme-white .find-count-division-badge,
     }
 
     #page-tools #tool-lists .list-letter-filter-pair {
-        flex: 0 1 auto !important;
+        flex: 0 1 145px !important;
+        width: 145px !important;
+        min-width: 120px !important;
+        height: 42px !important;
+        min-height: 42px !important;
         display: inline-flex !important;
         flex-wrap: nowrap !important;
         align-items: center !important;
-        gap: 6px !important;
+        gap: 3px !important;
+        padding: 2px !important;
     }
 
     #page-tools #tool-lists #list-letter-mode-filter {
-        flex: 0 1 125px !important;
-        min-width: 110px !important;
-        width: 125px !important;
+        flex: 1.55 1 0px !important;
+        min-width: 0 !important;
+        width: auto !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        padding: 0 4px !important;
+        font-size: 0.8rem !important;
     }
 
     #page-tools #tool-lists #list-start-filter {
-        flex: 0 1 85px !important;
-        min-width: 72px !important;
-        width: 85px !important;
+        flex: 1 1 0px !important;
+        min-width: 0 !important;
+        width: auto !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        padding: 0 4px !important;
+        font-size: 0.8rem !important;
     }
 
     #page-tools #tool-lists #list-type-filter {
