@@ -9210,6 +9210,8 @@ async function generateRandomWord() {
         const badgesEl = document.getElementById('random-word-badges');
         const lenBadgeEl = document.getElementById('random-word-len-badge');
         const listsEl = document.getElementById('random-word-lists-container');
+        const divBadgeEl = document.getElementById('random-word-div-badge');
+        const dInfo = data && data.division_info;
         if (badgesEl && lenBadgeEl && listsEl) {
             lenBadgeEl.textContent = `${word.length}L`;
             listsEl.innerHTML = '';
@@ -9222,6 +9224,22 @@ async function generateRandomWord() {
                     listsEl.appendChild(badge);
                 }
             });
+            if (divBadgeEl) {
+                if (dInfo && (dInfo.has_divisions || (dInfo.length && dInfo.length >= 5))) {
+                    const divLabel = `Div ${dInfo.division || 1} of ${dInfo.max_divisions || 1} (${dInfo.points || dInfo.base_points || 0} of ${dInfo.max_points || 0} pts)`;
+                    divBadgeEl.textContent = divLabel;
+                    divBadgeEl.title = `Point Value: ${dInfo.points || dInfo.base_points || 0} pts (Division ${dInfo.division || 1} of ${dInfo.max_divisions || 1}, Max: ${dInfo.max_points || 0} pts)`;
+                    divBadgeEl.style.display = 'inline-flex';
+                } else if (dInfo && (dInfo.points || dInfo.base_points)) {
+                    const pts = dInfo.points || dInfo.base_points || 1;
+                    divBadgeEl.textContent = `${pts} pt${pts === 1 ? '' : 's'}`;
+                    divBadgeEl.title = `Point Value: ${pts} pt${pts === 1 ? '' : 's'}`;
+                    divBadgeEl.style.display = 'inline-flex';
+                } else {
+                    divBadgeEl.textContent = '';
+                    divBadgeEl.style.display = 'none';
+                }
+            }
             badgesEl.style.display = 'flex';
         }
 
@@ -9232,7 +9250,6 @@ async function generateRandomWord() {
                 html += `<div class="pronunciation" style="margin-bottom: 8px; font-size: 1.5rem; letter-spacing: 2px;">${data.pronunciation}</div>`;
             }
             html += `<div class="definition-text" style="font-size: 1.2rem; line-height: 1.5;">${window.formatDefinitionWithLinks(definition) || "No definition available."}</div>`;
-            const dInfo = data && data.division_info;
             if (dInfo && (dInfo.has_divisions || (dInfo.length && dInfo.length >= 5))) {
                 const divLabel = `Div ${dInfo.division || 1} of ${dInfo.max_divisions || 1} (${dInfo.points || dInfo.base_points || 0} of ${dInfo.max_points || 0} pts)`;
                 html += `<div class="definition-division-row"><span class="tool-def-division-badge" title="Point Value: ${dInfo.points || dInfo.base_points || 0} pts (Division ${dInfo.division || 1} of ${dInfo.max_divisions || 1}, Max: ${dInfo.max_points || 0} pts)">${divLabel}</span></div>`;

@@ -16096,6 +16096,11 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
         padding: 0 4px !important;
     }
 
+    #page-tools #tool-random #random-word-div-badge,
+    body.is-mobile #page-tools #tool-random #random-word-div-badge {
+        display: none !important;
+    }
+
     #page-tools #tool-random #random-word-definition,
     body.is-mobile #page-tools #tool-random #random-word-definition {
         margin-top: 4px !important;
@@ -18641,6 +18646,28 @@ body.theme-white .find-count-division-badge,
         flex: 0 0 auto !important;
         width: auto !important;
         padding: 0 20px !important;
+    }
+
+    #page-tools #tool-random #random-word-badges,
+    body.is-desktop #page-tools #tool-random #random-word-badges {
+        justify-content: center !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+
+    #page-tools #tool-random #random-word-div-badge {
+        font-size: 0.82rem !important;
+        padding: 3px 9px !important;
+        border-radius: 6px !important;
+        letter-spacing: 0.2px !important;
+        min-height: 24px !important;
+        align-items: center !important;
+        box-sizing: border-box !important;
+        white-space: nowrap !important;
+    }
+
+    #page-tools #tool-random #random-word-definition .definition-division-row {
+        display: none !important;
     }
 
     #tool-lists .lists-container {
