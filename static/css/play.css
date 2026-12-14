@@ -16097,7 +16097,9 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     }
 
     #page-tools #tool-random #random-word-div-badge,
-    body.is-mobile #page-tools #tool-random #random-word-div-badge {
+    body.is-mobile #page-tools #tool-random #random-word-div-badge,
+    #page-tools #tool-is-valid #valid-word-div-badge,
+    body.is-mobile #page-tools #tool-is-valid #valid-word-div-badge {
         display: none !important;
     }
 
@@ -18649,13 +18651,16 @@ body.theme-white .find-count-division-badge,
     }
 
     #page-tools #tool-random #random-word-badges,
-    body.is-desktop #page-tools #tool-random #random-word-badges {
+    body.is-desktop #page-tools #tool-random #random-word-badges,
+    #page-tools #tool-is-valid #valid-word-badges,
+    body.is-desktop #page-tools #tool-is-valid #valid-word-badges {
         justify-content: center !important;
         flex-wrap: wrap !important;
         gap: 6px !important;
     }
 
-    #page-tools #tool-random #random-word-div-badge {
+    #page-tools #tool-random #random-word-div-badge,
+    #page-tools #tool-is-valid #valid-word-div-badge {
         font-size: 0.82rem !important;
         padding: 3px 9px !important;
         border-radius: 6px !important;
@@ -18666,7 +18671,8 @@ body.theme-white .find-count-division-badge,
         white-space: nowrap !important;
     }
 
-    #page-tools #tool-random #random-word-definition .definition-division-row {
+    #page-tools #tool-random #random-word-definition .definition-division-row,
+    #page-tools #tool-is-valid #valid-definition-display .definition-division-row {
         display: none !important;
     }
 

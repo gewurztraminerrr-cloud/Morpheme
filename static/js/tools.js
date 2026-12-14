@@ -10248,6 +10248,8 @@ async function runValidationCheck() {
         const badgesEl = document.getElementById('valid-word-badges');
         const lenBadgeEl = document.getElementById('valid-word-len-badge');
         const listsEl = document.getElementById('valid-word-lists-container');
+        const divBadgeEl = document.getElementById('valid-word-div-badge');
+        const dInfo = data && data.division_info;
         if (badgesEl && lenBadgeEl && listsEl) {
             lenBadgeEl.textContent = `${data.word.length}L`;
             listsEl.innerHTML = '';
@@ -10260,6 +10262,22 @@ async function runValidationCheck() {
                     listsEl.appendChild(badge);
                 }
             });
+            if (divBadgeEl) {
+                if (dInfo && (dInfo.has_divisions || (dInfo.length && dInfo.length >= 5))) {
+                    const divLabel = `Div ${dInfo.division || 1} of ${dInfo.max_divisions || 1} (${dInfo.points || dInfo.base_points || 0} of ${dInfo.max_points || 0} pts)`;
+                    divBadgeEl.textContent = divLabel;
+                    divBadgeEl.title = `Point Value: ${dInfo.points || dInfo.base_points || 0} pts (Division ${dInfo.division || 1} of ${dInfo.max_divisions || 1}, Max: ${dInfo.max_points || 0} pts)`;
+                    divBadgeEl.style.display = 'inline-flex';
+                } else if (dInfo && (dInfo.points || dInfo.base_points)) {
+                    const pts = dInfo.points || dInfo.base_points || 1;
+                    divBadgeEl.textContent = `${pts} pt${pts === 1 ? '' : 's'}`;
+                    divBadgeEl.title = `Point Value: ${pts} pt${pts === 1 ? '' : 's'}`;
+                    divBadgeEl.style.display = 'inline-flex';
+                } else {
+                    divBadgeEl.textContent = '';
+                    divBadgeEl.style.display = 'none';
+                }
+            }
             badgesEl.style.display = 'flex';
             badgesEl.style.justifyContent = 'center';
         }
@@ -10274,7 +10292,6 @@ async function runValidationCheck() {
                 if (data.definition) {
                     html += `<div class="definition-text" style="font-size: 1.3rem; line-height: 1.6; color: var(--text-primary); font-style: normal;">${window.formatDefinitionWithLinks(data.definition)}</div>`;
                 }
-                const dInfo = data && data.division_info;
                 if (dInfo && (dInfo.has_divisions || (dInfo.length && dInfo.length >= 5))) {
                     const divLabel = `Div ${dInfo.division || 1} of ${dInfo.max_divisions || 1} (${dInfo.points || dInfo.base_points || 0} of ${dInfo.max_points || 0} pts)`;
                     html += `<div class="definition-division-row"><span class="tool-def-division-badge" title="Point Value: ${dInfo.points || dInfo.base_points || 0} pts (Division ${dInfo.division || 1} of ${dInfo.max_divisions || 1}, Max: ${dInfo.max_points || 0} pts)">${divLabel}</span></div>`;
