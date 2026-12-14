@@ -8246,10 +8246,14 @@ def list_rooms():
                 if len(humans) == 0 and not is_daily:
                     continue
                 
-                # Calculate average rating safely
+                # Calculate average rating safely (excluding Guests)
                 p_count = len(room.players)
-                ratings = [(getattr(p, 'rating', 1200) if getattr(p, 'rating', 1200) is not None else 1200) for p in room.players]
-                avg_rating = round(sum(ratings) / p_count) if p_count > 0 else 0
+                non_guest_ratings = [
+                    (getattr(p, 'rating', 1200) if getattr(p, 'rating', 1200) is not None else 1200)
+                    for p in room.players
+                    if not str(getattr(p, 'username', '') or '').startswith('Guest_')
+                ]
+                avg_rating = round(sum(non_guest_ratings) / len(non_guest_ratings)) if non_guest_ratings else 0
                 
                 players_list = []
                 for p in room.players:

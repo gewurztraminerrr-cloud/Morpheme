@@ -1213,20 +1213,19 @@ async function fetchAndRenderRooms(gameType, timeLimit, boardDimensions, allowAu
 
         let rooms = (data && data.rooms) ? data.rooms : [];
 
-        // Recalculate average ratings
+        // Recalculate average ratings (excluding Guests)
         rooms.forEach(room => {
             let totalRating = 0;
-            let pCount = 0;
+            let ratedCount = 0;
             if (room.players && Array.isArray(room.players)) {
-                pCount = room.players.length;
-                totalRating = room.players.reduce((sum, p) => {
+                room.players.forEach(p => {
                     const uname = (p && p.username) ? String(p.username) : '';
-                    const isGuest = uname.startsWith('Guest_');
-                    const rating = isGuest ? 0 : (p && p.rating ? p.rating : 0);
-                    return sum + rating;
-                }, 0);
+                    if (uname.startsWith('Guest_')) return;
+                    totalRating += (p && p.rating ? p.rating : 0);
+                    ratedCount++;
+                });
             }
-            const avgRating = pCount > 0 ? Math.round(totalRating / pCount) : 0;
+            const avgRating = ratedCount > 0 ? Math.round(totalRating / ratedCount) : 0;
             room.display_average_rating = avgRating;
         });
 
