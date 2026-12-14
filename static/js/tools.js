@@ -9133,6 +9133,19 @@ window.setupWordDefActionButtons = function (prefix, word, dictionary = null) {
 // --- Random Word Tool Logic ---
 
 function setupRandomWordTool() {
+    const modeSelect = document.getElementById('random-letter-mode-filter');
+    const allOpt = document.getElementById('random-letter-all-option');
+    if (modeSelect && !modeSelect._modeSyncBound) {
+        modeSelect._modeSyncBound = true;
+        const syncDefaultLabel = () => {
+            if (allOpt) {
+                allOpt.textContent = (modeSelect.value === 'contains') ? 'Any' : 'All';
+            }
+        };
+        modeSelect.addEventListener('change', syncDefaultLabel);
+        syncDefaultLabel();
+    }
+
     const genBtn = document.getElementById('random-gen-btn');
     if (genBtn) {
         genBtn.addEventListener('click', generateRandomWord);
@@ -9151,6 +9164,7 @@ function setupRandomWordTool() {
 
 async function generateRandomWord() {
     const lengthEl = document.getElementById('random-length');
+    const modeEl = document.getElementById('random-letter-mode-filter');
     const containsEl = document.getElementById('random-contains');
     const dictEl = document.getElementById('random-dict');
     const displayEl = document.getElementById('random-word-display');
@@ -9158,6 +9172,7 @@ async function generateRandomWord() {
     const actionsEl = document.getElementById('random-word-actions');
 
     const length = lengthEl ? lengthEl.value : 'all';
+    const letterMode = modeEl ? modeEl.value : 'starts_with';
     const contains = containsEl ? containsEl.value : 'all';
     const dictionary = dictEl ? dictEl.value : 'CSW';
 
@@ -9171,7 +9186,7 @@ async function generateRandomWord() {
     if (defEl) defEl.innerHTML = '';
 
     try {
-        const url = `/api/tools/random_word?length=${encodeURIComponent(length)}&dictionary=${encodeURIComponent(dictionary)}&contains=${encodeURIComponent(contains)}`;
+        const url = `/api/tools/random_word?length=${encodeURIComponent(length)}&dictionary=${encodeURIComponent(dictionary)}&contains=${encodeURIComponent(contains)}&letter_mode=${encodeURIComponent(letterMode)}`;
         const response = await fetch(url);
         const data = await response.json();
 

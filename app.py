@@ -15444,6 +15444,7 @@ def tools_random_word():
     dict_name = request.args.get('dictionary', 'NWL')
     length_filter = request.args.get('length', 'all')
     contains_filter = request.args.get('contains', 'all')
+    letter_mode = request.args.get('letter_mode', 'contains').strip().lower()
     
     dictionary = load_tools_dictionary(dict_name)
     if not dictionary:
@@ -15470,12 +15471,16 @@ def tools_random_word():
         filtered_words = [w for w in filtered_words if len(w) == target_len]
 
     if contains_char:
-        filtered_words = [w for w in filtered_words if contains_char in w.upper()]
+        if letter_mode == 'starts_with':
+            filtered_words = [w for w in filtered_words if w.upper().startswith(contains_char)]
+        else:
+            filtered_words = [w for w in filtered_words if contains_char in w.upper()]
         
     if not filtered_words:
         msg = 'No words found for the specified criteria'
         if contains_char:
-            msg = f'No words found containing "{contains_char}" for the specified criteria'
+            verb = 'starting with' if letter_mode == 'starts_with' else 'containing'
+            msg = f'No words found {verb} "{contains_char}" for the specified criteria'
         return jsonify({'error': msg}), 404
         
     import random

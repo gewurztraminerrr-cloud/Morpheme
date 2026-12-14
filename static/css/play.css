@@ -6489,6 +6489,8 @@ body[class*="theme-light-"] #random-words-table-body .suggested-word-cell,
 #seq-dict,
 #seq-length,
 #random-length,
+#random-letter-mode-filter,
+#random-contains,
 #random-dict,
 #combo-dict,
 #valid-dict,
@@ -6513,7 +6515,7 @@ body[class*="theme-light-"] #random-words-table-body .suggested-word-cell,
     vertical-align: middle !important;
 }
 
-/* Blue border grouping the paired Starts With / Contains + Letter dropdowns in Tools -> Lists */
+/* Blue border grouping the paired Starts With / Contains + Letter dropdowns in Tools -> Lists & Random Word */
 .list-letter-filter-pair {
     display: inline-flex;
     align-items: center;
@@ -6538,11 +6540,13 @@ body[class*="theme-light-"] #random-words-table-body .suggested-word-cell,
     min-width: 0 !important;
 }
 
-#list-letter-mode-filter {
+#list-letter-mode-filter,
+#random-letter-mode-filter {
     flex: 1.55 1 0px !important;
 }
 
-#list-start-filter {
+#list-start-filter,
+#random-contains {
     flex: 1 1 0px !important;
 }
 
@@ -16005,8 +16009,10 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
 
     #page-tools #tool-random .combo-control-panel .input-row > select,
     #page-tools #tool-random .combo-control-panel .input-row > button,
+    #page-tools #tool-random .list-letter-filter-pair select,
     body.is-mobile #page-tools #tool-random .combo-control-panel .input-row > select,
-    body.is-mobile #page-tools #tool-random .combo-control-panel .input-row > button {
+    body.is-mobile #page-tools #tool-random .combo-control-panel .input-row > button,
+    body.is-mobile #page-tools #tool-random .list-letter-filter-pair select {
         width: 100% !important;
         max-width: 100% !important;
         height: 34px !important;
@@ -16016,6 +16022,43 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
         font-size: 0.82rem !important;
         border-radius: 6px !important;
         box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-random .list-letter-filter-pair,
+    body.is-mobile #page-tools #tool-random .list-letter-filter-pair {
+        display: flex !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        padding: 2px !important;
+        gap: 3px !important;
+        border-radius: 6px !important;
+        box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-random .list-letter-filter-pair select,
+    body.is-mobile #page-tools #tool-random .list-letter-filter-pair select {
+        height: 100% !important;
+        min-height: 0 !important;
+        max-height: 100% !important;
+        min-width: 0 !important;
+        width: auto !important;
+        padding: 0 4px !important;
+        font-size: 0.74rem !important;
+        border-radius: 4px !important;
+        border: 1px solid rgba(59, 130, 246, 0.45) !important;
+    }
+
+    #page-tools #tool-random #random-letter-mode-filter,
+    body.is-mobile #page-tools #tool-random #random-letter-mode-filter {
+        flex: 1.55 1 0px !important;
+    }
+
+    #page-tools #tool-random #random-contains,
+    body.is-mobile #page-tools #tool-random #random-contains {
+        flex: 1 1 0px !important;
     }
 
     #page-tools #tool-random #random-dict,
@@ -18555,9 +18598,37 @@ body.theme-white .find-count-division-badge,
         min-width: 130px !important;
     }
 
+    #page-tools #tool-random .list-letter-filter-pair {
+        flex: 0 1 145px !important;
+        width: 145px !important;
+        min-width: 120px !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        display: inline-flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 3px !important;
+        padding: 2px !important;
+    }
+
+    #page-tools #tool-random #random-letter-mode-filter {
+        flex: 1.55 1 0px !important;
+        min-width: 0 !important;
+        width: auto !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        padding: 0 4px !important;
+        font-size: 0.8rem !important;
+    }
+
     #page-tools #tool-random #random-contains {
-        flex: 0 1 130px !important;
-        min-width: 110px !important;
+        flex: 1 1 0px !important;
+        min-width: 0 !important;
+        width: auto !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        padding: 0 4px !important;
+        font-size: 0.8rem !important;
     }
 
     #page-tools #tool-random #random-dict {

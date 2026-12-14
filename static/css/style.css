@@ -14523,8 +14523,10 @@ body.is-mobile #setting-subpage-allow-invites .invitations-mobile-break {
 
     #page-tools #tool-random .combo-control-panel .input-row > select,
     #page-tools #tool-random .combo-control-panel .input-row > button,
+    #page-tools #tool-random .list-letter-filter-pair select,
     body.is-mobile #page-tools #tool-random .combo-control-panel .input-row > select,
-    body.is-mobile #page-tools #tool-random .combo-control-panel .input-row > button {
+    body.is-mobile #page-tools #tool-random .combo-control-panel .input-row > button,
+    body.is-mobile #page-tools #tool-random .list-letter-filter-pair select {
         width: 100% !important;
         max-width: 100% !important;
         height: 34px !important;
@@ -14534,6 +14536,43 @@ body.is-mobile #setting-subpage-allow-invites .invitations-mobile-break {
         font-size: 0.82rem !important;
         border-radius: 6px !important;
         box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-random .list-letter-filter-pair,
+    body.is-mobile #page-tools #tool-random .list-letter-filter-pair {
+        display: flex !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        padding: 2px !important;
+        gap: 3px !important;
+        border-radius: 6px !important;
+        box-sizing: border-box !important;
+    }
+
+    #page-tools #tool-random .list-letter-filter-pair select,
+    body.is-mobile #page-tools #tool-random .list-letter-filter-pair select {
+        height: 100% !important;
+        min-height: 0 !important;
+        max-height: 100% !important;
+        min-width: 0 !important;
+        width: auto !important;
+        padding: 0 4px !important;
+        font-size: 0.74rem !important;
+        border-radius: 4px !important;
+        border: 1px solid rgba(59, 130, 246, 0.45) !important;
+    }
+
+    #page-tools #tool-random #random-letter-mode-filter,
+    body.is-mobile #page-tools #tool-random #random-letter-mode-filter {
+        flex: 1.55 1 0px !important;
+    }
+
+    #page-tools #tool-random #random-contains,
+    body.is-mobile #page-tools #tool-random #random-contains {
+        flex: 1 1 0px !important;
     }
 
     #page-tools #tool-random #random-dict,
