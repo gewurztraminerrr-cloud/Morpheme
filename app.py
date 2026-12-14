@@ -5946,8 +5946,11 @@ def register():
 
     # Username validation
     import re
-    if not re.match(r'^[a-zA-Z0-9_]{1,16}$', username):
+    if not isinstance(username, str) or not re.match(r'^[a-zA-Z0-9_]{1,16}$', username):
         return jsonify({'error': 'A maximum of 16 characters are allowed for a username (letters, numbers, underscores only)'}), 400
+
+    if username.lower().startswith('guest_'):
+        return jsonify({'error': 'Usernames starting with "Guest_" are reserved for guest accounts. Please choose another username.'}), 400
 
     # AI Username Moderation (prohibiting slurs, X-rated, and abusive handles)
     mod_res = moderate_content(text=username, is_username=True)
@@ -6478,8 +6481,18 @@ def guest_login():
     import random
     import string
     
-    for attempt in range(10):
-        guest_id = random.randint(10000, 99999)
+    digit_ranges = [
+        (10000, 99999),             # 5 digits
+        (100000, 999999),           # 6 digits
+        (1000000, 9999999),         # 7 digits
+        (10000000, 99999999),       # 8 digits
+        (100000000, 999999999),     # 9 digits
+        (1000000000, 9999999999),   # 10 digits
+    ]
+    max_attempts = 24
+    for attempt in range(max_attempts):
+        low, high = digit_ranges[min(attempt // 4, len(digit_ranges) - 1)]
+        guest_id = random.randint(low, high)
         guest_username = f'Guest_{guest_id}'
         
         # Create DB entry for guest so PMs work (they need a real ID in the users table)
@@ -6512,7 +6525,7 @@ def guest_login():
             
             return jsonify({'success': True, 'username': guest_username})
         except Exception as e:
-            if 'UNIQUE' in str(e) and attempt < 9:
+            if 'UNIQUE' in str(e) and attempt < max_attempts - 1:
                 continue
             return jsonify({'error': f'Guest login failed: {str(e)}'}), 500
         finally:
