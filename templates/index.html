@@ -8168,6 +8168,7 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                             <button class="faq-nav-link" data-target="faq-2d-boards">Why are the 2D boards that are not 4x4 not a perfect square?</button>
                             <button class="faq-nav-link" data-target="faq-hidden-features">Are there any additional features in game rooms that aren’t obvious?</button>
                             <button class="faq-nav-link" data-target="faq-cube-mobile">Why is 3D Cube mode and Cube Scale not available on mobile devices?</button>
+                            <button class="faq-nav-link" data-target="faq-spinner-set-explained">What is everything on the Spinner Set?</button>
                             <button class="faq-nav-link" data-target="faq-spinner-mismatch">The parameters indicated on the Spinner Set did not align with the parameters shown on the next round.</button>
                             <button class="faq-nav-link" data-target="faq-word-definition-links">What do the "CC", "FC", and "ADD" links in word definition popups do?</button>
                             <button class="faq-nav-link" data-target="faq-qu-tile">How does the QU tile work?</button>
@@ -8679,6 +8680,23 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                         <div class="faq-question">Why is 3D Cube mode and Cube Scale not available on mobile devices?</div>
                         <div class="faq-answer">
                             Mobile devices are not capable of rendering and navigating the interactive 3D cube board — only desktops and laptops support 3D Cube gameplay. Furthermore, on mobile screen layouts, there is no efficient way of entering words on a rotating 3D surface, and there is no room on the screen for a dedicated word entry textbox alongside the cube. As a result, 3D Cube modes in the lobby and the <strong>Cube Scale (3D)</strong> adjustment slider in Settings are hidden on mobile devices and are exclusively available when playing on a desktop or laptop.
+                        </div>
+                    </div>
+
+                    <div class="faq-item" id="faq-spinner-set-explained">
+                        <div class="faq-question">What is everything on the Spinner Set?</div>
+                        <div class="faq-answer">
+                            <p>The <strong>Spinner Set</strong> at the top of a Game Room displays the active room header and the six randomized parameters that govern the current round:</p>
+                            <ul style="margin-top: 8px; margin-bottom: 12px; padding-left: 20px; line-height: 1.65;">
+                                <li><strong>Top Label (Game Type, Board Size &amp; Time):</strong> Appears directly above the Spinner Set (for example, <em>Accumulative 4x4 | 45s</em>) and shows the room’s game mode, board dimensions (<code>4x4</code>, <code>4x6</code>, <code>5x7</code>, <code>6x8</code>, or <code>3x3x3</code> Cube), and round timer.</li>
+                                <li><strong>Diff (Difficulty):</strong> The vocabulary difficulty level spun for the round — <strong>Easy</strong> (25%), <strong>Medium</strong> (50%), or <strong>Hard</strong> (25%) — determined by the percentage of harder/obscure words on the board.</li>
+                                <li><strong>Min (Minimum Word Length):</strong> The shortest valid word length accepted for points during the round (for example, <code>3L</code>, <code>4L</code>, <code>5L</code>, <code>6L</code>, <code>7L</code>, or <code>8L</code>), scaled by board size. Words shorter than <strong>Min</strong> do not score (and in <em>Penalty</em> format, sequences shorter than <strong>Min</strong> do not deduct points).</li>
+                                <li><strong>Dict (Word Lists / Dictionary):</strong> Which lexicon is valid for the round — <strong>NWL</strong> (North American Word List, 25%), <strong>CSW</strong> (Collins Scrabble Words, 25%), <strong>NWL + AW</strong> (NWL plus Added Words, 25%), or <strong>CSW + AW</strong> (CSW plus Added Words, 25%). A 16+ supplementary list is automatically included for 16+ letter words on larger boards.</li>
+                                <li><strong>Words (Total Board Words):</strong> The target number of valid words available on the board (such as <code>50–100</code>, <code>100–200</code>, <code>200–300</code>, <code>300–400</code>, <code>400–500</code>, or <code>500+</code>). Standard dictionaries (NWL/CSW) span <code>50–100</code> up to <code>500+</code>, while <code>+ AW</code> rounds shift upward to <code>300–400</code>, <code>400–500</code>, and <code>500+</code>.</li>
+                                <li><strong>Format (Board Modifiers):</strong> The special rule or rating multiplier for the round — <strong>Normal</strong> (66%), <strong>Checkerboard</strong> (12%), <strong>Equality Freq</strong> (4%), <strong>Bounce</strong>, <strong>Penalty</strong>, <strong>Mania</strong>, <strong>Either/Or</strong>, <strong>Bonus</strong>, <strong>Valued</strong>, <strong>Density</strong>, <strong>Rotation</strong> (2% each), or <strong>Double</strong> / <strong>Triple</strong> rating multipliers (1% each).</li>
+                                <li><strong>Bonus (Bonus Word Length):</strong> The required letter length (<code>6L</code>–<code>10L</code>, 20% each, capped to be at least equal to <strong>Min</strong>) of the round’s secret Bonus Word hidden on the board. Finding it awards its score plus a bonus premium.</li>
+                            </ul>
+                            <p style="margin-bottom: 0;"><em>Tip:</em> Clicking directly on the <strong>Spinner Set</strong> in any Game Room opens the <strong>Spinner Set Odds</strong> window with exact probability breakdowns and <code>?</code> tooltips for every parameter.</p>
                         </div>
                     </div>
 
