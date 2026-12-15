@@ -14182,6 +14182,17 @@ def tools_get_lists():
             if order_filter == 'random':
                 random.shuffle(res)
                 return cap_list(res)
+            elif order_filter == 'likelihood':
+                scored = []
+                for item in res:
+                    if isinstance(item, dict) and 'word' in item:
+                        entry = dict(item)
+                        entry['score'] = calculate_scrabble_likelihood(item['word'])
+                        scored.append(entry)
+                    else:
+                        scored.append({'score': calculate_scrabble_likelihood(item), 'word': item})
+                scored.sort(key=lambda x: (-x['score'], x['word']))
+                return cap_list(scored)
             else:
                 if res and isinstance(res[0], dict) and 'word' in res[0]:
                     return cap_list(sorted(res, key=lambda x: x['word']))
@@ -14202,6 +14213,17 @@ def tools_get_lists():
         def order_new_words_list(lst):
             if not lst:
                 return []
+            if order_filter == 'likelihood':
+                scored = []
+                for it in lst:
+                    if isinstance(it, dict) and 'word' in it:
+                        entry = dict(it)
+                        entry['score'] = calculate_scrabble_likelihood(it['word'])
+                        scored.append(entry)
+                    else:
+                        scored.append({'score': calculate_scrabble_likelihood(it), 'word': it})
+                scored.sort(key=lambda x: (-x['score'], x['word']))
+                return cap_list(scored)
             by_date = {}
             for it in lst:
                 d = it.get('date', '') if isinstance(it, dict) else ''

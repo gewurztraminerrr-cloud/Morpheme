@@ -6581,12 +6581,17 @@ function renderNextWordsPage() {
     );
 
     let html = '';
-    if (currentWordsType && currentWordsType.includes('likelihood')) {
-        html = nextPageWords.map(item => `
+    const isLikelihoodMode = (typeof currentWordsOrder !== 'undefined' && currentWordsOrder === 'likelihood') || (currentWordsType && currentWordsType.includes('likelihood'));
+    if (isLikelihoodMode) {
+        html = nextPageWords.map(item => {
+            const word = (typeof item === 'object' && item !== null) ? item.word : item;
+            const score = (typeof item === 'object' && item !== null && item.score !== undefined) ? item.score : '';
+            return `
             <div class="list-item">
-                <span class="likelihood-score">${item.score}</span> <span class="clickable-word-link" onclick="window.lookupWord('${item.word}', event)">${item.word}</span>
+                <span class="likelihood-score">${score}</span> <span class="clickable-word-link" onclick="window.lookupWord('${word}', event)">${word}</span>
             </div>
-        `).join('');
+        `;
+        }).join('');
     } else if (isNewWordList(currentWordsType)) {
         const isMod = window.currentUserIsMod;
         html = nextPageWords.map(item => {
@@ -6721,11 +6726,14 @@ window.showFullListToast = showFullListToast;
 function generateFullListItemsHtml(slice) {
     if (!slice || slice.length === 0) return '';
     const wordType = (typeof currentWordsType !== 'undefined' ? currentWordsType : 'nwl');
-    if (wordType && wordType.includes('likelihood')) {
+    const wordOrder = (typeof currentWordsOrder !== 'undefined' ? currentWordsOrder : 'alphabetical');
+    if (wordOrder === 'likelihood' || (wordType && wordType.includes('likelihood'))) {
         return slice.map(item => {
-            const isMatch = (_currentFullListJumpedWord && item.word.toUpperCase() === _currentFullListJumpedWord);
+            const word = (typeof item === 'object' && item !== null) ? item.word : item;
+            const score = (typeof item === 'object' && item !== null && item.score !== undefined) ? item.score : '';
+            const isMatch = (_currentFullListJumpedWord && word.toUpperCase() === _currentFullListJumpedWord);
             const extraClass = isMatch ? ' jump-target-highlight' : '';
-            return `<span class="full-list-item${extraClass}" data-word="${item.word}"><span class="likelihood-score">${item.score}</span> <span class="clickable-word-link" onclick="window.lookupWord('${item.word}', event)">${item.word}</span></span>`;
+            return `<span class="full-list-item${extraClass}" data-word="${word}"><span class="likelihood-score">${score}</span> <span class="clickable-word-link" onclick="window.lookupWord('${word}', event)">${word}</span></span>`;
         }).join('');
     } else if (isNewWordList(wordType)) {
         return slice.map(item => {
@@ -7152,8 +7160,8 @@ function handleFullListWordJump() {
     let targetIdx = -1;
     const wordType = (typeof currentWordsType !== 'undefined' ? currentWordsType : 'nwl');
     const orderSelect = document.getElementById('list-order-filter');
-    const isRandomOrder = orderSelect ? (orderSelect.value === 'random') : false;
-    if (isRandomOrder || (wordType && (wordType.includes('likelihood') || isNewWordList(wordType)))) {
+    const isNonAlphaOrder = orderSelect ? (orderSelect.value === 'random' || orderSelect.value === 'likelihood') : false;
+    if (isNonAlphaOrder || (wordType && (wordType.includes('likelihood') || isNewWordList(wordType)))) {
         targetIdx = _fullListAllWords.findIndex(item => (typeof item === 'object' && item !== null ? item.word : item).toUpperCase() === query);
     } else {
         // High-speed binary search for 300,000+ words
@@ -7436,7 +7444,7 @@ window.openFullListModal = function() {
             )) || [];
 
             let processedWords;
-            if (selectedType && selectedType.includes('likelihood')) {
+            if (selectedOrder === 'likelihood' || (selectedType && selectedType.includes('likelihood'))) {
                 processedWords = [...rawWords].sort((a, b) => {
                     const sa = (typeof a === 'object' && a !== null) ? (Number(a.score) || 0) : 0;
                     const sb = (typeof b === 'object' && b !== null) ? (Number(b.score) || 0) : 0;
@@ -7900,6 +7908,24 @@ async function fetchListsData(typeOverride) {
 
         if (selectedOrder === 'random') {
             words = shuffleWordsArray(words);
+        } else if (selectedOrder === 'likelihood') {
+            const scrabbleFreq = {
+                A: 9, B: 2, C: 2, D: 4, E: 12, F: 2, G: 3, H: 2, I: 9,
+                J: 1, K: 1, L: 4, M: 2, N: 6, O: 8, P: 2, Q: 1, R: 6,
+                S: 4, T: 6, U: 4, V: 2, W: 2, X: 1, Y: 2, Z: 1
+            };
+            words = words.map(w => {
+                const counts = {};
+                let score = 0;
+                for (let i = 0; i < w.length; i++) {
+                    const ch = w[i];
+                    const base = scrabbleFreq[ch] || 0;
+                    const seen = counts[ch] || 0;
+                    score += Math.max(0, base - seen);
+                    counts[ch] = seen + 1;
+                }
+                return { score, word: w };
+            }).sort((a, b) => (b.score !== a.score) ? (b.score - a.score) : a.word.localeCompare(b.word));
         } else {
             words.sort((a, b) => a.localeCompare(b));
         }
@@ -7992,7 +8018,7 @@ async function fetchListsData(typeOverride) {
             countEl.textContent = words && words.length ? `(${words.length.toLocaleString()})` : '(0)';
         }
 
-        if (selectedType && selectedType.includes('likelihood')) {
+        if (selectedOrder === 'likelihood' || (selectedType && selectedType.includes('likelihood'))) {
             currentWordsList = [...words].sort((a, b) => {
                 const sa = (typeof a === 'object' && a !== null) ? (Number(a.score) || 0) : 0;
                 const sb = (typeof b === 'object' && b !== null) ? (Number(b.score) || 0) : 0;
