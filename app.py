@@ -13218,6 +13218,48 @@ def is_plural_or_inflection(w1, w2):
     return False
 
 
+def is_already_present_excluded(w1, w2):
+    """
+    Additional exclusions for MP Word Explorer when Maneuver is 'Already Present':
+    excludes -IC, -AL, pluralized/agentive inflections like -RS/-ERS/-INGS,
+    and common prefix derivations like RE- (e.g. INVOKERS -> INVOKE, REINVOKE -> INVOKE).
+    """
+    if not w1 or not w2 or w1 == w2:
+        return False
+    if is_plural_or_inflection(w1, w2):
+        return True
+    w1_u, w2_u = w1.upper(), w2.upper()
+    a, b = (w1_u, w2_u) if len(w1_u) <= len(w2_u) else (w2_u, w1_u)
+
+    # -IC / -ICS
+    if b in (a + 'IC', a + 'ICS'):
+        return True
+    if len(a) >= 3 and a[-1] not in 'AEIOU':
+        c = a[-1]
+        if b in (a + c + 'IC', a + c + 'ICS'):
+            return True
+
+    # -AL / -ALS / -ALLY
+    if b in (a + 'AL', a + 'ALS', a + 'ALLY'):
+        return True
+
+    # Pluralized agentive / participle / adverbial / adjective inflections (-RS, -ERS, -INGS, -LY, -NESS, -LESS, -FUL)
+    if a.endswith('E') and not a.endswith('IE') and b == a + 'RS':
+        return True
+    if b in (a + 'ERS', a + 'INGS', a + 'LY', a + 'NESS', a + 'LESS', a + 'FUL', a + 'FULS'):
+        return True
+    if len(a) >= 3 and a[-1] not in 'AEIOU':
+        c = a[-1]
+        if b == a + c + 'ERS':
+            return True
+
+    # Common prefix derivations (e.g. REINVOKE -> INVOKE)
+    if b in ('RE' + a, 'RE' + a + 'S', 'RE' + a + 'D', 'UN' + a, 'UN' + a + 'S', 'DIS' + a, 'MIS' + a, 'PRE' + a, 'NON' + a):
+        return True
+
+    return False
+
+
 def check_and_add_mp(mp_groups, source_len, target_len, mp, word):
     """Applies filtering logic for Morpheme Procedure combinations."""
     # mp_groups is a dict of sets
@@ -13712,7 +13754,7 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
         if target_mp not in (0, 'all'):
             return False
         if target_diff is None or target_diff == 0:
-            if direction in ('both', 'backwards') and is_valid_candidate(w, w[::-1], 0, direction, target_diff, dict_set, c_engine):
+            if direction in ('both', 'backwards') and is_valid_candidate(w, w[::-1], 0, direction, target_diff, dict_set, c_engine) and not is_already_present_excluded(w, w[::-1]):
                 return True
         diffs = [target_diff] if target_diff is not None else [1, 2, 3]
         for d in diffs:
@@ -13722,7 +13764,8 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
             if is_valid_mp_target_len(source_len, sub_len, 0):
                 for start in range(source_len - sub_len + 1):
                     for s in dirs:
-                        if is_valid_candidate(w, s[start:start+sub_len], 0, direction, target_diff, dict_set, c_engine):
+                        cand = s[start:start+sub_len]
+                        if is_valid_candidate(w, cand, 0, direction, target_diff, dict_set, c_engine) and not is_already_present_excluded(w, cand):
                             return True
         return False
 
@@ -13929,6 +13972,8 @@ def tools_combo_explorer():
         # Filter matches by maneuver if specified
         if maneuver != 'all':
             matches_list = [m for m in matches_list if maneuver in classify_combo_maneuvers(selected_word, m, direction)]
+            if maneuver == 'already_present':
+                matches_list = [m for m in matches_list if not is_already_present_excluded(selected_word, m)]
 
         if not random_order:
             matches_list.sort(key=lambda w: (abs(len(selected_word) - len(w)), -len(w), w))
