@@ -47,3 +47,9 @@ START_OVER_POINT_DECEMBER_14
 
 7. **Mobile Round Replay Controls Layout** (`f7359063`):
    - Compacted `.history-walkthrough-section .replay-watch-btn` horizontally on mobile in [`static/css/play.css`](file:///Users/jeffbabiak/static/css/play.css) (`width: auto`, wrapping subtext) and styled `#skip-replay-btn` (`Show All`) with `white-space: nowrap; flex-shrink: 0;` so `Watch Replay`, `Show All`, and `User Entry / All` fit cleanly without wrapping or colliding.
+
+8. **MP Word Explorer: `Already Present` Exclusions** (`65ddc1af`):
+   - Added `is_already_present_excluded` in [`app.py`](file:///Users/jeffbabiak/app.py) to exclude `-IC`/`-ICS`, `-AL`/`-ALS`/`-ALLY`, `-RS`/`-ERS`/`-INGS`/`-LY`/`-NESS`/`-LESS`/`-FUL`, and common prefix derivations (`RE-`, `UN-`, `DIS-`, `MIS-`, `PRE-`, `NON-`) from both Input Words and Output Matches when Maneuver is `already_present`.
+
+9. **Tools → Word Lists: Likelihood Numerical Ordering** (`97c6d294`):
+   - Updated `build_likelihood_list` in [`app.py`](file:///Users/jeffbabiak/app.py) and `fetchListsData` / `openFullListModal` in [`static/js/tools.js`](file:///Users/jeffbabiak/static/js/tools.js) so all `*likelihood*` lists always sort by numerical likelihood score descending (most likely first), ignoring the Alphabetical/Random selector.
