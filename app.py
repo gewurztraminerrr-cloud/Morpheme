@@ -14241,10 +14241,7 @@ def tools_get_lists():
             for w in word_iterable:
                 score = calculate_scrabble_likelihood(w)
                 res.append({'score': score, 'word': w})
-            if order_filter == 'random':
-                random.shuffle(res)
-            else:
-                res.sort(key=lambda x: x['word'])
+            res.sort(key=lambda x: (-x['score'], x['word']))
             return cap_list(res)
 
         if list_type in ['all', 'nwl', 'csw_only', 'nwl_likelihood', 'csw_only_likelihood', 'all_likelihood', 'likelihood']:

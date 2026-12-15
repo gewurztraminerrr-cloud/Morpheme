@@ -7436,7 +7436,16 @@ window.openFullListModal = function() {
             )) || [];
 
             let processedWords;
-            if (selectedOrder === 'random') {
+            if (selectedType && selectedType.includes('likelihood')) {
+                processedWords = [...rawWords].sort((a, b) => {
+                    const sa = (typeof a === 'object' && a !== null) ? (Number(a.score) || 0) : 0;
+                    const sb = (typeof b === 'object' && b !== null) ? (Number(b.score) || 0) : 0;
+                    if (sb !== sa) return sb - sa;
+                    const wa = (typeof a === 'object' && a !== null) ? String(a.word || '') : String(a || '');
+                    const wb = (typeof b === 'object' && b !== null) ? String(b.word || '') : String(b || '');
+                    return wa.localeCompare(wb);
+                });
+            } else if (selectedOrder === 'random') {
                 if (currentWordsList && currentWordsList.length > 0 && currentWordsType === selectedType) {
                     // Maintain the first 10,000 words in View Full List as that shown in Lists
                     const seenWords = [...currentWordsList];
@@ -7456,8 +7465,6 @@ window.openFullListModal = function() {
                 }
             } else if (isNewWordList(selectedType)) {
                 processedWords = sortNewWordsList(rawWords, selectedOrder);
-            } else if (selectedType && selectedType.includes('likelihood')) {
-                processedWords = rawWords;
             } else {
                 processedWords = sortWordsAlphabetical(rawWords);
             }
@@ -7985,7 +7992,16 @@ async function fetchListsData(typeOverride) {
             countEl.textContent = words && words.length ? `(${words.length.toLocaleString()})` : '(0)';
         }
 
-        if (isNewWordList(selectedType)) {
+        if (selectedType && selectedType.includes('likelihood')) {
+            currentWordsList = [...words].sort((a, b) => {
+                const sa = (typeof a === 'object' && a !== null) ? (Number(a.score) || 0) : 0;
+                const sb = (typeof b === 'object' && b !== null) ? (Number(b.score) || 0) : 0;
+                if (sb !== sa) return sb - sa;
+                const wa = (typeof a === 'object' && a !== null) ? String(a.word || '') : String(a || '');
+                const wb = (typeof b === 'object' && b !== null) ? String(b.word || '') : String(b || '');
+                return wa.localeCompare(wb);
+            });
+        } else if (isNewWordList(selectedType)) {
             currentWordsList = sortNewWordsList(words, selectedOrder);
         } else {
             currentWordsList = (selectedOrder === 'random') ? shuffleWordsArray(words) : sortWordsAlphabetical(words);
