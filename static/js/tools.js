@@ -6652,23 +6652,6 @@ function setupListsTool() {
         });
     }
 
-    const typeFilter = document.getElementById('list-type-filter');
-    if (typeFilter) {
-        typeFilter.addEventListener('change', () => {
-            if (window._cachedFullWordLists) window._cachedFullWordLists = {};
-            fetchListsData();
-        });
-    }
-
-    const orderFilter = document.getElementById('list-order-filter');
-    if (orderFilter) {
-        orderFilter.addEventListener('change', () => {
-            listsDataLoaded = false;
-            if (window._cachedFullWordLists) window._cachedFullWordLists = {};
-            fetchListsData();
-        });
-    }
-
     const mainListEl = document.getElementById('main-list-results');
     if (mainListEl) {
         mainListEl.addEventListener('selectstart', (e) => e.preventDefault());
