@@ -2015,7 +2015,7 @@ function setupNavigation() {
                 const currentRid = (typeof window.getCurrentRoomId === 'function') ? window.getCurrentRoomId() : (window.currentRoomId || localStorage.getItem('last_joined_room'));
                 if (window.leaveCurrentRoom && currentRid) {
                     console.log('[setupNavigation] Leaving current room on Lobby navigation click:', currentRid);
-                    await window.leaveCurrentRoom().catch(() => {});
+                    window.leaveCurrentRoom().catch(() => {});
                 }
             } else {
                 if (typeof window.leaveLobbyPresence === 'function') {

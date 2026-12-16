@@ -13617,8 +13617,8 @@ async function leaveCurrentRoom() {
     const submitBtn = document.getElementById('submit-word-btn');
     if (submitBtn) submitBtn.textContent = 'Enter';
     const colorBar = document.getElementById('game-color-bar');
-    if (colorBar && !window.isTournamentPlay && !document.body.classList.contains('is-tournament-round')) {
-        colorBar.style.removeProperty('display');
+    if (colorBar) {
+        colorBar.style.setProperty('display', 'none', 'important');
     }
     const headingEl = document.getElementById('players-heading');
     if (headingEl && !window.isTournamentPlay && !document.body.classList.contains('is-tournament-round')) {
