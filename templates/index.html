@@ -3347,7 +3347,11 @@
                         display: none !important;
                     }
                     .guide-matrix-table-vertical {
-                        display: flex !important;
+                        display: grid !important;
+                        grid-template-columns: 58px 32px repeat(4, minmax(44px, 1fr)) !important;
+                        gap: 4px !important;
+                        align-items: stretch !important;
+                        width: 100% !important;
                     }
                 }
                 .guide-diagram-expand-hint {
@@ -10866,84 +10870,76 @@ Achievements Tables (Top to Bottom):
                                 </div>
 
                                  <!-- Compact Layout for Mobile Screen (Matching Top Dimensions, Left Time Limits) -->
-                                 <div class="guide-matrix-table-inner guide-matrix-table-vertical" style="width: 100%; max-width: 100%; display: none; flex-direction: column; gap: 4px; user-select: none; pointer-events: none !important;">
+                                 <div class="guide-matrix-table-inner guide-matrix-table-vertical" style="width: 100%; max-width: 100%; display: none; user-select: none; pointer-events: none !important;">
                                      
-                                     <!-- Column Indicator Banner (Horizontal Parameter Callout) -->
-                                     <div style="display: grid; grid-template-columns: 66px 36px repeat(4, 1fr); gap: 4px; align-items: end;">
-                                         <div></div>
-                                         <div></div>
-                                         <div></div>
-                                         <div style="text-align: center; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 5px; padding: 2px 1px; font-size: 0.62rem; font-weight: 800; color: #38bdf8; line-height: 1.15;">
-                                             ↓ Top Constant<br><span style="font-size: 0.54rem; color: #bae6fd; font-weight: 600;">All below are 4x6</span>
-                                         </div>
-                                         <div></div>
-                                         <div></div>
+                                     <!-- Row 0: Column Indicator Banner (Horizontal Parameter Callout) -->
+                                     <div></div>
+                                     <div></div>
+                                     <div></div>
+                                     <div style="text-align: center; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 5px; padding: 2px 1px; font-size: 0.6rem; font-weight: 800; color: #38bdf8; line-height: 1.15; min-width: 0; box-sizing: border-box; align-self: end;">
+                                         ↓ Top Constant<br><span style="font-size: 0.52rem; color: #bae6fd; font-weight: 600;">All below are 4x6</span>
+                                     </div>
+                                     <div></div>
+                                     <div></div>
+
+                                     <!-- Row 1: Top Horizontal Header Row (Dimensions) -->
+                                     <div></div>
+                                     <div style="display: flex; align-items: center; justify-content: center; font-size: 0.52rem; font-weight: 700; color: #64748b; text-transform: uppercase; text-align: center;">
+                                         Time \ Dim
+                                     </div>
+                                     <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1; padding: 4px 2px; border-radius: 4px; text-align: center; font-weight: 700; font-size: 0.72rem; min-width: 0; box-sizing: border-box;">
+                                         4x4
+                                     </div>
+                                     <div style="background: rgba(56, 189, 248, 0.22); border: 1.5px solid #38bdf8; color: #ffffff; padding: 4px 2px; border-radius: 4px; text-align: center; font-weight: 800; font-size: 0.75rem; box-shadow: 0 0 8px rgba(56, 189, 248, 0.35); min-width: 0; box-sizing: border-box;">
+                                         4x6
+                                     </div>
+                                     <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1; padding: 4px 2px; border-radius: 4px; text-align: center; font-weight: 700; font-size: 0.72rem; min-width: 0; box-sizing: border-box;">
+                                         5x7
+                                     </div>
+                                     <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1; padding: 4px 2px; border-radius: 4px; text-align: center; font-weight: 700; font-size: 0.72rem; min-width: 0; box-sizing: border-box;">
+                                         6x8
                                      </div>
 
-                                     <!-- Top Horizontal Header Row (Dimensions) -->
-                                     <div style="display: grid; grid-template-columns: 66px 36px repeat(4, 1fr); gap: 4px;">
-                                         <div></div>
-                                         <div style="display: flex; align-items: center; justify-content: center; font-size: 0.54rem; font-weight: 700; color: #64748b; text-transform: uppercase;">
-                                             Time \ Dim
-                                         </div>
-                                         <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1; padding: 4px 2px; border-radius: 4px; text-align: center; font-weight: 700; font-size: 0.72rem;">
-                                             4x4
-                                         </div>
-                                         <div style="background: rgba(56, 189, 248, 0.22); border: 1.5px solid #38bdf8; color: #ffffff; padding: 4px 2px; border-radius: 4px; text-align: center; font-weight: 800; font-size: 0.75rem; box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);">
-                                             4x6
-                                         </div>
-                                         <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1; padding: 4px 2px; border-radius: 4px; text-align: center; font-weight: 700; font-size: 0.72rem;">
-                                             5x7
-                                         </div>
-                                         <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1; padding: 4px 2px; border-radius: 4px; text-align: center; font-weight: 700; font-size: 0.72rem;">
-                                             6x8
-                                         </div>
+                                     <!-- Row 2: 45s -->
+                                     <div></div>
+                                     <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1; padding: 4px 2px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.72rem; box-sizing: border-box;">
+                                         45s
+                                     </div>
+                                     <div style="background: linear-gradient(135deg, rgba(255, 8, 68, 0.45) 0%, rgba(255, 177, 153, 0.3) 100%); border: 1px solid rgba(255, 8, 68, 0.4); border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; font-size: 0.62rem; font-weight: 600; text-align: center; min-height: 42px; line-height: 1.15; min-width: 0; box-sizing: border-box;">
+                                         Show Rooms<br><span style="font-size: 0.56rem; opacity: 0.7;">[0]</span>
+                                     </div>
+                                     <div style="background: linear-gradient(135deg, rgba(255, 8, 68, 0.5) 0%, rgba(255, 177, 153, 0.35) 100%); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; font-size: 0.62rem; font-weight: 600; text-align: center; min-height: 42px; line-height: 1.15; min-width: 0; box-sizing: border-box;">
+                                         Show Rooms<br><span style="font-size: 0.56rem; opacity: 0.7;">[0]</span>
+                                     </div>
+                                     <div style="background: linear-gradient(135deg, rgba(255, 8, 68, 0.45) 0%, rgba(255, 177, 153, 0.3) 100%); border: 1px solid rgba(255, 8, 68, 0.4); border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; font-size: 0.62rem; font-weight: 600; text-align: center; min-height: 42px; line-height: 1.15; min-width: 0; box-sizing: border-box;">
+                                         Show Rooms<br><span style="font-size: 0.56rem; opacity: 0.7;">[0]</span>
+                                     </div>
+                                     <div style="background: linear-gradient(135deg, rgba(255, 8, 68, 0.45) 0%, rgba(255, 177, 153, 0.3) 100%); border: 1px solid rgba(255, 8, 68, 0.4); border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; font-size: 0.62rem; font-weight: 600; text-align: center; min-height: 42px; line-height: 1.15; min-width: 0; box-sizing: border-box;">
+                                         Show Rooms<br><span style="font-size: 0.56rem; opacity: 0.7;">[0]</span>
                                      </div>
 
-                                     <!-- Row 1: 45s -->
-                                     <div style="display: grid; grid-template-columns: 66px 36px repeat(4, 1fr); gap: 4px;">
-                                         <div></div>
-                                         <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1; padding: 4px 2px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.72rem;">
-                                             45s
-                                         </div>
-                                         <div style="background: linear-gradient(135deg, rgba(255, 8, 68, 0.45) 0%, rgba(255, 177, 153, 0.3) 100%); border: 1px solid rgba(255, 8, 68, 0.4); border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; font-size: 0.65rem; font-weight: 600; text-align: center; min-height: 42px; line-height: 1.15;">
-                                             Show Rooms<br><span style="font-size: 0.58rem; opacity: 0.7;">[0]</span>
-                                         </div>
-                                         <div style="background: linear-gradient(135deg, rgba(255, 8, 68, 0.5) 0%, rgba(255, 177, 153, 0.35) 100%); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; font-size: 0.65rem; font-weight: 600; text-align: center; min-height: 42px; line-height: 1.15;">
-                                             Show Rooms<br><span style="font-size: 0.58rem; opacity: 0.7;">[0]</span>
-                                         </div>
-                                         <div style="background: linear-gradient(135deg, rgba(255, 8, 68, 0.45) 0%, rgba(255, 177, 153, 0.3) 100%); border: 1px solid rgba(255, 8, 68, 0.4); border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; font-size: 0.65rem; font-weight: 600; text-align: center; min-height: 42px; line-height: 1.15;">
-                                             Show Rooms<br><span style="font-size: 0.58rem; opacity: 0.7;">[0]</span>
-                                         </div>
-                                         <div style="background: linear-gradient(135deg, rgba(255, 8, 68, 0.45) 0%, rgba(255, 177, 153, 0.3) 100%); border: 1px solid rgba(255, 8, 68, 0.4); border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; font-size: 0.65rem; font-weight: 600; text-align: center; min-height: 42px; line-height: 1.15;">
-                                             Show Rooms<br><span style="font-size: 0.58rem; opacity: 0.7;">[0]</span>
-                                         </div>
+                                     <!-- Row 3: 3m (Highlighted Vertical Parameter Row) -->
+                                     <div style="text-align: center; background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 5px; padding: 2px 2px; font-size: 0.5rem; font-weight: 800; color: #fbbf24; line-height: 1.1; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box;">
+                                         <span>Side Constant →</span><span style="font-size: 0.44rem; color: #fde68a; font-weight: 600;">All across are 3 mins</span>
+                                     </div>
+                                     <div style="background: rgba(251, 191, 36, 0.22); border: 1.5px solid #fbbf24; color: #ffffff; padding: 3px 1px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.7rem; box-shadow: 0 0 8px rgba(251, 191, 36, 0.35); text-align: center; box-sizing: border-box;">
+                                         3m
+                                     </div>
+                                     <div style="background: linear-gradient(135deg, rgba(255, 8, 68, 0.45) 0%, rgba(255, 177, 153, 0.3) 100%); border: 1px solid rgba(255, 8, 68, 0.4); border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; font-size: 0.62rem; font-weight: 600; text-align: center; min-height: 42px; line-height: 1.15; min-width: 0; box-sizing: border-box;">
+                                         Show Rooms<br><span style="font-size: 0.56rem; opacity: 0.7;">[0]</span>
+                                     </div>
+                                     
+                                     <!-- The Highlighted Intersection Button -->
+                                     <div style="background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%); border: 2px solid #ffd700; border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; font-size: 0.64rem; font-weight: 800; text-align: center; min-height: 42px; line-height: 1.15; box-shadow: 0 0 14px rgba(255, 215, 0, 0.6); position: relative; min-width: 0; box-sizing: border-box;">
+                                         <span style="position: absolute; top: -6px; right: -4px; background: #ffd700; color: #000; font-size: 0.52rem; font-weight: 900; padding: 1px 4px; border-radius: 3px; text-transform: uppercase;">MATCH</span>
+                                         Show Rooms<br><span style="font-size: 0.6rem; opacity: 0.95; font-weight: 700;">[2]</span>
                                      </div>
 
-                                     <!-- Row 2: 3m (Highlighted Vertical Parameter Row) -->
-                                     <div style="display: grid; grid-template-columns: 66px 36px repeat(4, 1fr); gap: 4px; position: relative;">
-                                         <div style="text-align: center; background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 5px; padding: 2px 2px; font-size: 0.52rem; font-weight: 800; color: #fbbf24; line-height: 1.1; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-                                             <span>Side Constant →</span><span style="font-size: 0.46rem; color: #fde68a; font-weight: 600;">All across are 3 mins</span>
-                                         </div>
-                                         <div style="background: rgba(251, 191, 36, 0.22); border: 1.5px solid #fbbf24; color: #ffffff; padding: 3px 1px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.7rem; box-shadow: 0 0 8px rgba(251, 191, 36, 0.35); text-align: center;">
-                                             3m
-                                         </div>
-                                         <div style="background: linear-gradient(135deg, rgba(255, 8, 68, 0.45) 0%, rgba(255, 177, 153, 0.3) 100%); border: 1px solid rgba(255, 8, 68, 0.4); border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; font-size: 0.65rem; font-weight: 600; text-align: center; min-height: 42px; line-height: 1.15;">
-                                             Show Rooms<br><span style="font-size: 0.58rem; opacity: 0.7;">[0]</span>
-                                         </div>
-                                         
-                                         <!-- The Highlighted Intersection Button -->
-                                         <div style="background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%); border: 2px solid #ffd700; border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; font-size: 0.68rem; font-weight: 800; text-align: center; min-height: 42px; line-height: 1.15; box-shadow: 0 0 14px rgba(255, 215, 0, 0.6); position: relative;">
-                                             <span style="position: absolute; top: -6px; right: -4px; background: #ffd700; color: #000; font-size: 0.52rem; font-weight: 900; padding: 1px 4px; border-radius: 3px; text-transform: uppercase;">MATCH</span>
-                                             Show Rooms<br><span style="font-size: 0.62rem; opacity: 0.95; font-weight: 700;">[2]</span>
-                                         </div>
-
-                                         <div style="background: linear-gradient(135deg, rgba(255, 8, 68, 0.45) 0%, rgba(255, 177, 153, 0.3) 100%); border: 1px solid rgba(255, 8, 68, 0.4); border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; font-size: 0.65rem; font-weight: 600; text-align: center; min-height: 42px; line-height: 1.15;">
-                                             Show Rooms<br><span style="font-size: 0.58rem; opacity: 0.7;">[0]</span>
-                                         </div>
-                                         <div style="background: linear-gradient(135deg, rgba(255, 8, 68, 0.45) 0%, rgba(255, 177, 153, 0.3) 100%); border: 1px solid rgba(255, 8, 68, 0.4); border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; font-size: 0.65rem; font-weight: 600; text-align: center; min-height: 42px; line-height: 1.15;">
-                                             Show Rooms<br><span style="font-size: 0.58rem; opacity: 0.7;">[0]</span>
-                                         </div>
+                                     <div style="background: linear-gradient(135deg, rgba(255, 8, 68, 0.45) 0%, rgba(255, 177, 153, 0.3) 100%); border: 1px solid rgba(255, 8, 68, 0.4); border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; font-size: 0.62rem; font-weight: 600; text-align: center; min-height: 42px; line-height: 1.15; min-width: 0; box-sizing: border-box;">
+                                         Show Rooms<br><span style="font-size: 0.56rem; opacity: 0.7;">[0]</span>
+                                     </div>
+                                     <div style="background: linear-gradient(135deg, rgba(255, 8, 68, 0.45) 0%, rgba(255, 177, 153, 0.3) 100%); border: 1px solid rgba(255, 8, 68, 0.4); border-radius: 6px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; font-size: 0.62rem; font-weight: 600; text-align: center; min-height: 42px; line-height: 1.15; min-width: 0; box-sizing: border-box;">
+                                         Show Rooms<br><span style="font-size: 0.56rem; opacity: 0.7;">[0]</span>
                                      </div>
                                  </div>
 
