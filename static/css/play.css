@@ -27315,6 +27315,71 @@ body.theme-white .color-dot.active {
     border-radius: 14px !important;
 }
 
+#setting-subpage-synesthesia .synesthesia-unit {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 8px 6px !important;
+    background: rgba(var(--text-primary-rgb), 0.06) !important;
+    border: 1px solid rgba(var(--text-primary-rgb), 0.12) !important;
+    border-radius: 10px !important;
+    box-sizing: border-box !important;
+    transition: background 0.15s ease, border-color 0.15s ease !important;
+}
+
+#setting-subpage-synesthesia .synesthesia-unit:hover {
+    background: rgba(var(--text-primary-rgb), 0.11) !important;
+    border-color: rgba(var(--text-primary-rgb), 0.24) !important;
+}
+
+#setting-subpage-synesthesia .synesthesia-unit label {
+    font-size: 0.95rem !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    letter-spacing: 0.03em !important;
+    color: var(--text-primary) !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+    user-select: none !important;
+}
+
+#setting-subpage-synesthesia .synesthesia-unit input[type="color"] {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    width: 44px !important;
+    height: 26px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 1.5px solid rgba(var(--text-primary-rgb), 0.25) !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    cursor: pointer !important;
+    overflow: hidden !important;
+}
+
+#setting-subpage-synesthesia .synesthesia-unit input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 2px !important;
+}
+
+#setting-subpage-synesthesia .synesthesia-unit input[type="color"]::-webkit-color-swatch {
+    border: none !important;
+    border-radius: 4px !important;
+}
+
+@media (min-width: 901px) {
+    #setting-subpage-synesthesia #synesthesia-letters-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        padding: 16px !important;
+    }
+
+    #setting-subpage-synesthesia .synesthesia-unit {
+        padding: 10px 6px !important;
+    }
+}
+
 #setting-synesthesia-reset {
     padding: 8px 16px !important;
     font-size: 0.82rem !important;
@@ -29826,7 +29891,7 @@ body.is-desktop #word-length-radar,
 /* Synesthesia Section Panel Layout */
 #setting-subpage-synesthesia .synesthesia-section {
     width: 100% !important;
-    max-width: 540px !important;
+    max-width: 600px !important;
     margin: 0 auto !important;
     padding: 16px 20px !important;
     box-sizing: border-box !important;
