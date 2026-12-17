@@ -29389,11 +29389,11 @@ body[class*="theme-light-"] #tool-word-chart .custom-scrollbar-thumb,
     opacity: 0.95 !important;
 }
 
-body.theme-white #page-tools .input-row > button,
-body[class*="theme-white"] #page-tools .input-row > button,
-[class*="theme-white"] #page-tools .input-row > button,
-body[class*="theme-light-"] #page-tools .input-row > button,
-[class*="theme-light-"] #page-tools .input-row > button,
+body.theme-white #page-tools .input-row > button:not(#timer-start-btn):not(#timer-pause-btn):not(#timer-stop-btn),
+body[class*="theme-white"] #page-tools .input-row > button:not(#timer-start-btn):not(#timer-pause-btn):not(#timer-stop-btn),
+[class*="theme-white"] #page-tools .input-row > button:not(#timer-start-btn):not(#timer-pause-btn):not(#timer-stop-btn),
+body[class*="theme-light-"] #page-tools .input-row > button:not(#timer-start-btn):not(#timer-pause-btn):not(#timer-stop-btn),
+[class*="theme-light-"] #page-tools .input-row > button:not(#timer-start-btn):not(#timer-pause-btn):not(#timer-stop-btn),
 body.theme-white #good-at-search-btn,
 body[class*="theme-white"] #good-at-search-btn,
 [class*="theme-white"] #good-at-search-btn,
@@ -29436,11 +29436,11 @@ body[class*="theme-light-"] #random-gen-btn,
     box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3) !important;
 }
 
-body.theme-white #page-tools .input-row > button:hover,
-body[class*="theme-white"] #page-tools .input-row > button:hover,
-[class*="theme-white"] #page-tools .input-row > button:hover,
-body[class*="theme-light-"] #page-tools .input-row > button:hover,
-[class*="theme-light-"] #page-tools .input-row > button:hover,
+body.theme-white #page-tools .input-row > button:not(#timer-start-btn):not(#timer-pause-btn):not(#timer-stop-btn):hover,
+body[class*="theme-white"] #page-tools .input-row > button:not(#timer-start-btn):not(#timer-pause-btn):not(#timer-stop-btn):hover,
+[class*="theme-white"] #page-tools .input-row > button:not(#timer-start-btn):not(#timer-pause-btn):not(#timer-stop-btn):hover,
+body[class*="theme-light-"] #page-tools .input-row > button:not(#timer-start-btn):not(#timer-pause-btn):not(#timer-stop-btn):hover,
+[class*="theme-light-"] #page-tools .input-row > button:not(#timer-start-btn):not(#timer-pause-btn):not(#timer-stop-btn):hover,
 body.theme-white #good-at-search-btn:hover,
 body[class*="theme-white"] #good-at-search-btn:hover,
 [class*="theme-white"] #good-at-search-btn:hover,
