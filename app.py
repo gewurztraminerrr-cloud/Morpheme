@@ -4660,6 +4660,7 @@ def init_db():
             ("Introduce Yourself", "New here? Say hello!"),
             ("News", "Official news and updates from the developers."),
             ("Suggestions/Ideas", suggestions_desc),
+            ("Questions", "Ask questions about gameplay, rules, features, or anything Morpheme."),
             ("Complaints", "Voice your feedback, grievances, or criticisms."),
             ("Bugs/Errors", "Report bugs or technical issues encountered.")
         ]
@@ -16887,8 +16888,9 @@ def get_forum_categories():
             'news': 5,
             'suggestions/ideas': 6,
             'suggestions': 6,
-            'complaints': 7,
-            'bugs/errors': 8,
+            'questions': 7,
+            'complaints': 8,
+            'bugs/errors': 9,
         }
         categories.sort(key=lambda c: ORDER_MAP.get(str(c.get('name', '')).strip().lower(), 99))
         return jsonify({
