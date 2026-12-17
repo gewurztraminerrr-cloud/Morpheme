@@ -21532,7 +21532,7 @@ body.is-desktop .left-panel-container {
     overflow: hidden !important;
 }
 
-body.is-desktop .left-panel-container #game-color-bar {
+body.is-desktop.play-active:not(.is-subanagrams):not(.is-tournament-round) .left-panel-container #game-color-bar {
     display: flex !important;
     width: 100% !important;
     height: 14px !important;

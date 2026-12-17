@@ -2542,9 +2542,10 @@ async function _doUpdateGameState(incomingState = null) {
         }
         const colorBar = document.getElementById('game-color-bar');
         if (colorBar) {
-            if (isSub) {
-                colorBar.style.display = 'none';
-            } else if (!window.isTournamentPlay) {
+            if (isSub || window.isTournamentPlay) {
+                colorBar.style.setProperty('display', 'none', 'important');
+            } else {
+                colorBar.style.removeProperty('display');
                 colorBar.style.display = 'flex';
             }
         }
@@ -13602,6 +13603,10 @@ async function leaveCurrentRoom() {
     window.lastRawGameState = null;
     window._lastParamString = null;
     window._displayedParams = null;
+    const colorBar = document.getElementById('game-color-bar');
+    if (colorBar) {
+        colorBar.style.setProperty('display', 'none', 'important');
+    }
     window.subanagramsCustomBoard = null;
     document.body.classList.remove('is-subanagrams');
     if (typeof adjustPlayHeaderForDevice === 'function') {
@@ -13616,10 +13621,6 @@ async function leaveCurrentRoom() {
     }
     const submitBtn = document.getElementById('submit-word-btn');
     if (submitBtn) submitBtn.textContent = 'Enter';
-    const colorBar = document.getElementById('game-color-bar');
-    if (colorBar) {
-        colorBar.style.setProperty('display', 'none', 'important');
-    }
     const headingEl = document.getElementById('players-heading');
     if (headingEl && !window.isTournamentPlay && !document.body.classList.contains('is-tournament-round')) {
         headingEl.style.removeProperty('display');
