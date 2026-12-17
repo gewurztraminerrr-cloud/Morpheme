@@ -1751,7 +1751,7 @@ async function loadComboExplorerWords(preserveWord = null) {
 
     const length = parseInt(lengthSelect.value, 10) || 7;
     const mpVal = mpSelect ? mpSelect.value : '0';
-    const mpLabel = (mpVal === 'all') ? 'All MP' : `${mpVal}MP`;
+    const mpLabel = (mpVal === 'all') ? 'ALL MP' : `${mpVal}MP`;
     const dictionary = expDictSelect ? expDictSelect.value : 'CSW';
     const dirSelect = document.getElementById('combo-explorer-direction');
     const direction = dirSelect ? dirSelect.value : 'both';
@@ -1759,9 +1759,9 @@ async function loadComboExplorerWords(preserveWord = null) {
     const maneuverSelect = document.getElementById('combo-explorer-maneuver');
     const maneuver = maneuverSelect ? maneuverSelect.value : 'all';
 
-    const diffTitle = (difference !== 'all') ? `, Diff ${difference}` : '';
-    const dirTitle = (direction === 'forwards') ? ' (Forwards)' : ((direction === 'backwards') ? ' (Backwards)' : '');
-    if (inputTitle) inputTitle.textContent = `${length}-Letter Words (${mpLabel}${diffTitle}${dirTitle})`;
+    const diffTitle = (difference !== 'all') ? `, DIFF ${difference}` : '';
+    const dirTitle = (direction === 'forwards') ? ' (FORWARDS)' : ((direction === 'backwards') ? ' (BACKWARDS)' : '');
+    if (inputTitle) inputTitle.textContent = `${length}-LETTER WORDS (${mpLabel}${diffTitle}${dirTitle})`;
     if (inputCount) inputCount.textContent = '...';
     inputList.innerHTML = '<div style="padding: 20px; text-align: center; color: #64748b; font-size: 0.85rem;">Loading words...</div>';
 
@@ -1769,10 +1769,10 @@ async function loadComboExplorerWords(preserveWord = null) {
         ? preserveWord
         : (_comboExplorerSelectedWord || (filterInput ? filterInput.value.trim().toUpperCase() : ''));
 
-    const diffLabel = (difference !== 'all') ? ` (Diff ${difference})` : '';
+    const diffLabel = (difference !== 'all') ? ` (DIFF ${difference})` : '';
     if (prevWord) {
         if (respTitle) {
-            respTitle.innerHTML = `${mpLabel}${diffLabel} from <span class="clickable-word-link combo-explorer-title-word" onclick="window.lookupWord('${prevWord}', event)" title="Click to view definition">${prevWord}</span>`;
+            respTitle.innerHTML = `${mpLabel}${diffLabel} FROM <span class="clickable-word-link combo-explorer-title-word" onclick="window.lookupWord('${prevWord}', event)" title="Click to view definition">${prevWord}</span>`;
         }
         if (respCount) respCount.textContent = '...';
         if (respList) {
@@ -1782,7 +1782,7 @@ async function loadComboExplorerWords(preserveWord = null) {
         _comboExplorerSelectedWord = null;
         _comboExplorerMatches = [];
         _comboExplorerDisplayMatches = [];
-        if (respTitle) respTitle.textContent = 'MP Connections';
+        if (respTitle) respTitle.textContent = 'MP CONNECTIONS';
         if (respCount) respCount.textContent = '0';
         if (respList) {
             respList.innerHTML = `
@@ -1963,7 +1963,7 @@ window.selectComboExplorerWord = async function(word) {
 
     const length = lengthSelect ? parseInt(lengthSelect.value, 10) : 7;
     const mpVal = mpSelect ? mpSelect.value : '0';
-    const mpLabel = (mpVal === 'all') ? 'All MP' : `${mpVal}MP`;
+    const mpLabel = (mpVal === 'all') ? 'ALL MP' : `${mpVal}MP`;
     const dictionary = expDictSelect ? expDictSelect.value : 'CSW';
     const dirSelect = document.getElementById('combo-explorer-direction');
     const direction = dirSelect ? dirSelect.value : 'both';
@@ -1972,9 +1972,9 @@ window.selectComboExplorerWord = async function(word) {
     const maneuver = maneuverSelect ? maneuverSelect.value : 'all';
     const safeWord = String(word).trim().toUpperCase();
 
-    const diffLabel = (difference !== 'all') ? ` (Diff ${difference})` : '';
+    const diffLabel = (difference !== 'all') ? ` (DIFF ${difference})` : '';
     if (respTitle) {
-        respTitle.innerHTML = `${mpLabel}${diffLabel} from <span class="clickable-word-link combo-explorer-title-word" onclick="window.lookupWord('${safeWord}', event)" title="Click to view definition">${safeWord}</span>`;
+        respTitle.innerHTML = `${mpLabel}${diffLabel} FROM <span class="clickable-word-link combo-explorer-title-word" onclick="window.lookupWord('${safeWord}', event)" title="Click to view definition">${safeWord}</span>`;
     }
     if (respCount) respCount.textContent = '...';
     if (respList) respList.innerHTML = '<div style="padding: 20px; text-align: center; color: #64748b; font-size: 0.85rem;">Loading matches...</div>';

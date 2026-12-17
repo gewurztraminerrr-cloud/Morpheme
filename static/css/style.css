@@ -944,8 +944,8 @@ body[class*="theme-light-"] .tool-nav-btn:not(.active):hover .tool-btn-title {
     }
     #tool-combo .combo-main-tab-btn,
     .combo-main-tab-btn {
-        padding: 9px 12px !important;
-        font-size: 0.94rem !important;
+        padding: 9px 6px !important;
+        font-size: 0.88rem !important;
         min-height: 42px !important;
     }
     #tool-combo .combo-main-tab-icon,

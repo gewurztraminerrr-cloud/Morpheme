@@ -25691,13 +25691,13 @@ body[class*="theme-light-"] #description-info-modal .desc-modal-footer,
 
     #tool-combo .combo-main-tab-btn,
     .combo-main-tab-btn {
-        flex: 1 1 50% !important;
+        flex: 1 1 0 !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        gap: 8px !important;
-        padding: 9px 12px !important;
-        font-size: 0.94rem !important;
+        gap: 6px !important;
+        padding: 9px 6px !important;
+        font-size: 0.88rem !important;
         font-weight: 700 !important;
         letter-spacing: 0.3px !important;
         border-radius: 9px !important;
