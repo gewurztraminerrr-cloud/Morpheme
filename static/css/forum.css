@@ -449,6 +449,10 @@
     display: none !important;
 }
 
+.mobile-only-bottom-bar.profile-return-active {
+    display: flex !important;
+}
+
 #forum-back-to-list,
 #forum-category-back-btn,
 #forum-cancel-create,

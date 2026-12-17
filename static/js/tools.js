@@ -2554,7 +2554,11 @@ window.showMiniProfile = async function (username) {
             miniForumPostsContainer.onclick = (e) => {
                 e.preventDefault();
                 if (typeof window.navigateToForumUserPosts === 'function') {
-                    window.navigateToForumUserPosts(data.username);
+                    window.navigateToForumUserPosts(data.username, {
+                        originPage: window.currentPageId || 'page-lobby',
+                        isMiniProfile: true,
+                        username: data.username
+                    });
                 }
             };
             miniForumPostsContainer.onkeydown = (e) => {
@@ -3728,7 +3732,11 @@ async function renderProfile(user) {
         forumPostsContainer.onclick = (e) => {
             e.preventDefault();
             if (typeof window.navigateToForumUserPosts === 'function') {
-                window.navigateToForumUserPosts(user.username);
+                window.navigateToForumUserPosts(user.username, {
+                    originPage: 'page-profile',
+                    isMiniProfile: false,
+                    username: user.username
+                });
             }
         };
         forumPostsContainer.onkeydown = (e) => {

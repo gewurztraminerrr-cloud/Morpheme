@@ -454,10 +454,11 @@ const Forum = {
             });
         }
 
-        // Fixed bottom Back button on mobile thread list
+        // Fixed bottom Back button on mobile thread list (or desktop when returning to Profile)
         const categoryBackBtn = document.getElementById('forum-category-back-btn');
         if (categoryBackBtn) {
             categoryBackBtn.addEventListener('click', () => {
+                if (this.returnToProfileOrigin()) return;
                 const container = document.querySelector('#page-forums .forum-container');
                 if (container) {
                     container.scrollTo({ left: 0, behavior: 'smooth' });
@@ -1846,6 +1847,7 @@ const Forum = {
     },
 
     selectCategory: async function (catId) {
+        this.setProfileReturnOrigin(null);
         this.currentCategoryId = catId;
         this.isUserSearch = false;
         this.categoryScrollPositions = this.categoryScrollPositions || {};
@@ -1934,6 +1936,9 @@ const Forum = {
     handleUserSearch: async function () {
         const username = document.getElementById('forum-user-search-input').value.trim();
         if (!username) return;
+        if (!this._keepProfileReturnOrigin) {
+            this.setProfileReturnOrigin(null);
+        }
 
         console.log(`[Forum] Searching posts for user: ${username}`);
 
@@ -3880,7 +3885,43 @@ const Forum = {
         }
     },
 
+    setProfileReturnOrigin: function (origin) {
+        this._profileReturnOrigin = origin || null;
+        const bar = document.querySelector('#forum-view-list .forum-bottom-bar');
+        if (bar) {
+            bar.classList.toggle('profile-return-active', !!origin);
+        }
+    },
+
+    returnToProfileOrigin: function () {
+        const origin = this._profileReturnOrigin;
+        if (!origin) return false;
+        this.setProfileReturnOrigin(null);
+        if (origin.isMiniProfile) {
+            if (origin.originPage && typeof window.showPage === 'function') {
+                window.showPage(origin.originPage);
+            }
+            if (typeof window.showMiniProfile === 'function' && origin.username) {
+                setTimeout(() => window.showMiniProfile(origin.username), 60);
+            }
+        } else {
+            if (typeof window.navigateToPage === 'function') {
+                window.navigateToPage('profile');
+            } else if (typeof window.showPage === 'function') {
+                window.showPage('page-profile');
+            }
+            if (origin.username && typeof window.performProfileSearch === 'function') {
+                const input = document.getElementById('profile-search-input');
+                if (input && input.value.trim().toUpperCase() !== String(origin.username).trim().toUpperCase()) {
+                    window.performProfileSearch(origin.username);
+                }
+            }
+        }
+        return true;
+    },
+
     resetToEmptyState: function () {
+        this.setProfileReturnOrigin(null);
         this.currentCategoryId = null;
         this.currentPostId = null;
         this.isUserSearch = false;
@@ -3960,11 +4001,18 @@ window.resetForumTab = function (immediate = false) {
     }
 };
 
-window.navigateToForumUserPosts = async function (username) {
+window.navigateToForumUserPosts = async function (username, originInfo = null) {
     if (!username) return;
 
-    // 1. Close mini profile modal if open
     const miniModal = document.getElementById('mini-profile-modal');
+    const wasMiniOpen = Boolean(miniModal && !miniModal.classList.contains('hidden') && miniModal.style.display !== 'none');
+    const resolvedOrigin = originInfo || (wasMiniOpen
+        ? { originPage: window.currentPageId || 'page-lobby', isMiniProfile: true, username }
+        : (window.currentPageId === 'page-profile'
+            ? { originPage: 'page-profile', isMiniProfile: false, username }
+            : null));
+
+    // 1. Close mini profile modal if open
     if (miniModal) {
         miniModal.classList.add('hidden');
         miniModal.classList.remove('forced-show');
@@ -3995,16 +4043,22 @@ window.navigateToForumUserPosts = async function (username) {
         if (!Forum.initialized && typeof Forum.init === 'function') {
             await Forum.init();
         }
+        Forum.setProfileReturnOrigin(resolvedOrigin);
     }
 
     // 5. Populate search input and trigger user search
-    const executeSearch = () => {
+    const executeSearch = async () => {
         const searchInput = document.getElementById('forum-user-search-input');
         if (searchInput) {
             searchInput.value = username;
         }
         if (typeof Forum !== 'undefined' && typeof Forum.handleUserSearch === 'function') {
-            Forum.handleUserSearch();
+            Forum._keepProfileReturnOrigin = true;
+            try {
+                await Forum.handleUserSearch();
+            } finally {
+                Forum._keepProfileReturnOrigin = false;
+            }
         }
     };
 
