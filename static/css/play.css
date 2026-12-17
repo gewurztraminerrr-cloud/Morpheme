@@ -31767,6 +31767,50 @@ body.is-mobile #combo-explorer-explore-btn {
     }
 }
 
+@media (min-width: 901px) {
+    body:not(.is-mobile) #combo-explorer-section .combo-explorer-controls {
+        display: grid !important;
+        grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+        gap: 8px 10px !important;
+        align-items: center !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    body:not(.is-mobile) #combo-explorer-section .combo-explorer-controls-row,
+    body:not(.is-mobile) #combo-explorer-section .combo-explorer-maneuver-row {
+        display: contents !important;
+    }
+    body:not(.is-mobile) #combo-explorer-section .combo-explorer-label {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    body:not(.is-mobile) #combo-explorer-section .combo-explorer-label:has(#combo-explorer-dict) {
+        grid-column: span 4 !important;
+    }
+    body:not(.is-mobile) #combo-explorer-section .combo-explorer-label:has(#combo-explorer-length) {
+        grid-column: span 3 !important;
+    }
+    body:not(.is-mobile) #combo-explorer-section .combo-explorer-label:has(#combo-explorer-difference) {
+        grid-column: span 2 !important;
+    }
+    body:not(.is-mobile) #combo-explorer-section .combo-explorer-label:has(#combo-explorer-mp) {
+        grid-column: span 3 !important;
+    }
+    body:not(.is-mobile) #combo-explorer-section .combo-explorer-label:has(#combo-explorer-direction) {
+        grid-column: span 3 !important;
+    }
+    body:not(.is-mobile) #combo-explorer-section .combo-explorer-label:has(#combo-explorer-order) {
+        grid-column: span 2 !important;
+    }
+    body:not(.is-mobile) #combo-explorer-section .combo-explorer-label:has(#combo-explorer-maneuver) {
+        grid-column: span 5 !important;
+    }
+    body:not(.is-mobile) #combo-explorer-section #combo-explorer-explore-btn {
+        grid-column: span 2 !important;
+        width: 100% !important;
+    }
+}
+
 /* ==========================================================================
    BOARD BOTTOM SLIDING DRAWER (RADAR & UNSCRAMBLE TABS)
    ========================================================================== */
