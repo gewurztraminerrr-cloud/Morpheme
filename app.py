@@ -16754,6 +16754,7 @@ def get_friends_list():
             # Get online status
             presence = room_manager.find_user_session(row['id'])
             f_dict['is_online'] = presence['is_online'] if presence else False
+            f_dict['room_id'] = presence.get('room_id') if (presence and presence.get('is_online')) else None
             friends_data.append(f_dict)
             
         # USER REQUEST: Online first, then alphabetical among online, then alphabetical among offline

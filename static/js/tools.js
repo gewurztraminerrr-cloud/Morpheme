@@ -5177,94 +5177,99 @@ window.watchRoundHistory = async function (roomId, roundNum, isSnapshot = false,
 
 // Global initialization for follow button
 document.addEventListener('DOMContentLoaded', () => {
+    async function followUserToRoom(roomId) {
+        if (!roomId) return;
+
+        console.log(`Following user to room: ${roomId}`);
+
+        try {
+            // 1. Fetch room state to check player count and rating limits
+            const resp = await fetch(`/api/room/${roomId}/state`);
+            const data = await resp.json();
+
+            if (data.error) {
+                alert('Error: ' + data.error);
+                return;
+            }
+
+            // 2. Decide if join as player or spectator
+            // Rule: Max 8 players; or rating outside set limits -> Spectator
+            const playerCount = (data.players && data.players.length) || 0;
+            const isFull = playerCount >= (Number(data.max_players) || 8);
+
+            const roomMin = Number(data.min_rating) || 0;
+            const roomMax = Number(data.max_rating) || 9999;
+            const hasLimits = (roomMin > 0 || roomMax < 9999);
+
+            let userRating = (data.your_rating !== undefined && data.your_rating !== null) ? Number(data.your_rating) : 1200;
+            if (data.your_rating === undefined || data.your_rating === null) {
+                if (typeof getUserConfigRating === 'function') {
+                    userRating = getUserConfigRating(data.game_type, data.board_dimensions, data.time_limit);
+                } else if (window.currentUserConfigRatings) {
+                    const cfgKey = `${(data.game_type || '').replace('solo_', '')}|${data.board_dimensions}|${data.time_limit}`;
+                    const rObj = window.currentUserConfigRatings[cfgKey];
+                    if (rObj && rObj.rating !== undefined) userRating = rObj.rating;
+                }
+            }
+
+            const currentUser = window.currentUser || '';
+            const isGuest = !currentUser || currentUser.startsWith('Guest_') || Boolean(window.currentUserIsGuest);
+            const isRatingOutOfRange = hasLimits && (userRating < roomMin || userRating > roomMax || isGuest);
+
+            const shouldSpectate = isFull || isRatingOutOfRange;
+            console.log(`Following user: Room ${roomId}, Population: ${playerCount} (Full: ${isFull}), User Rating: ${userRating} (Req: ${roomMin}-${roomMax}), Out of Range: ${isRatingOutOfRange} -> Spectator: ${shouldSpectate}`);
+
+            // 3. Join the room
+            const joinResp = await fetch(`/api/room/${roomId}/join`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ as_spectator: shouldSpectate })
+            });
+            const joinData = await joinResp.json();
+
+            if (joinData.success) {
+                const isSpectator = Boolean(joinData.role === 'spectator' || shouldSpectate);
+                window.currentRoomId = roomId;
+                window.isSpectatorMode = isSpectator;
+                localStorage.setItem('last_joined_room', roomId);
+
+                const playBtn = document.getElementById('play-btn');
+                if (playBtn) {
+                    playBtn.disabled = false;
+                    playBtn.title = "";
+                }
+                if (window.updateManualToolState) window.updateManualToolState();
+
+                if (typeof showPage === 'function') {
+                    showPage('page-play');
+                }
+
+                if (window.startGamePolling) window.startGamePolling();
+
+                // Force focus for Word Input if not spectator
+                setTimeout(() => {
+                    const input = document.getElementById('word-input');
+                    if (input && !window.isSpectatorMode) {
+                        input.disabled = false;
+                        input.focus();
+                    }
+                }, 100);
+            } else {
+                alert('Failed to follow: ' + (joinData.error || 'Unknown error'));
+            }
+
+        } catch (err) {
+            console.error('Follow error:', err);
+            alert('Follow failed due to network error.');
+        }
+    }
+    window.followUserToRoom = followUserToRoom;
+
     const followBtn = document.getElementById('profile-follow-btn');
     if (followBtn) {
-        followBtn.addEventListener('click', async () => {
+        followBtn.addEventListener('click', () => {
             const roomId = document.getElementById('profile-current-room').value;
-            if (!roomId) return;
-
-            console.log(`Following user to room: ${roomId}`);
-
-            try {
-                // 1. Fetch room state to check player count and rating limits
-                const resp = await fetch(`/api/room/${roomId}/state`);
-                const data = await resp.json();
-
-                if (data.error) {
-                    alert('Error: ' + data.error);
-                    return;
-                }
-
-                // 2. Decide if join as player or spectator
-                // Rule: Max 8 players; or rating outside set limits -> Spectator
-                const playerCount = (data.players && data.players.length) || 0;
-                const isFull = playerCount >= (Number(data.max_players) || 8);
-
-                const roomMin = Number(data.min_rating) || 0;
-                const roomMax = Number(data.max_rating) || 9999;
-                const hasLimits = (roomMin > 0 || roomMax < 9999);
-
-                let userRating = (data.your_rating !== undefined && data.your_rating !== null) ? Number(data.your_rating) : 1200;
-                if (data.your_rating === undefined || data.your_rating === null) {
-                    if (typeof getUserConfigRating === 'function') {
-                        userRating = getUserConfigRating(data.game_type, data.board_dimensions, data.time_limit);
-                    } else if (window.currentUserConfigRatings) {
-                        const cfgKey = `${(data.game_type || '').replace('solo_', '')}|${data.board_dimensions}|${data.time_limit}`;
-                        const rObj = window.currentUserConfigRatings[cfgKey];
-                        if (rObj && rObj.rating !== undefined) userRating = rObj.rating;
-                    }
-                }
-
-                const currentUser = window.currentUser || '';
-                const isGuest = !currentUser || currentUser.startsWith('Guest_') || Boolean(window.currentUserIsGuest);
-                const isRatingOutOfRange = hasLimits && (userRating < roomMin || userRating > roomMax || isGuest);
-
-                const shouldSpectate = isFull || isRatingOutOfRange;
-                console.log(`Following user: Room ${roomId}, Population: ${playerCount} (Full: ${isFull}), User Rating: ${userRating} (Req: ${roomMin}-${roomMax}), Out of Range: ${isRatingOutOfRange} -> Spectator: ${shouldSpectate}`);
-
-                // 3. Join the room
-                const joinResp = await fetch(`/api/room/${roomId}/join`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ as_spectator: shouldSpectate })
-                });
-                const joinData = await joinResp.json();
-
-                if (joinData.success) {
-                    const isSpectator = Boolean(joinData.role === 'spectator' || shouldSpectate);
-                    window.currentRoomId = roomId;
-                    window.isSpectatorMode = isSpectator;
-                    localStorage.setItem('last_joined_room', roomId);
-
-                    const playBtn = document.getElementById('play-btn');
-                    if (playBtn) {
-                        playBtn.disabled = false;
-                        playBtn.title = "";
-                    }
-                    if (window.updateManualToolState) window.updateManualToolState();
-
-                    if (typeof showPage === 'function') {
-                        showPage('page-play');
-                    }
-
-                    if (window.startGamePolling) window.startGamePolling();
-
-                    // Force focus for Word Input if not spectator
-                    setTimeout(() => {
-                        const input = document.getElementById('word-input');
-                        if (input && !window.isSpectatorMode) {
-                            input.disabled = false;
-                            input.focus();
-                        }
-                    }, 100);
-                } else {
-                    alert('Failed to follow: ' + (joinData.error || 'Unknown error'));
-                }
-
-            } catch (err) {
-                console.error('Follow error:', err);
-                alert('Follow failed due to network error.');
-            }
+            followUserToRoom(roomId);
         });
     }
 
@@ -10702,6 +10707,10 @@ async function fetchAndRenderFriends() {
             const avatarHtml = friend.avatar_url
                 ? `<div class="friend-avatar-mini" style="background-image: url('${friend.avatar_url}')"></div>`
                 : `<div class="friend-avatar-mini" style="background-color: ${ratingColor}">${friend.username[0].toUpperCase()}</div>`;
+            const canFollow = Boolean(isOnline && friend.room_id);
+            const followBtnHtml = canFollow
+                ? `<button type="button" class="follow-btn friend-follow-btn" onclick="event.stopPropagation(); if (window.followUserToRoom) window.followUserToRoom('${String(friend.room_id).replace(/'/g, "\\'")}');" title="Follow ${friend.username} to their room">Follow</button>`
+                : '';
 
             return `
                 <div class="friend-card ${isOnline ? 'online' : ''}" onclick="window.performProfileSearch('${friend.username}')">
@@ -10711,6 +10720,7 @@ async function fetchAndRenderFriends() {
                         ${isOnline ? '<span class="status-indicator-mini online" style="display:inline-block; margin-left:5px; width:8px; height:8px;"></span>' : ''}
                     </div>
                     <div class="friend-flag-mini">${window.getFlagHtml ? window.getFlagHtml(friend.country_flag) : (friend.country_flag || '🏳️')}</div>
+                    ${followBtnHtml}
                 </div>
             `;
         }).join('');

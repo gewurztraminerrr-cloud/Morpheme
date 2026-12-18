@@ -3755,6 +3755,13 @@ body.theme-white .header {
     display: none;
 }
 
+.friend-card .friend-follow-btn {
+    padding: 4px 12px;
+    font-size: 0.72rem;
+    margin-top: 2px;
+    color: #ffffff;
+}
+
 .message-btn {
     background: #10b981;
     color: var(--text-primary);
