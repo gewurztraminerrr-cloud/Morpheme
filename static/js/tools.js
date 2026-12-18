@@ -6425,7 +6425,7 @@ function parseWordDate(dateStr) {
 }
 window.parseWordDate = parseWordDate;
 
-function sortNewWordsList(arr, order) {
+function sortNewWordsList(arr, order, preserveWithinDate = false) {
     if (!arr || !arr.length) return [];
     const byDate = new Map();
     for (const item of arr) {
@@ -6450,7 +6450,7 @@ function sortNewWordsList(arr, order) {
                 group[i] = group[j];
                 group[j] = temp;
             }
-        } else {
+        } else if (!preserveWithinDate) {
             group.sort((a, b) => {
                 const wordA = (typeof a === 'object' && a !== null) ? (a.word || '') : String(a);
                 const wordB = (typeof b === 'object' && b !== null) ? (b.word || '') : String(b);
@@ -7463,7 +7463,7 @@ window.openFullListModal = function() {
                     processedWords = isNewWordList(selectedType) ? sortNewWordsList(rawWords, 'random') : shuffleWordsArray(rawWords);
                 }
             } else if (isNewWordList(selectedType)) {
-                processedWords = sortNewWordsList(rawWords, selectedOrder);
+                processedWords = sortNewWordsList(rawWords, selectedOrder, selectedType === 'new_added' || selectedType === 'all_new');
             } else {
                 processedWords = sortWordsAlphabetical(rawWords);
             }
@@ -8019,7 +8019,7 @@ async function fetchListsData(typeOverride) {
                 return wa.localeCompare(wb);
             });
         } else if (isNewWordList(selectedType)) {
-            currentWordsList = sortNewWordsList(words, selectedOrder);
+            currentWordsList = sortNewWordsList(words, selectedOrder, selectedType === 'new_added' || selectedType === 'all_new');
         } else {
             currentWordsList = (selectedOrder === 'random') ? shuffleWordsArray(words) : sortWordsAlphabetical(words);
         }

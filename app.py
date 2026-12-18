@@ -14211,7 +14211,7 @@ def tools_get_lists():
                 pass
             return (0, 0, 0)
 
-        def order_new_words_list(lst):
+        def order_new_words_list(lst, preserve_within_date=False):
             if not lst:
                 return []
             if order_filter == 'likelihood':
@@ -14239,7 +14239,7 @@ def tools_get_lists():
                 group = list(by_date[d])
                 if order_filter == 'random':
                     random.shuffle(group)
-                else:
+                elif not preserve_within_date:
                     group.sort(key=lambda x: x.get('word', '') if isinstance(x, dict) else str(x))
                 res.extend(group)
             return cap_list(res)
@@ -14348,7 +14348,7 @@ def tools_get_lists():
                 if (target_len is None or len(it['word']) == target_len) and
                    matches_letter_filter(it['word'])
             ]
-            response['new_added'] = order_new_words_list(filtered)
+            response['new_added'] = order_new_words_list(filtered, preserve_within_date=True)
 
         if list_type in ['all', 'new_nwl']:
             path = os.path.join(dict_dir, 'new_NWL.txt')
@@ -14397,7 +14397,7 @@ def tools_get_lists():
                     if w not in seen_all_new:
                         seen_all_new.add(w)
                         new_all_items.append(it)
-            response['all_new'] = order_new_words_list(new_all_items)
+            response['all_new'] = order_new_words_list(new_all_items, preserve_within_date=True)
 
         if not getattr(word_validator, 'use_offensive_words', False):
             off_set = getattr(word_validator, 'offensive_words', set())
