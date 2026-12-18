@@ -11584,8 +11584,7 @@ def ensure_aw_definitions_for_words(words_list):
                     formatted_def = f"(noun) The act, process, or result of {w_upper.lower()}."
                 elif w_upper.endswith('ABLE') or w_upper.endswith('IBLE') or w_upper.endswith('IC') or w_upper.endswith('AL') or w_upper.endswith('OUS'):
                     formatted_def = f"(adjective) Capable of being, or pertaining to, {w_upper.lower()}."
-                else:
-                    formatted_def = f"(noun) A term or concept referring to {w_upper.lower()}."
+                # Do not synthesize generic "A term or concept referring to [word]" placeholders; leave undefined if no real definition is found.
         else:
             formatted_def = current_def
 
