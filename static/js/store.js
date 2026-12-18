@@ -329,7 +329,9 @@
         });
 
         gridEl.innerHTML = filtered.map(item => {
-            const priceHtml = formatPrice(item.base_price_usd, curr);
+            const label = String(item && item.buy_label ? item.buy_label : '').trim();
+            const vendor = label.replace(/^View on\s+/i, '').trim() || 'Retailer';
+            const priceHtml = `Check price on ${escapeHtml(vendor)}`;
             const descHtml = (item.desc || []).map(d => `<p class="store-item-desc">${escapeHtml(d)}</p>`).join('');
             const featuresHtml = (item.features && item.features.length) ? `
                 <ul class="store-item-features">
