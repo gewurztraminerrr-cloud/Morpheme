@@ -1053,6 +1053,83 @@ _AW_POINTER_PATTERN = re.compile(
 _AW_CHECK_DEF_CACHE = {}
 _AW_DISALLOWED_CHECK_CACHE = {}
 
+def lookup_ai_definition(word_upper, candidate_snippets=None):
+    """Uses Gemini AI (when GEMINI_API_KEY is configured) to evaluate web snippets or provide a genuine lexicographical definition."""
+    api_key = os.environ.get('GEMINI_API_KEY')
+    if not api_key:
+        return None
+    word_clean = str(word_upper or '').strip().upper()
+    if not word_clean:
+        return None
+
+    snippets_block = ""
+    if candidate_snippets:
+        joined = "\n".join(f"- {s[:300]}" for s in candidate_snippets[:5] if s)
+        if joined:
+            snippets_block = (
+                f"\nWeb search snippets found for {word_clean} (WARNING: these may contain video-game, pop-culture, "
+                f"fandom wiki, proper-noun, or SEO noise — ignore any non-lexicographical noise):\n{joined}\n"
+            )
+
+    prompt = (
+        f"You are an expert English lexicographer (covering standard English, CSW/NWL Scrabble lexicons, "
+        f"regional/historical slang, and technical/scientific terms).\n"
+        f"Provide a single concise, accurate dictionary definition for the word: {word_clean}\n"
+        f"{snippets_block}\n"
+        f"Rules:\n"
+        f"1. Format strictly as: (part_of_speech) Definition.  (e.g., (noun) ..., (verb) ..., (adjective) ..., (adverb) ...)\n"
+        f"2. Reject proper nouns (people, places, brands, bands, fictional/video-game characters like Katamari).\n"
+        f"3. NEVER invent circular or tautological placeholders (such as 'A term or concept referring to ...', "
+        f"'The act, process, or result of ...', 'To cause to be or make ...', or 'Capable of being, or pertaining to ...').\n"
+        f"4. If the word is a plural or conjugated verb of a known root, briefly define the root meaning too.\n"
+        f"5. If you are not confident it has a real dictionary/slang/technical meaning, reply with exactly: NONE\n"
+        f"Reply with ONLY the definition line or NONE."
+    )
+
+    payload = json.dumps({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.1, "maxOutputTokens": 180}
+    }).encode('utf-8')
+
+    for model_name in ("gemini-2.0-flash", "gemini-1.5-flash"):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+        try:
+            req = urllib.request.Request(url, data=payload, headers={'Content-Type': 'application/json'})
+            with urllib.request.urlopen(req, timeout=8.0) as resp:
+                data = json.loads(resp.read().decode('utf-8', errors='ignore'))
+            candidates = data.get('candidates') or []
+            if not candidates:
+                continue
+            parts = (candidates[0].get('content') or {}).get('parts') or []
+            text = "".join(p.get('text', '') for p in parts).strip()
+            text = re.sub(r'^[\-\*\s`"]+|[\s`"]+$', '', text).splitlines()[0].strip()
+            if not text or text.upper() == 'NONE' or text.upper().startswith('NONE'):
+                return None
+            low = text.lower()
+            if any(bad in low for bad in [
+                'term or concept referring to',
+                'capable of being, or pertaining to',
+                'the act, process, or result of',
+                'to cause to be or make',
+                'no dictionary definition',
+                'not a recognized',
+                'i cannot',
+                'as an ai'
+            ]):
+                return None
+            if len(text) > 400:
+                text = text[:397].rstrip() + '...'
+            return text
+        except urllib.error.HTTPError as he:
+            if he.code == 404:
+                continue
+            print(f"[AIDefinition] HTTP {he.code} for {word_clean} ({model_name})")
+            break
+        except Exception as e:
+            print(f"[AIDefinition] Error for {word_clean} ({model_name}): {e}")
+            break
+    return None
+
 def lookup_web_search_definition(word_upper):
     """
     Searches web sources (Phrontistery rare word dictionary, Wordnik Century/Webster dictionaries,
@@ -1162,6 +1239,8 @@ def lookup_web_search_definition(word_upper):
         pass
 
     # 3. Web search via DDG Lite for dictionary definitions
+    ddg_candidates = []
+    fallback_regex_def = None
     try:
         import urllib.request, urllib.parse, re, html
         queries = [f'define {word}', f'\"{word}\" definition', f'{word} dictionary meaning']
@@ -1193,10 +1272,17 @@ def lookup_web_search_definition(word_upper):
                         if re.search(r'\|\s*(?:Merriam-Webster|Dictionary\.com|Oxford English Dictionary|Collins|Cambridge|Wiktionary|Goong|Definitions\.net|Wordnik)$', clean, re.I):
                             continue
 
+                        if clean not in ddg_candidates and len(ddg_candidates) < 5:
+                            ddg_candidates.append(clean)
+
+                        if fallback_regex_def is not None:
+                            continue
+
                         # Match 0: Dictionary.com / Oxford 'X definition: plural of Y' or similar pointer
                         m_ptr = re.search(r'\b' + re.escape(word) + r'\b\s+(?:definition\s*:\s*)?(plural\s+of\s+[a-zA-Z\-]+)', clean, re.IGNORECASE)
                         if m_ptr:
-                            return m_ptr.group(1).lower()
+                            fallback_regex_def = m_ptr.group(1).lower()
+                            continue
 
                         # Match 1: Merriam-Webster 'The meaning of X is ...'
                         m_mw = re.search(r'\bThe meaning of ' + re.escape(word) + r' is\s+([^—\n]+)', clean, re.IGNORECASE)
@@ -1204,7 +1290,8 @@ def lookup_web_search_definition(word_upper):
                             defn = m_mw.group(1).strip()
                             defn = re.split(r'\.\s+[A-Z]|\s*See\s+the\s+full|\s*How\s+to\s+use', defn)[0].strip()
                             if defn and len(defn) > 10 and not any(re.search(j, defn, re.I) for j in junk_pats):
-                                return f'(noun) {defn[0].upper() + defn[1:]}'
+                                fallback_regex_def = f'(noun) {defn[0].upper() + defn[1:]}'
+                                continue
 
                         # Match 2: 'X is an adjective/noun that describes/refers to ...'
                         m_is = re.search(r'\b(?:The term\s+)?[\'\"‘“]?' + re.escape(word) + r'[\'\"’”]?\s+is\s+(?:an?\s+([a-z]+)\s+that\s+(?:describes|refers\s+to|means)\s+)([^\.\n;]{15,250}\.?)', clean, re.IGNORECASE)
@@ -1212,14 +1299,16 @@ def lookup_web_search_definition(word_upper):
                             pos = m_is.group(1).lower()
                             core = m_is.group(2).strip()
                             if not any(re.search(j, core, re.I) for j in junk_pats):
-                                return f'({pos}) {core[0].upper() + core[1:]}'
+                                fallback_regex_def = f'({pos}) {core[0].upper() + core[1:]}'
+                                continue
 
                         # Match 3: 'X is a device/instrument/...'
                         m_dev = re.search(r'\b' + re.escape(word) + r'\s+is\s+(?:a\s+|an\s+)([^\.\n;]{15,250}\.?)', clean, re.IGNORECASE)
                         if m_dev:
                             core = m_dev.group(1).strip()
                             if not any(re.search(j, core, re.I) for j in junk_pats) and not any(re.search(p, core, re.I) for p in proper_noun_pats):
-                                return f'(noun) {core[0].upper() + core[1:]}'
+                                fallback_regex_def = f'(noun) {core[0].upper() + core[1:]}'
+                                continue
 
                         # Match 4: Definition following colon 'X : [A-Z]...'
                         m_col = re.search(r'\b' + re.escape(word) + r'\b\s*:\s*([A-Z][^\.\n]{15,200}\.?)', clean)
@@ -1227,7 +1316,8 @@ def lookup_web_search_definition(word_upper):
                             core = m_col.group(1).strip()
                             if not any(re.search(j, core, re.I) for j in junk_pats) and not any(re.search(p, core, re.I) for p in proper_noun_pats):
                                 if re.match(r'^(?:The|A|An|One|Of|In|Having|Marked|Characterized|To|Pertaining|Relating)\b', core, re.I):
-                                    return f'{core}'
+                                    fallback_regex_def = f'{core}'
+                                    continue
 
                         # Match 5: 'X (noun) The act of ...' or 'X noun: The ...'
                         m_noun = re.search(r'\b' + re.escape(word) + r'\b\s*(?:\([^)]*\)\s*)*(?:\(noun\)|\bnoun\b)\s*[:\-]?\s*([A-Z][^\.\n]{15,200}\.?)', clean, re.IGNORECASE)
@@ -1235,7 +1325,8 @@ def lookup_web_search_definition(word_upper):
                             core = m_noun.group(1).strip()
                             if not any(re.search(j, core, re.I) for j in junk_pats) and not any(re.search(p, core, re.I) for p in proper_noun_pats):
                                 if not any(core.lower().startswith(b) for b in ['explore', 'learn', 'see', 'click', 'discover', 'check']):
-                                    return f'(noun) {core}'
+                                    fallback_regex_def = f'(noun) {core}'
+                                    continue
 
                         # Match 6: Standard snippet from Wiktionary/Vocabulary
                         m_snip = re.search(r'\b' + re.escape(word) + r'\b\s*(?:\([^)]*\)\s*)*([A-Z][^\.\n]{15,200}\.?)', clean)
@@ -1243,13 +1334,21 @@ def lookup_web_search_definition(word_upper):
                             defn = m_snip.group(1).strip()
                             if not any(re.search(j, defn, re.I) for j in junk_pats) and not any(re.search(p, defn, re.I) for p in proper_noun_pats):
                                 if not any(defn.lower().startswith(b) for b in ['explore', 'learn', 'see', 'click', 'discover', 'check', 'what', 'how', 'why']):
-                                    return defn
+                                    fallback_regex_def = defn
+                                    continue
             except Exception:
                 continue
     except Exception:
         pass
 
-    return None
+    # 4. Use Gemini AI judgment over DDG snippets (or directly) when GEMINI_API_KEY is configured
+    if os.environ.get('GEMINI_API_KEY'):
+        ai_def = lookup_ai_definition(word_upper, candidate_snippets=ddg_candidates)
+        if ai_def:
+            return ai_def
+        return None
+
+    return fallback_regex_def
 
 def get_word_definitions_for_aw_check(word, allow_online=True):
     w_upper = word.upper().strip()
@@ -11573,18 +11672,12 @@ def ensure_aw_definitions_for_words(words_list):
                                 formatted_def = f"(noun) {n_template} {root.lower()} ({clean_root})."
                             break
 
-            # 6. Fallback lexicographical definition based on web search & grammatical structure
+            # 6. Fallback lexicographical definition based on web search & AI judgment
             if not formatted_def:
                 web_def = lookup_web_search_definition(w_upper)
                 if web_def:
                     formatted_def = web_def
-                elif w_upper.endswith('IZE') or w_upper.endswith('ISE') or w_upper.endswith('ATE') or w_upper.endswith('IFY'):
-                    formatted_def = f"(verb) To cause to be or make {w_upper.lower()}."
-                elif w_upper.endswith('TION') or w_upper.endswith('SION') or w_upper.endswith('MENT') or w_upper.endswith('ANCE') or w_upper.endswith('ENCE'):
-                    formatted_def = f"(noun) The act, process, or result of {w_upper.lower()}."
-                elif w_upper.endswith('ABLE') or w_upper.endswith('IBLE') or w_upper.endswith('IC') or w_upper.endswith('AL') or w_upper.endswith('OUS'):
-                    formatted_def = f"(adjective) Capable of being, or pertaining to, {w_upper.lower()}."
-                # Do not synthesize generic "A term or concept referring to [word]" placeholders; leave undefined if no real definition is found.
+                # Do not synthesize generic tautological placeholders; leave undefined if no real definition is found.
         else:
             formatted_def = current_def
 
