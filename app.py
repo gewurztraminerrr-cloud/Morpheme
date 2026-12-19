@@ -1141,6 +1141,12 @@ def lookup_web_search_definition(word_upper):
     word = word_upper.strip().lower()
     if not word:
         return None
+
+    # 0. Fast-path: use Gemini AI directly when GEMINI_API_KEY is configured (~1s vs ~15s of web scraping)
+    if os.environ.get('GEMINI_API_KEY'):
+        ai_fast = lookup_ai_definition(word_upper)
+        if ai_fast:
+            return ai_fast
         
     proper_noun_pats = [
         r'\b(?:is a|is an)\s+(?:port\s+|coastal\s+)?city\b',
@@ -1702,8 +1708,8 @@ def add_added_word_api():
             if word_validator is not None:
                 word_validator._added_words_mtime = curr_mtime
 
-        # Guarantee definition resolution and disk write immediately to all AW definition files (wikdefs.txt, wikdefs_duplicate.txt, Definitions.txt & DB)
-        ensure_aw_definitions_for_words(valid_to_add)
+        # Resolve definitions in background so adding words + variants never times out the HTTP request
+        threading.Thread(target=ensure_aw_definitions_for_words, args=(list(valid_to_add),), daemon=True).start()
 
         # Revalidate pre-generated +AW boards in background so stale Spinner Sets are removed
         try:
