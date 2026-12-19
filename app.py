@@ -10404,6 +10404,15 @@ def clean_def_text(def_text):
     def_text = def_text.rstrip('.')
     return def_text.strip(), pos
 
+_FOREIGN_GRAMMAR_STUB_RE = re.compile(
+    r'(?i)^(?:\([^)]+\)\s*)?(?:inflection\s+of\b|(?:indefinite\s+)?(?:nominative|vocative|genitive|dative|ablative|accusative|instrumental|locative)(?:/(?:nominative|vocative|genitive|dative|ablative|accusative|instrumental|locative))*\s+(?:feminine\s+|masculine\s+|neuter\s+)?(?:singular|plural)\b)'
+)
+
+def _is_foreign_grammar_stub(text):
+    if not text:
+        return False
+    return bool(_FOREIGN_GRAMMAR_STUB_RE.search(text.strip()))
+
 def lookup_raw_definition_online(word_upper):
     import concurrent.futures
     import urllib.request, urllib.parse, json, re, html
@@ -10438,6 +10447,8 @@ def lookup_raw_definition_online(word_upper):
                                     text = html.unescape(text)
                                     if text:
                                         if _AW_DISALLOWED_PROPER_NOUN_REGEX.search(text):
+                                            continue
+                                        if _is_foreign_grammar_stub(text):
                                             continue
                                         if part_of_speech.lower() == 'noun':
                                             def_parts.append(text)
@@ -11476,6 +11487,8 @@ def ensure_aw_definitions_for_words(words_list):
     def _is_unresolved_pointer(defn):
         if not defn:
             return False
+        if _is_foreign_grammar_stub(defn):
+            return True
         m = re.search(r'\b(?:plural|conjugation|participle|past tense|past|gerund|diminutive|alternative form|alternative spelling|variant)\s+(?:of|for)\s+(?:a\s+|an\s+|the\s+)?([a-zA-Z\-]+)', defn, re.I)
         if m:
             after_target = defn[m.end(1):].lstrip()
