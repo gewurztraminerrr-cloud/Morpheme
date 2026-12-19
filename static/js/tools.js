@@ -12994,6 +12994,14 @@ window.showWordDefinitionPopup = async function (word, event) {
             return;
         }
     }
+    if (window._gameDefCache && window._gameDefCache.has(cleanWord)) {
+        const gCached = window._gameDefCache.get(cleanWord);
+        if (gCached && Array.isArray(gCached.lists) && gCached.division_info) {
+            window._wordDefCache.set(cleanWord, gCached);
+            renderDefData(gCached);
+            return;
+        }
+    }
 
     if (contentEl) contentEl.innerHTML = '<span style="opacity: 0.6;">Loading definition...</span>';
 

@@ -1213,7 +1213,7 @@ def lookup_web_search_definition(word_upper):
             import urllib.request, re, html
             p_url = f'https://phrontistery.info/{word[0]}.html'
             req = urllib.request.Request(p_url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
-            with urllib.request.urlopen(req, timeout=3.0) as r:
+            with urllib.request.urlopen(req, timeout=1.5) as r:
                 p_html = r.read().decode('utf-8', errors='ignore')
                 m = re.search(r'<tr><td>\s*' + re.escape(word) + r'\s*<td>([^\r\n<]+)', p_html, re.I)
                 if m:
@@ -1251,13 +1251,13 @@ def lookup_web_search_definition(word_upper):
     fallback_regex_def = None
     try:
         import urllib.request, urllib.parse, re, html
-        queries = [f'define {word}', f'\"{word}\" definition', f'{word} dictionary meaning']
+        queries = [f'define {word}']
         for q in queries:
             url = 'https://lite.duckduckgo.com/lite/'
             data = urllib.parse.urlencode({'q': q}).encode()
             req = urllib.request.Request(url, data=data, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
             try:
-                with urllib.request.urlopen(req, timeout=3.0) as r:
+                with urllib.request.urlopen(req, timeout=1.5) as r:
                     content = r.read().decode('utf-8', errors='ignore')
                     rows = re.findall(r'<td[^>]*>(.*?)</td>', content, re.DOTALL)
                     for raw in rows:
@@ -10405,125 +10405,130 @@ def clean_def_text(def_text):
     return def_text.strip(), pos
 
 def lookup_raw_definition_online(word_upper):
-    # 1. Wiktionary API Primary (Authoritative, Fast & Resolves Case Pointers)
-    try:
-        import urllib.request, urllib.parse, json, re, html
-        def _fetch_wiktionary_term(term):
-            url = f"https://en.wiktionary.org/api/rest_v1/page/definition/{urllib.parse.quote(term)}"
-            req = urllib.request.Request(
-                url, 
-                headers={'User-Agent': 'MorphemeApp/1.0 (jeff@morpheme.games) Python-urllib'}
-            )
-            with urllib.request.urlopen(req, timeout=1.5) as response:
-                api_data = json.loads(response.read().decode('utf-8'))
-                if isinstance(api_data, dict):
-                    entries = api_data.get("en")
-                    if not entries:
-                        # Fallback for loanwords indexed under source language with English glosses (e.g. hantu)
-                        for lang_code, lang_items in api_data.items():
-                            if isinstance(lang_items, list) and lang_items:
-                                entries = lang_items
-                                break
-                    if entries:
-                        def_parts = []
-                        for item in entries:
-                            part_of_speech = item.get("partOfSpeech", "")
-                            if part_of_speech.lower() == 'proper noun':
-                                continue
-                            for d in item.get("definitions", []):
-                                text = d.get("definition", "")
-                                text = re.sub(r"<[^>]+>", "", text)
-                                text = re.sub(r"\s+", " ", text).strip()
-                                text = html.unescape(text)
-                                if text:
-                                    if _AW_DISALLOWED_PROPER_NOUN_REGEX.search(text):
-                                        continue
-                                    if part_of_speech.lower() == 'noun':
-                                        def_parts.append(text)
-                                    else:
-                                        def_parts.append(f"({part_of_speech}) {text}")
-                        if def_parts:
-                            return "; ".join(def_parts)
+    import concurrent.futures
+    import urllib.request, urllib.parse, json, re, html
+
+    def _fetch_wiktionary():
+        try:
+            def _fetch_wiktionary_term(term):
+                url = f"https://en.wiktionary.org/api/rest_v1/page/definition/{urllib.parse.quote(term)}"
+                req = urllib.request.Request(
+                    url,
+                    headers={'User-Agent': 'MorphemeApp/1.0 (jeff@morpheme.games) Python-urllib'}
+                )
+                with urllib.request.urlopen(req, timeout=1.2) as response:
+                    api_data = json.loads(response.read().decode('utf-8'))
+                    if isinstance(api_data, dict):
+                        entries = api_data.get("en")
+                        if not entries:
+                            for lang_code, lang_items in api_data.items():
+                                if isinstance(lang_items, list) and lang_items:
+                                    entries = lang_items
+                                    break
+                        if entries:
+                            def_parts = []
+                            for item in entries:
+                                part_of_speech = item.get("partOfSpeech", "")
+                                if part_of_speech.lower() == 'proper noun':
+                                    continue
+                                for d in item.get("definitions", []):
+                                    text = d.get("definition", "")
+                                    text = re.sub(r"<[^>]+>", "", text)
+                                    text = re.sub(r"\s+", " ", text).strip()
+                                    text = html.unescape(text)
+                                    if text:
+                                        if _AW_DISALLOWED_PROPER_NOUN_REGEX.search(text):
+                                            continue
+                                        if part_of_speech.lower() == 'noun':
+                                            def_parts.append(text)
+                                        else:
+                                            def_parts.append(f"({part_of_speech}) {text}")
+                            if def_parts:
+                                return "; ".join(def_parts)
+                return None
+
+            result = _fetch_wiktionary_term(word_upper.lower())
+            if result:
+                m_case = re.search(r'alternative\s+(?:letter-case\s+)?(?:form|spelling)\s+of\s+([a-zA-Z\-]+)', result, re.IGNORECASE)
+                if m_case:
+                    target_word = m_case.group(1).strip()
+                    target_def = _fetch_wiktionary_term(target_word)
+                    if not target_def and target_word.lower() != target_word:
+                        target_def = _fetch_wiktionary_term(target_word.capitalize())
+                    if target_def and not re.search(r'alternative\s+(?:letter-case\s+)?(?:form|spelling)\s+of\b', target_def, re.IGNORECASE):
+                        result = target_def
+            return result
+        except Exception:
             return None
 
-        result = _fetch_wiktionary_term(word_upper.lower())
-        if not result and word_upper.lower() != word_upper.capitalize():
-            cap_res = _fetch_wiktionary_term(word_upper.capitalize())
-            if cap_res and not _AW_DISALLOWED_PROPER_NOUN_REGEX.search(cap_res):
-                result = cap_res
+    def _fetch_freedict():
+        try:
+            url = f"https://api.dictionaryapi.dev/api/v2/entries/en/{word_upper.lower()}"
+            req = urllib.request.Request(
+                url,
+                headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
+            )
+            with urllib.request.urlopen(req, timeout=0.8) as response:
+                api_data = json.loads(response.read().decode('utf-8'))
+                if isinstance(api_data, list) and len(api_data) > 0:
+                    meanings = api_data[0].get('meanings', [])
+                    def_parts = []
+                    for m in meanings:
+                        part_of_speech = m.get('partOfSpeech', '')
+                        defs = m.get('definitions', [])
+                        if defs:
+                            first_def = defs[0].get('definition', '')
+                            if first_def:
+                                if part_of_speech.lower() == 'noun':
+                                    def_parts.append(first_def)
+                                else:
+                                    def_parts.append(f"({part_of_speech}) {first_def}")
+                    if def_parts:
+                        return "; ".join(def_parts)
+        except Exception:
+            pass
+        return None
 
-        # If definition is a trivial letter-case pointer (e.g. "Alternative letter-case form of Malayophobia"),
-        # resolve it immediately to the target's elaborate definition!
-        if result:
-            m_case = re.search(r'alternative\s+(?:letter-case\s+)?(?:form|spelling)\s+of\s+([a-zA-Z\-]+)', result, re.IGNORECASE)
-            if m_case:
-                target_word = m_case.group(1).strip()
-                target_def = _fetch_wiktionary_term(target_word)
-                if not target_def and target_word.lower() != target_word:
-                    target_def = _fetch_wiktionary_term(target_word.capitalize())
-                if target_def and not re.search(r'alternative\s+(?:letter-case\s+)?(?:form|spelling)\s+of\b', target_def, re.IGNORECASE):
-                    result = target_def
+    def _fetch_datamuse():
+        try:
+            url = f"https://api.datamuse.com/words?sp={word_upper.lower()}&md=d"
+            req = urllib.request.Request(url, headers={'User-Agent': 'MorphemeApp/1.0'})
+            with urllib.request.urlopen(req, timeout=1.0) as response:
+                api_data = json.loads(response.read().decode('utf-8'))
+                if isinstance(api_data, list):
+                    for item in api_data:
+                        if item.get('word', '').lower() == word_upper.lower() and 'defs' in item:
+                            def_parts = []
+                            for d_str in item['defs']:
+                                parts = d_str.split('\t', 1)
+                                if len(parts) == 2:
+                                    pos_code, def_text = parts
+                                    def_text = def_text.strip().rstrip('.')
+                                    if pos_code == 'n': def_parts.append(def_text)
+                                    elif pos_code == 'v': def_parts.append(f"(verb) {def_text}")
+                                    elif pos_code == 'adj': def_parts.append(f"(adjective) {def_text}")
+                                    elif pos_code == 'adv': def_parts.append(f"(adverb) {def_text}")
+                                    else: def_parts.append(def_text)
+                            if def_parts:
+                                return "; ".join(def_parts)
+        except Exception:
+            pass
+        return None
 
-        if result:
-            return result
-    except Exception as e:
-        pass
+    # Run Wiktionary, Free Dictionary, and Datamuse in parallel for fast resolution
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
+        fut_wiki = executor.submit(_fetch_wiktionary)
+        fut_free = executor.submit(_fetch_freedict)
+        fut_dm = executor.submit(_fetch_datamuse)
+        for fut in (fut_wiki, fut_free, fut_dm):
+            try:
+                res = fut.result(timeout=1.6)
+                if res:
+                    return res
+            except Exception:
+                pass
 
-    # 2. Free Dictionary API Fallback
-    try:
-        import urllib.request, json
-        url = f"https://api.dictionaryapi.dev/api/v2/entries/en/{word_upper.lower()}"
-        req = urllib.request.Request(
-            url, 
-            headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
-        )
-        with urllib.request.urlopen(req, timeout=0.6) as response:
-            api_data = json.loads(response.read().decode('utf-8'))
-            if isinstance(api_data, list) and len(api_data) > 0:
-                meanings = api_data[0].get('meanings', [])
-                def_parts = []
-                for m in meanings:
-                    part_of_speech = m.get('partOfSpeech', '')
-                    defs = m.get('definitions', [])
-                    if defs:
-                        first_def = defs[0].get('definition', '')
-                        if first_def:
-                            if part_of_speech.lower() == 'noun':
-                                def_parts.append(first_def)
-                            else:
-                                def_parts.append(f"({part_of_speech}) {first_def}")
-                if def_parts:
-                    return "; ".join(def_parts)
-    except Exception as e:
-        pass
-
-    # 3. Datamuse API Fallback
-    try:
-        import urllib.request, json
-        url = f"https://api.datamuse.com/words?sp={word_upper.lower()}&md=d"
-        req = urllib.request.Request(url, headers={'User-Agent': 'MorphemeApp/1.0'})
-        with urllib.request.urlopen(req, timeout=1.2) as response:
-            api_data = json.loads(response.read().decode('utf-8'))
-            if isinstance(api_data, list):
-                for item in api_data:
-                    if item.get('word', '').lower() == word_upper.lower() and 'defs' in item:
-                        def_parts = []
-                        for d_str in item['defs']:
-                            parts = d_str.split('\t', 1)
-                            if len(parts) == 2:
-                                pos_code, def_text = parts
-                                def_text = def_text.strip().rstrip('.')
-                                if pos_code == 'n': def_parts.append(def_text)
-                                elif pos_code == 'v': def_parts.append(f"(verb) {def_text}")
-                                elif pos_code == 'adj': def_parts.append(f"(adjective) {def_text}")
-                                elif pos_code == 'adv': def_parts.append(f"(adverb) {def_text}")
-                                else: def_parts.append(def_text)
-                        if def_parts:
-                            return "; ".join(def_parts)
-    except Exception:
-        pass
-
-    # 4. Web Search Dictionary Fallback (Wordnik Century/Webster, Merriam-Webster, OED, Wiktionary Search)
+    # 4. Web Search / Gemini AI Fallback
     try:
         web_def = lookup_web_search_definition(word_upper)
         if web_def:
