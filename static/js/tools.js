@@ -6615,7 +6615,7 @@ function renderNextWordsPage() {
                     <span class="clickable-word-link" onclick="window.lookupWord('${word}', event)">${word}</span>
                     <span style="display: flex; align-items: center; gap: 8px;">
                         ${date ? `<span class="new-word-date">${date}</span>` : ''}
-                        ${(isMod && currentWordsType === 'new_added') ? `<button onclick="removeAddedWordFromTools('${word}')" style="background:none; border:none; color:#f43f5e; cursor:pointer; font-weight:bold; padding:0 5px;" title="Remove">&times;</button>` : ''}
+                        ${(isMod && currentWordsType === 'new_added') ? `<button onclick="removeAddedWordFromTools('${word}', this)" style="background:none; border:none; color:#f43f5e; cursor:pointer; font-weight:bold; padding:0 5px;" title="Remove">&times;</button>` : ''}
                     </span>
                 </div>
             `;
@@ -6625,7 +6625,7 @@ function renderNextWordsPage() {
         html = nextPageWords.map(w => `
             <div class="list-item added-word" style="display: flex; justify-content: space-between; align-items: center;">
                 <span class="clickable-word-link" onclick="window.lookupWord('${w}', event)">${w}</span>
-                ${isMod ? `<button onclick="removeAddedWordFromTools('${w}')" style="background:none; border:none; color:#f43f5e; cursor:pointer; font-weight:bold; padding:0 5px;" title="Remove">&times;</button>` : ''}
+                ${isMod ? `<button onclick="removeAddedWordFromTools('${w}', this)" style="background:none; border:none; color:#f43f5e; cursor:pointer; font-weight:bold; padding:0 5px;" title="Remove">&times;</button>` : ''}
             </div>
         `).join('');
     } else {
@@ -7796,21 +7796,78 @@ function initCustomScrollbar() {
 
 
 
-window.removeAddedWordFromTools = async function(word) {
+window.removeAddedWordFromTools = async function(word, btnEl) {
+    const targetUpper = String(word || '').trim().toUpperCase();
+    if (!targetUpper) return;
+
+    // Optimistically remove the row from the DOM immediately so the user sees instant feedback
+    const rowEl = (btnEl && typeof btnEl.closest === 'function') ? btnEl.closest('.list-item') : null;
+    const parentEl = rowEl ? rowEl.parentNode : null;
+    const nextSibling = rowEl ? rowEl.nextSibling : null;
+    const prevList = Array.isArray(currentWordsList) ? currentWordsList.slice() : null;
+    const prevRenderedCount = currentWordsRenderedCount;
+
+    if (rowEl && parentEl) {
+        rowEl.remove();
+        if (currentWordsRenderedCount > 0) currentWordsRenderedCount--;
+    }
+
+    if (Array.isArray(currentWordsList)) {
+        currentWordsList = currentWordsList.filter(item => {
+            const w = (typeof item === 'object' && item !== null) ? item.word : item;
+            return String(w || '').trim().toUpperCase() !== targetUpper;
+        });
+        const countEl = document.getElementById('main-list-count');
+        if (countEl) {
+            countEl.textContent = `(${currentWordsList.length.toLocaleString()})`;
+        }
+        const scrollArea = document.getElementById('main-list-results');
+        if (scrollArea && currentWordsList.length === 0) {
+            scrollArea.innerHTML = '<div style="padding:20px; opacity:0.6; text-align:center;">No words found matching these filters.</div>';
+        }
+    }
+
+    // Invalidate cached lists & combo cache so subsequent views stay in sync
+    if (window._cachedFullWordLists) {
+        Object.keys(window._cachedFullWordLists).forEach(k => {
+            if (k.startsWith('added') || k.startsWith('new_added') || k.startsWith('all_new') || k.startsWith('all_words') || k.startsWith('all_likelihood')) {
+                delete window._cachedFullWordLists[k];
+            }
+        });
+    }
+    if (window._comboClientCache) window._comboClientCache.clear();
+
     try {
         const response = await fetch('/api/mods/added_words/remove', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ word: word.toUpperCase() })
+            body: JSON.stringify({ word: targetUpper })
         });
         const data = await response.json();
-        if (data.success) {
-            fetchListsData(); // Refresh
-        } else {
+        if (!data.success) {
+            // Restore row on server rejection
+            if (rowEl && parentEl) {
+                parentEl.insertBefore(rowEl, nextSibling);
+            }
+            if (prevList) {
+                currentWordsList = prevList;
+                currentWordsRenderedCount = prevRenderedCount;
+                const countEl = document.getElementById('main-list-count');
+                if (countEl) countEl.textContent = `(${currentWordsList.length.toLocaleString()})`;
+            }
             alert(data.error || "Failed to remove word.");
         }
     } catch (err) {
         console.error("Error removing word:", err);
+        if (rowEl && parentEl) {
+            parentEl.insertBefore(rowEl, nextSibling);
+        }
+        if (prevList) {
+            currentWordsList = prevList;
+            currentWordsRenderedCount = prevRenderedCount;
+            const countEl = document.getElementById('main-list-count');
+            if (countEl) countEl.textContent = `(${currentWordsList.length.toLocaleString()})`;
+        }
     }
 };
 
