@@ -1091,7 +1091,7 @@ def lookup_ai_definition(word_upper, candidate_snippets=None):
         "generationConfig": {"temperature": 0.1, "maxOutputTokens": 180}
     }).encode('utf-8')
 
-    for model_name in ("gemini-2.0-flash", "gemini-1.5-flash"):
+    for model_name in ("gemini-3.5-flash-lite", "gemini-3.8-flash"):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
         try:
             req = urllib.request.Request(url, data=payload, headers={'Content-Type': 'application/json'})
@@ -1121,7 +1121,7 @@ def lookup_ai_definition(word_upper, candidate_snippets=None):
                 text = text[:397].rstrip() + '...'
             return text
         except urllib.error.HTTPError as he:
-            if he.code == 404:
+            if he.code in (404, 429, 500, 502, 503, 504):
                 continue
             print(f"[AIDefinition] HTTP {he.code} for {word_clean} ({model_name})")
             break
