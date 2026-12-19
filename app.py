@@ -1055,6 +1055,8 @@ _AW_DISALLOWED_CHECK_CACHE = {}
 
 def lookup_ai_definition(word_upper, candidate_snippets=None):
     """Uses Gemini AI (when GEMINI_API_KEY is configured) to evaluate web snippets or provide a genuine lexicographical definition."""
+    import urllib.request
+    import urllib.error
     api_key = os.environ.get('GEMINI_API_KEY')
     if not api_key:
         return None
