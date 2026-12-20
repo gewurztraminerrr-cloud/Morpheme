@@ -15859,18 +15859,24 @@ def tools_words_good_at():
                 'total_pages': 0
             })
         
-        # Look up user in db
-        user_row = conn.execute("SELECT id, username, country_flag FROM users WHERE username = ? COLLATE NOCASE", (target_username,)).fetchone()
-        if not user_row:
-            conn.close()
-            return jsonify({
-                'success': False,
-                'error': f"Player '{target_username}' not found or has no recorded games."
-            }), 404
-            
-        user_id = user_row['id']
-        canonical_username = user_row['username']
-        country_flag = user_row['country_flag'] or ''
+        is_all_players = (target_username.lower() == 'all')
+        if is_all_players:
+            user_id = None
+            canonical_username = 'All'
+            country_flag = ''
+        else:
+            # Look up user in db
+            user_row = conn.execute("SELECT id, username, country_flag FROM users WHERE username = ? COLLATE NOCASE", (target_username,)).fetchone()
+            if not user_row:
+                conn.close()
+                return jsonify({
+                    'success': False,
+                    'error': f"Player '{target_username}' not found or has no recorded games."
+                }), 404
+                
+            user_id = user_row['id']
+            canonical_username = user_row['username']
+            country_flag = user_row['country_flag'] or ''
         
         # Filters and sorting
         search_filter = (request.args.get('search') or '').strip().upper()
@@ -15890,8 +15896,16 @@ def tools_words_good_at():
         page = max(1, int(request.args.get('page', 1)))
         limit = min(200, max(10, int(request.args.get('limit', 100))))
         
-        query_parts = ["SELECT uwt.word, uwt.find_count, uwt.last_found_at FROM user_word_tallies uwt WHERE uwt.user_id = ?"]
-        params = [user_id]
+        if is_all_players:
+            query_parts = [
+                "SELECT uwt.word, SUM(uwt.find_count) AS find_count, MAX(uwt.last_found_at) AS last_found_at "
+                "FROM user_word_tallies uwt JOIN users u ON uwt.user_id = u.id "
+                "WHERE u.username NOT LIKE 'Guest_%'"
+            ]
+            params = []
+        else:
+            query_parts = ["SELECT uwt.word, uwt.find_count, uwt.last_found_at FROM user_word_tallies uwt WHERE uwt.user_id = ?"]
+            params = [user_id]
         
         if search_filter:
             query_parts.append("AND uwt.word LIKE ?")
@@ -15915,13 +15929,26 @@ def tools_words_good_at():
                 except ValueError:
                     pass
         
-        # Get overall totals for user
-        total_unique_row = conn.execute("SELECT COUNT(*), SUM(find_count) FROM user_word_tallies WHERE user_id = ?", (user_id,)).fetchone()
+        # Get overall totals for user (or all players)
+        if is_all_players:
+            total_unique_row = conn.execute(
+                "SELECT COUNT(DISTINCT uwt.word), COALESCE(SUM(uwt.find_count), 0) "
+                "FROM user_word_tallies uwt JOIN users u ON uwt.user_id = u.id "
+                "WHERE u.username NOT LIKE 'Guest_%'"
+            ).fetchone()
+        else:
+            total_unique_row = conn.execute("SELECT COUNT(*), SUM(find_count) FROM user_word_tallies WHERE user_id = ?", (user_id,)).fetchone()
         total_unique = (total_unique_row[0] or 0) if total_unique_row else 0
         total_finds = (total_unique_row[1] or 0) if total_unique_row else 0
 
         if sort_by == 'never_found':
-            found_rows = conn.execute("SELECT word FROM user_word_tallies WHERE user_id = ?", (user_id,)).fetchall()
+            if is_all_players:
+                found_rows = conn.execute(
+                    "SELECT DISTINCT uwt.word FROM user_word_tallies uwt JOIN users u ON uwt.user_id = u.id "
+                    "WHERE u.username NOT LIKE 'Guest_%'"
+                ).fetchall()
+            else:
+                found_rows = conn.execute("SELECT word FROM user_word_tallies WHERE user_id = ?", (user_id,)).fetchall()
             found_set = {str(r['word']).strip().upper() for r in found_rows if r['word']}
             top_players_rows = conn.execute("""
                 SELECT u.username, u.country_flag, COUNT(uwt.id) as word_count, SUM(uwt.find_count) as total_finds
@@ -16023,11 +16050,14 @@ def tools_words_good_at():
                 'top_players': top_players
             })
         
+        if is_all_players:
+            query_parts.append("GROUP BY uwt.word")
+
         # Sorting
         if sort_by == 'recent':
-            query_parts.append("ORDER BY uwt.last_found_at DESC")
+            query_parts.append("ORDER BY last_found_at DESC" if is_all_players else "ORDER BY uwt.last_found_at DESC")
         else: # 'count' (Most Found)
-            query_parts.append("ORDER BY uwt.find_count DESC, LENGTH(uwt.word) DESC")
+            query_parts.append("ORDER BY find_count DESC, LENGTH(uwt.word) DESC" if is_all_players else "ORDER BY uwt.find_count DESC, LENGTH(uwt.word) DESC")
             
         offset = (page - 1) * limit
         need_python_filter = (target_division is not None) or (wordlist_filter in ('NWL', 'CSW', 'CSW_ONLY', 'CSW ONLY', 'AW'))
