@@ -1258,6 +1258,7 @@ async function fetchAndRenderRooms(gameType, timeLimit, boardDimensions, allowAu
         const currentUser = window.currentUser || '';
         const currentUserId = window.currentUserId ? String(window.currentUserId) : '';
         const savedRoomId = localStorage.getItem('last_joined_room') || '';
+        const isCurrentUserGuest = !currentUser || currentUser.startsWith('Guest_') || Boolean(window.currentUserIsGuest);
 
         rooms.forEach(room => {
             const rId = String(room.room_id || '');
@@ -1267,8 +1268,9 @@ async function fetchAndRenderRooms(gameType, timeLimit, boardDimensions, allowAu
             const roomMax = Number(room.max_rating) || 9999;
             const hasLimits = roomMin > 0 || roomMax < 9999;
             const userRating = getUserConfigRating(room.game_type, room.board_dimensions, room.time_limit);
-            const isCurrentUserGuest = !currentUser || currentUser.startsWith('Guest_') || Boolean(window.currentUserIsGuest);
             const isRatingOutOfRange = hasLimits && (userRating < roomMin || userRating > roomMax || isCurrentUserGuest);
+            const rGameLower = String(room.game_type || gameType || '').toLowerCase();
+            const isGuestRestrictedMode = isCurrentUserGuest && (rGameLower === 'fcfs' || rGameLower === 'split_points');
 
             // Check if current user is an active player inside this room
             const isUserInRoom = (room.players && Array.isArray(room.players) && room.players.some(p => {
@@ -1288,8 +1290,8 @@ async function fetchAndRenderRooms(gameType, timeLimit, boardDimensions, allowAu
                 }
                 room._isOpen = true; // User's active room is ALWAYS accessible and open to them
             } else {
-                // Open Room: within rating limits AND less than 8 players
-                room._isOpen = !isRatingOutOfRange && !isFull;
+                // Open Room: within rating limits, less than 8 players, and allowed for Guests
+                room._isOpen = !isRatingOutOfRange && !isFull && !isGuestRestrictedMode;
             }
         });
 
@@ -1320,7 +1322,10 @@ async function fetchAndRenderRooms(gameType, timeLimit, boardDimensions, allowAu
 
         if (filteredRooms.length === 0) {
             if (roomsContainer) {
-                if (activeTab === 'open' && rooms.length > 0) {
+                const gLower = String(gameType || '').toLowerCase();
+                if (activeTab === 'open' && isCurrentUserGuest && (gLower === 'fcfs' || gLower === 'split_points')) {
+                    roomsContainer.innerHTML = `<p class="placeholder" style="padding: 16px; text-align: center; font-size: 0.95rem;">Guests are not allowed to play in First Come First Serve and Split Points rooms. You can watch users play by pressing "Closed Rooms" and then "Spectate", however! If you want to play as a Guest, select a room under ACCUMULATIVE or SUBANAGRAMS.</p>`;
+                } else if (activeTab === 'open' && rooms.length > 0) {
                     roomsContainer.innerHTML = `<p class="placeholder" style="padding: 16px; text-align: center; font-size: 0.95rem;">No open rooms currently match your rating.<br><span style="color: #38bdf8; cursor: pointer; text-decoration: underline; font-weight: 700; display: inline-block; margin-top: 8px;" onclick="window.setRoomFilterTab('closed')">View ${rooms.length} Closed / Rated Room(s)</span></p>`;
                 } else {
                     const emptyMsg = (activeTab === 'open')

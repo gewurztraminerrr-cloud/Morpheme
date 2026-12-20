@@ -8018,8 +8018,10 @@ def create_room():
         except (TypeError, ValueError):
             max_rating = 9999
         
-        # Guest Restriction: Guests cannot create custom/limited rooms
+        # Guest Restriction: Guests cannot create Split Points / FCFS rooms or rooms with rating limits
         if session.get('is_guest', False):
+            if str(game_type).lower().replace('solo_', '') in ('fcfs', 'split_points'):
+                return jsonify({'error': 'Guests are not allowed to play in First Come First Serve and Split Points rooms.'}), 403
             if min_rating > 0 or max_rating < 9999:
                 return jsonify({'error': 'RANK_REJECT: Guest users are not allowed to create rooms with rating limits. Please register to unlock this feature.'}), 403
         
@@ -8197,11 +8199,6 @@ def join_room(room_id):
         finally:
             conn.close()
         
-    # Ensure user is not in any other room
-    cleanup_user_rooms(session['user_id'], exclude_room_id=room_id)
-    if hasattr(room, 'left_users') and str(user_id) in room.left_users:
-        del room.left_users[str(user_id)]
-
     # Check for spectator request
     data = request.get_json() or {}
     # Unlimited players for Accumulative/Solo/Subanagrams, and force player mode
@@ -8210,6 +8207,15 @@ def join_room(room_id):
         as_spectator = False
     else:
         as_spectator = data.get('as_spectator', False)
+
+    # Guest Restriction: Guests cannot play in Split Points or First Come First Serve rooms (spectating allowed)
+    if session.get('is_guest', False) and not as_spectator and game_type_base in ('fcfs', 'split_points'):
+        return jsonify({'error': 'Guests are not allowed to play in First Come First Serve and Split Points rooms. You can watch users play by pressing "Closed Rooms" and then "Spectate", or play in ACCUMULATIVE or SUBANAGRAMS.'}), 403
+
+    # Ensure user is not in any other room
+    cleanup_user_rooms(session['user_id'], exclude_room_id=room_id)
+    if hasattr(room, 'left_users') and str(user_id) in room.left_users:
+        del room.left_users[str(user_id)]
 
     if as_spectator:
         room.add_spectator(user_id, session['username'], rating)
