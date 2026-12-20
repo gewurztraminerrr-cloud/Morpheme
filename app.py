@@ -16731,26 +16731,37 @@ def tools_word_chart_lookup():
 def tools_random_words():
     try:
         word_validator.ensure_csw_loaded()
+        import tally_divisions as td
+        stats = td.get_word_stats()
+        found_set = {str(k).upper() for k, v in (stats or {}).items() if v and v >= 1}
+
         dict_type = request.args.get('dictionary', 'ALL')
         dict_data = load_tools_dictionary(dict_type)
         dict_words = dict_data['words'] if dict_data else []
+        found_dict_words = [w for w in dict_words if w.upper() in found_set]
+
         words_by_len = {}
-        for w in dict_words:
+        for w in found_dict_words:
             l = len(w)
             if l not in words_by_len:
                 words_by_len[l] = []
             words_by_len[l].append(w)
 
         sampled = []
+        used = set()
         for length in [5, 6, 7, 8, 9, 10]:
-            source_set = words_by_len.get(length, [])
+            source_set = [w for w in words_by_len.get(length, []) if w not in used]
             if source_set:
-                sampled.append(random.choice(source_set))
-            elif dict_words:
-                sampled.append(random.choice(dict_words))
+                pick = random.choice(source_set)
+                sampled.append(pick)
+                used.add(pick)
             else:
-                fallbacks = {5: 'KUDZU', 6: 'BURANS', 7: 'PLEROMA', 8: 'PRONOTUM', 9: 'MANGETOUT', 10: 'OVERSTATES'}
-                sampled.append(fallbacks.get(length, 'MORPHEME'))
+                remaining = [w for w in found_dict_words if w not in used]
+                if remaining:
+                    pick = random.choice(remaining)
+                    sampled.append(pick)
+                    used.add(pick)
+
         return jsonify({'words': sampled})
     except Exception as e:
         import traceback
