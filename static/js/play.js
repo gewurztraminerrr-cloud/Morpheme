@@ -3021,10 +3021,13 @@ async function _doUpdateGameState(incomingState = null) {
             const maxRating = Number(state.max_rating) || 9999;
             const hasLimits = (minRating > 0 || maxRating < 9999);
             const isWithinLimits = !hasLimits || (myRating >= minRating && myRating <= maxRating);
+            const isSpecGuest = !currentUsername || String(currentUsername).startsWith('Guest_') || Boolean(window.currentUserIsGuest);
+            const specGameType = String(state.game_type || '').toLowerCase();
+            const isGuestRestrictedRoom = isSpecGuest && (specGameType === 'fcfs' || specGameType === 'split_points');
 
             // Render Content
             if (spectatorPanel) {
-                if (isWithinLimits) {
+                if (isWithinLimits && !isGuestRestrictedRoom) {
                     const slotOpen = playerCount < maxPlayers;
                     spectatorPanel.innerHTML = `
                         <div class="spectator-title">SPECTATING</div>
