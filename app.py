@@ -5998,8 +5998,8 @@ def send_signup_verification():
         return jsonify({'error': 'Flag selection is required'}), 400
         
     import re
-    if not re.match(r'^[a-zA-Z0-9_]{1,16}$', username):
-        return jsonify({'error': 'A maximum of 16 characters are allowed for a username (letters, numbers, underscores only)'}), 400
+    if not re.match(r'^[a-zA-Z0-9_]{4,16}$', username):
+        return jsonify({'error': 'Username must be 4 to 16 characters (letters, numbers, underscores only)'}), 400
         
     try:
         conn = sqlite3.connect(DB_PATH, timeout=30)
@@ -6054,8 +6054,8 @@ def register():
 
     # Username validation
     import re
-    if not isinstance(username, str) or not re.match(r'^[a-zA-Z0-9_]{1,16}$', username):
-        return jsonify({'error': 'A maximum of 16 characters are allowed for a username (letters, numbers, underscores only)'}), 400
+    if not isinstance(username, str) or not re.match(r'^[a-zA-Z0-9_]{4,16}$', username):
+        return jsonify({'error': 'Username must be 4 to 16 characters (letters, numbers, underscores only)'}), 400
 
     if username.lower().startswith('guest_'):
         return jsonify({'error': 'Usernames starting with "Guest_" are reserved for guest accounts. Please choose another username.'}), 400

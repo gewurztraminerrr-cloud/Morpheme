@@ -2955,9 +2955,9 @@ async function handleSignUp() {
         return;
     }
 
-    if (username.length > 16) {
-        if (usernameErrorEl) usernameErrorEl.textContent = 'A maximum of 16 characters are allowed for a username';
-        else errorEl.textContent = 'A maximum of 16 characters are allowed for a username';
+    if (username.length < 4 || username.length > 16) {
+        if (usernameErrorEl) usernameErrorEl.textContent = 'Username must be 4 to 16 characters';
+        else errorEl.textContent = 'Username must be 4 to 16 characters';
         return;
     }
 
@@ -3556,9 +3556,9 @@ function setupAuth() {
                 else errorEl.textContent = 'Please enter a username first';
                 return;
             }
-            if (username.length > 16) {
-                if (usernameErrorEl) usernameErrorEl.textContent = 'A maximum of 16 characters are allowed for a username';
-                else errorEl.textContent = 'A maximum of 16 characters are allowed for a username';
+            if (username.length < 4 || username.length > 16) {
+                if (usernameErrorEl) usernameErrorEl.textContent = 'Username must be 4 to 16 characters';
+                else errorEl.textContent = 'Username must be 4 to 16 characters';
                 return;
             }
             if (!email) {

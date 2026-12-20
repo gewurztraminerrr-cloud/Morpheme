@@ -2607,7 +2607,7 @@
 
                 <form id="signup-form" class="auth-form">
                     <input type="text" id="signup-username" name="username"
-                        placeholder="Username (max 16 characters)" maxlength="16" required autocomplete="username" disabled
+                        placeholder="Username (4–16 characters)" minlength="4" maxlength="16" required autocomplete="username" disabled
                         oninput="this.value=this.value.replace(/[^a-zA-Z0-9_]/g,'').slice(0,16)">
                     <div id="signup-username-error" class="field-error-msg"></div>
                     
