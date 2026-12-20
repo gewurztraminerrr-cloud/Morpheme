@@ -10934,12 +10934,17 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
         width: 100% !important;
         color: var(--accent-color) !important;
     }
-    .definitions-panel #definition-content,
+    .definitions-panel #definition-content:not([style*="display: none"]),
     .definitions-panel .definition-text,
-    .definitions-panel #definition-content .placeholder {
+    .definitions-panel #definition-content:not([style*="display: none"]) .placeholder {
         text-align: left !important;
         display: block !important;
         width: 100% !important;
+    }
+    .definitions-panel.spectating-active #definition-header,
+    .definitions-panel.spectating-active #definition-content,
+    .definitions-panel.spectating-active #definition-actions {
+        display: none !important;
     }
 
 

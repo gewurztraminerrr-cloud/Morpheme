@@ -2982,14 +2982,17 @@ async function _doUpdateGameState(incomingState = null) {
 
             // Show winner announcement to spectators during intermission, otherwise show normal spectator panel
             const showWinnerAnnouncement = (state.state === 'intermission' && hasActualWinner);
+            const defPanel = document.querySelector('.definitions-panel');
 
             if (showWinnerAnnouncement) {
+                if (defPanel) defPanel.classList.remove('spectating-active');
                 if (defContent) defContent.style.display = '';
                 if (defHeader) defHeader.style.display = 'none';
                 if (spectatorPanel) spectatorPanel.style.display = 'none';
             } else {
-                if (defContent) defContent.style.display = 'none';
-                if (defHeader) defHeader.style.display = 'none';
+                if (defPanel) defPanel.classList.add('spectating-active');
+                if (defContent) defContent.style.setProperty('display', 'none', 'important');
+                if (defHeader) defHeader.style.setProperty('display', 'none', 'important');
                 if (spectatorPanel) spectatorPanel.style.display = 'flex';
             }
 
@@ -3091,6 +3094,8 @@ async function _doUpdateGameState(incomingState = null) {
         } else {
             // I am a player
             if (wordInputSection) wordInputSection.style.display = ''; // Restore flex/block
+            const defPanel = document.querySelector('.definitions-panel');
+            if (defPanel) defPanel.classList.remove('spectating-active');
             const specPanel = document.getElementById('spectator-status-panel');
             if (specPanel) specPanel.style.display = 'none';
             const defContent = document.getElementById('definition-content');
