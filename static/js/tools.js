@@ -1701,7 +1701,7 @@ function applyComboExplorerFilter() {
         if (respList) {
             respList.innerHTML = `
                 <div style="padding: 24px; text-align: center; color: #64748b; font-size: 0.85rem; font-style: italic;">
-                    Select an input word on the left to display its matching MP words.
+                    Select an input word <span class="combo-explorer-dir-desktop">on the left</span><span class="combo-explorer-dir-mobile">above</span> to display its matching MP words.
                 </div>`;
         }
         _comboExplorerMatches = [];
@@ -1787,7 +1787,7 @@ async function loadComboExplorerWords(preserveWord = null) {
         if (respList) {
             respList.innerHTML = `
                 <div style="padding: 24px; text-align: center; color: #64748b; font-size: 0.85rem; font-style: italic;">
-                    Select an input word on the left to display its matching MP words.
+                    Select an input word <span class="combo-explorer-dir-desktop">on the left</span><span class="combo-explorer-dir-mobile">above</span> to display its matching MP words.
                 </div>`;
         }
     }
@@ -1905,7 +1905,7 @@ async function loadComboExplorerWords(preserveWord = null) {
         if (respList) {
             respList.innerHTML = `
                 <div style="padding: 24px; text-align: center; color: #64748b; font-size: 0.85rem; font-style: italic;">
-                    Select an input word on the left to display its matching MP words.
+                    Select an input word <span class="combo-explorer-dir-desktop">on the left</span><span class="combo-explorer-dir-mobile">above</span> to display its matching MP words.
                 </div>`;
         }
     }
@@ -2058,7 +2058,7 @@ function renderComboExplorerMatches() {
     if (!_comboExplorerDisplayMatches || _comboExplorerDisplayMatches.length === 0) {
         listEl.innerHTML = `
             <div style="padding: 24px; text-align: center; color: #64748b; font-size: 0.85rem;">
-                ${_comboExplorerSelectedWord ? `No non-plural, non-inflection${dirPhrase}${diffPhrase} ${mpLabel} words found for <span class="clickable-word-link combo-explorer-title-word" onclick="window.lookupWord('${_comboExplorerSelectedWord}', event)" title="Click to view definition">${_comboExplorerSelectedWord}</span>.` : 'Select an input word on the left to display its matching MP words.'}
+                ${_comboExplorerSelectedWord ? `No non-plural, non-inflection${dirPhrase}${diffPhrase} ${mpLabel} words found for <span class="clickable-word-link combo-explorer-title-word" onclick="window.lookupWord('${_comboExplorerSelectedWord}', event)" title="Click to view definition">${_comboExplorerSelectedWord}</span>.` : 'Select an input word <span class="combo-explorer-dir-desktop">on the left</span><span class="combo-explorer-dir-mobile">above</span> to display its matching MP words.'}
             </div>`;
         if (countBadge) countBadge.textContent = '0';
         if (typeof listEl._updateCustomScrollbar === 'function') {

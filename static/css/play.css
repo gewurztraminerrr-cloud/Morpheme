@@ -17006,6 +17006,19 @@ body[class*="theme-light-"] #page-tools #tool-new-users .history-table td,
     display: inline;
 }
 
+.combo-explorer-dir-desktop {
+    display: inline;
+}
+.combo-explorer-dir-mobile {
+    display: none;
+}
+@media (max-width: 900px) {
+    .combo-explorer-dir-desktop { display: none; }
+    .combo-explorer-dir-mobile { display: inline; }
+}
+body.is-mobile .combo-explorer-dir-desktop { display: none; }
+body.is-mobile .combo-explorer-dir-mobile { display: inline; }
+
 #page-tools #tool-good-at .good-at-user-input-wrap {
     position: relative;
     display: flex;
