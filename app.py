@@ -15297,8 +15297,8 @@ def tools_reverse_dictionary():
         length_filter = data.get('length') or data.get('len')
     else:
         query = request.args.get('query', '') or request.args.get('q', '')
-        mode = request.args.get('mode', 'similar')
-        dict_name = request.args.get('dictionary', 'all') or request.args.get('dict', 'all')
+        mode = request.args.get('mode') or 'similar'
+        dict_name = request.args.get('dictionary') or request.args.get('dict') or 'all'
         length_filter = request.args.get('length') or request.args.get('len')
 
     query = (query or '').strip()
