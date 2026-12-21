@@ -15390,6 +15390,8 @@ def tools_reverse_dictionary():
         in_csw = word in csw_set or word in long_set or word in csw_dict_set
         in_aw = word in aw_set
 
+        if not (in_nwl or in_csw or in_aw):
+            continue
         if dict_filter == 'NWL' and not in_nwl:
             continue
         if dict_filter == 'CSW' and not in_csw:
