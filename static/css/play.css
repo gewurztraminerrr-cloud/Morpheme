@@ -21009,13 +21009,13 @@ body.is-mobile #page-settings #synesthesia-letters-grid {
     max-width: 100% !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
-    padding: 1px 6px 6px 6px !important;
+    padding: 8px !important;
 }
 body.is-mobile #page-settings .synesthesia-unit {
     width: 100% !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
-    padding: 2px 2px 5px 2px !important;
+    padding: 5px 2px !important;
 }
 body.is-mobile #page-settings .theme-selector-grid {
     display: grid !important;
