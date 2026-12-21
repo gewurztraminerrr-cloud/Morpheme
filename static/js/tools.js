@@ -13591,27 +13591,7 @@ window.setupReverseDictionaryTool = function() {
         });
     }
 
-    if (modeSelect) {
-        modeSelect.addEventListener('change', () => {
-            if (input && input.value.trim().length > 0) {
-                window.performReverseDictSearch();
-            }
-        });
-    }
-
-    if (dictSelect) {
-        dictSelect.addEventListener('change', () => {
-            if (input && input.value.trim().length > 0) {
-                window.performReverseDictSearch();
-            }
-        });
-    }
-
-    if (lengthSelect) {
-        lengthSelect.addEventListener('change', () => {
-            window.applyReverseDictLengthFilter();
-        });
-    }
+    // Only load/update the list when the user presses the Search button (or Enter), not on dropdown changes.
 
     const scrollArea = document.getElementById('reverse-dict-table-scroll');
     if (scrollArea && !scrollArea._reverseDictScrollAttached) {
