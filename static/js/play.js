@@ -3026,7 +3026,7 @@ async function _doUpdateGameState(incomingState = null) {
             const isWithinLimits = !hasLimits || (myRating >= minRating && myRating <= maxRating);
             const isSpecGuest = !currentUsername || String(currentUsername).startsWith('Guest_') || Boolean(window.currentUserIsGuest);
             const specGameType = String(state.game_type || '').toLowerCase();
-            const isGuestRestrictedRoom = isSpecGuest && (specGameType === 'fcfs' || specGameType === 'split_points');
+            const isGuestRestrictedRoom = isSpecGuest && (specGameType === 'fcfs' || specGameType === 'split' || specGameType === 'split_points');
 
             // Render Content
             if (spectatorPanel) {

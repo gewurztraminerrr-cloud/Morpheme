@@ -8020,7 +8020,7 @@ def create_room():
         
         # Guest Restriction: Guests cannot create Split Points / FCFS rooms or rooms with rating limits
         if session.get('is_guest', False):
-            if str(game_type).lower().replace('solo_', '') in ('fcfs', 'split_points'):
+            if str(game_type).lower().replace('solo_', '') in ('fcfs', 'split', 'split_points'):
                 return jsonify({'error': 'Guests are not allowed to play in First Come First Serve and Split Points rooms.'}), 403
             if min_rating > 0 or max_rating < 9999:
                 return jsonify({'error': 'RANK_REJECT: Guest users are not allowed to create rooms with rating limits. Please register to unlock this feature.'}), 403
@@ -8209,7 +8209,7 @@ def join_room(room_id):
         as_spectator = data.get('as_spectator', False)
 
     # Guest Restriction: Guests cannot play in Split Points or First Come First Serve rooms (spectating allowed)
-    if session.get('is_guest', False) and not as_spectator and game_type_base in ('fcfs', 'split_points'):
+    if session.get('is_guest', False) and not as_spectator and game_type_base in ('fcfs', 'split', 'split_points'):
         return jsonify({'error': 'Guests are not allowed to play in First Come First Serve and Split Points rooms. You can watch users play by pressing "Closed Rooms" and then "Spectate", or play in ACCUMULATIVE or SUBANAGRAMS.'}), 403
 
     # Ensure user is not in any other room

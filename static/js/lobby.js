@@ -1272,7 +1272,7 @@ async function fetchAndRenderRooms(gameType, timeLimit, boardDimensions, allowAu
             const userRating = getUserConfigRating(room.game_type, room.board_dimensions, room.time_limit);
             const isRatingOutOfRange = hasLimits && (userRating < roomMin || userRating > roomMax || isCurrentUserGuest);
             const rGameLower = String(room.game_type || gameType || '').toLowerCase();
-            const isGuestRestrictedMode = isCurrentUserGuest && (rGameLower === 'fcfs' || rGameLower === 'split_points');
+            const isGuestRestrictedMode = isCurrentUserGuest && (rGameLower === 'fcfs' || rGameLower === 'split' || rGameLower === 'split_points');
 
             // Check if current user is an active player inside this room
             const isUserInRoom = (room.players && Array.isArray(room.players) && room.players.some(p => {
@@ -1325,14 +1325,17 @@ async function fetchAndRenderRooms(gameType, timeLimit, boardDimensions, allowAu
         if (filteredRooms.length === 0) {
             if (roomsContainer) {
                 const gLower = String(gameType || '').toLowerCase();
-                if (activeTab === 'open' && isCurrentUserGuest && (gLower === 'fcfs' || gLower === 'split_points')) {
+                const isGuestRestrictedTab = isCurrentUserGuest && (gLower === 'fcfs' || gLower === 'split' || gLower === 'split_points');
+                if (activeTab === 'open' && isGuestRestrictedTab) {
                     roomsContainer.innerHTML = `<p class="placeholder" style="padding: 16px; text-align: center; font-size: 0.95rem;">Guests are not allowed to play in First Come First Serve and Split Points rooms. You can watch users play by pressing "Closed Rooms" and then "Spectate", however! If you want to play as a Guest, select a room under ACCUMULATIVE or SUBANAGRAMS.</p>`;
                 } else if (activeTab === 'open' && rooms.length > 0) {
                     roomsContainer.innerHTML = `<p class="placeholder" style="padding: 16px; text-align: center; font-size: 0.95rem;">No open rooms currently match your rating.<br><span style="color: #38bdf8; cursor: pointer; text-decoration: underline; font-weight: 700; display: inline-block; margin-top: 8px;" onclick="window.setRoomFilterTab('closed')">View ${rooms.length} Closed / Rated Room(s)</span></p>`;
                 } else {
                     const emptyMsg = (activeTab === 'open')
                         ? 'No open rooms currently available for your rating. Click <strong>+ Create Room</strong> above to start one!'
-                        : 'No closed or full rooms currently active in this configuration.';
+                        : (isGuestRestrictedTab
+                            ? 'No active rooms currently available to spectate in this configuration. Select another room configuration or play as a Guest under ACCUMULATIVE or SUBANAGRAMS.'
+                            : 'No closed or full rooms currently active in this configuration.');
                     roomsContainer.innerHTML = `<p class="placeholder" style="padding: 16px; text-align: center; font-size: 0.95rem;">${emptyMsg}</p>`;
                 }
             }
