@@ -1100,7 +1100,16 @@
                     ratingBtn.innerHTML = '<span class="my-rating-label">My Rating</span>';
                     ratingBtn.removeAttribute('data-rating');
                 }
-                ratingBtn.style.display = (window.currentUser && !window.currentUserIsGuest) ? 'flex' : 'none';
+                var isGuestUser = !window.currentUser || String(window.currentUser).indexOf('Guest_') === 0 || Boolean(window.currentUserIsGuest);
+                ratingBtn.style.display = 'flex';
+                ratingBtn.disabled = isGuestUser;
+                if (isGuestUser) {
+                    ratingBtn.innerHTML = '<span class="my-rating-label">My Rating</span>';
+                    ratingBtn.removeAttribute('data-rating');
+                    ratingBtn.title = 'Register an account to use My Rating';
+                } else {
+                    ratingBtn.title = '';
+                }
             };
             updateRatingBtn();
 
@@ -1112,6 +1121,9 @@
         async function handleCreateRoomButtonClick(rawBtn, evt) {
             if (evt && typeof evt.preventDefault === 'function') {
                 try { evt.preventDefault(); evt.stopPropagation(); } catch (e) {}
+            }
+            if ((myRatingBtn && myRatingBtn.disabled) || !window.currentUser || String(window.currentUser).indexOf('Guest_') === 0 || Boolean(window.currentUserIsGuest)) {
+                return;
             }
             if (await window.checkAccountTimeoutAndAlert()) {
                 return;
@@ -1266,6 +1278,9 @@
             if (evt && typeof evt.preventDefault === 'function') {
                 try { evt.preventDefault(); evt.stopPropagation(); } catch (e) {}
             }
+            if ((myRatingBtn && myRatingBtn.disabled) || !window.currentUser || String(window.currentUser).indexOf('Guest_') === 0 || Boolean(window.currentUserIsGuest)) {
+                return;
+            }
             if (!window.currentLobbyConfig) {
                 console.log('[Lobby] My Rating clicked, but no room configuration selected. Doing nothing.');
                 return;
@@ -1293,6 +1308,9 @@
         window.handleLobbyButtonClick = async function(btn, evt) {
             if (evt && typeof evt.preventDefault === 'function') {
                 try { evt.preventDefault(); evt.stopPropagation(); } catch (e) {}
+            }
+            if ((myRatingBtn && myRatingBtn.disabled) || !window.currentUser || String(window.currentUser).indexOf('Guest_') === 0 || Boolean(window.currentUserIsGuest)) {
+                return;
             }
             if (!btn) return;
             var realBtn = (typeof btn.closest === 'function') ? (btn.closest('.game-btn, button') || btn) : btn;

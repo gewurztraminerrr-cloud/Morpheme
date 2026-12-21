@@ -877,6 +877,8 @@ function setupLobbyEvents() {
                 window._currentLobbyPanel = 'rooms';
                 if (evtType === 'click') {
                     e.preventDefault();
+                    const isGuestClick = myRatingBtn.disabled || !window.currentUser || String(window.currentUser).startsWith('Guest_') || Boolean(window.currentUserIsGuest);
+                    if (isGuestClick) return;
                     const activeConfig = currentLobbyConfig || window.currentLobbyConfig;
                     if (!activeConfig) {
                         console.log('[Lobby] My Rating clicked, but no active config. Doing nothing.');
@@ -1731,10 +1733,14 @@ function resetLobbyButtons() {
     });
     const myRatingBtn = document.getElementById('my-rating-btn');
     if (myRatingBtn) {
-        if (!window.currentUser || window.currentUserIsGuest) {
-            myRatingBtn.style.display = 'none';
+        myRatingBtn.style.display = 'flex';
+        myRatingBtn.disabled = isCurrentUserGuest;
+        if (isCurrentUserGuest) {
+            myRatingBtn.innerHTML = '<span class="my-rating-label">My Rating</span>';
+            myRatingBtn.removeAttribute('data-rating');
+            myRatingBtn.title = 'Register an account to use My Rating';
         } else {
-            myRatingBtn.style.display = 'flex';
+            myRatingBtn.title = '';
             if (window.currentLobbyConfig) {
                 const rating = getUserConfigRating(
                     window.currentLobbyConfig.gameType,
@@ -1762,18 +1768,21 @@ if (document.readyState === 'loading') {
 async function updateMyRatingButton(gameType, board, time) {
     const btn = document.getElementById('my-rating-btn');
     if (!btn) return;
+    const isGuest = !window.currentUser || String(window.currentUser).startsWith('Guest_') || Boolean(window.currentUserIsGuest);
+    btn.style.display = 'flex';
+    btn.disabled = isGuest;
 
-    if (!window.currentLobbyConfig) {
+    if (isGuest || !window.currentLobbyConfig) {
         btn.innerHTML = '<span class="my-rating-label">My Rating</span>';
         btn.removeAttribute('data-rating');
-        btn.style.display = (window.currentUser && !window.currentUserIsGuest) ? 'flex' : 'none';
+        btn.title = isGuest ? 'Register an account to use My Rating' : '';
         return;
     }
 
+    btn.title = '';
     const initialRating = getUserConfigRating(gameType, board, time);
     btn.innerHTML = `<span class="my-rating-label">My Rating</span> <span class="my-rating-val">(${initialRating})</span>`;
     btn.dataset.rating = initialRating;
-    btn.style.display = (window.currentUser && !window.currentUserIsGuest) ? 'flex' : 'none';
 
     if (window.currentUser && !window.currentUserIsGuest) {
         if (!window.currentUserConfigRatings || Object.keys(window.currentUserConfigRatings).length === 0) {

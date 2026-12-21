@@ -577,6 +577,15 @@
     transform: translateY(0);
 }
 
+#my-rating-btn:disabled {
+    opacity: 0.45 !important;
+    filter: grayscale(0.85) !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+    box-shadow: none !important;
+    pointer-events: none;
+}
+
 #lobby-refresh-btn {
     grid-column: auto;
     display: flex;
