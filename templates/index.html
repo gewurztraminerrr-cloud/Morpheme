@@ -1122,9 +1122,6 @@
             if (evt && typeof evt.preventDefault === 'function') {
                 try { evt.preventDefault(); evt.stopPropagation(); } catch (e) {}
             }
-            if ((myRatingBtn && myRatingBtn.disabled) || !window.currentUser || String(window.currentUser).indexOf('Guest_') === 0 || Boolean(window.currentUserIsGuest)) {
-                return;
-            }
             if (await window.checkAccountTimeoutAndAlert()) {
                 return;
             }
@@ -1278,7 +1275,8 @@
             if (evt && typeof evt.preventDefault === 'function') {
                 try { evt.preventDefault(); evt.stopPropagation(); } catch (e) {}
             }
-            if ((myRatingBtn && myRatingBtn.disabled) || !window.currentUser || String(window.currentUser).indexOf('Guest_') === 0 || Boolean(window.currentUserIsGuest)) {
+            var ratingBtnEl = rawBtn || document.getElementById('my-rating-btn');
+            if ((ratingBtnEl && ratingBtnEl.disabled) || !window.currentUser || String(window.currentUser).indexOf('Guest_') === 0 || Boolean(window.currentUserIsGuest)) {
                 return;
             }
             if (!window.currentLobbyConfig) {
@@ -1293,8 +1291,8 @@
                     window.currentLobbyConfig.boardDimensions,
                     window.currentLobbyConfig.timeLimit
                 );
-            } else if (myRatingBtn && myRatingBtn.dataset && myRatingBtn.dataset.rating) {
-                rating = parseInt(myRatingBtn.dataset.rating) || 1200;
+            } else if (ratingBtnEl && ratingBtnEl.dataset && ratingBtnEl.dataset.rating) {
+                rating = parseInt(ratingBtnEl.dataset.rating) || 1200;
             }
             if (ratingInput) {
                 ratingInput.value = rating;
@@ -1308,9 +1306,6 @@
         window.handleLobbyButtonClick = async function(btn, evt) {
             if (evt && typeof evt.preventDefault === 'function') {
                 try { evt.preventDefault(); evt.stopPropagation(); } catch (e) {}
-            }
-            if ((myRatingBtn && myRatingBtn.disabled) || !window.currentUser || String(window.currentUser).indexOf('Guest_') === 0 || Boolean(window.currentUserIsGuest)) {
-                return;
             }
             if (!btn) return;
             var realBtn = (typeof btn.closest === 'function') ? (btn.closest('.game-btn, button') || btn) : btn;
