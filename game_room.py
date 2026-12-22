@@ -3228,7 +3228,9 @@ class GameRoom:
                 self.bonus_word,
                 board_format=self.current_board_format,
                 bonus_cell=self.bonus_cell,
-                duration=self.time_limit
+                duration=self.time_limit,
+                game_type=self.game_type,
+                board_dimensions=self.board_dimensions
             )
             
             # Record words with absolute timestamps

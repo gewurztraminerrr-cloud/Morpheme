@@ -766,13 +766,18 @@ class PrivateMatchManager:
         finally:
             conn.close()
 
-    def generate_ai_submission(self, rating, possible_words, bonus_word, board_format='Normal', bonus_cell=None, duration=60):
-        # AI Logic (Dynamic Human Performance Model):
-        # Dynamically scales WPM, word length preferences, vocabulary knowledge (CSW-only words),
-        # and difficulty pool partitioning based on the bot's rating to reflect real human abilities.
+    def generate_ai_submission(self, rating, possible_words, bonus_word, board_format='Normal', bonus_cell=None, duration=60, game_type=None, board_dimensions=None):
+        # AI Logic (Per-Config & Exact-Rating Dynamic Human Performance Model):
+        # Segments human round_history by constant parameter configuration (game_type, board_dimensions, duration)
+        # and weights nearby ratings around the bot's exact rating (scaling cleanly past 2400, 3700+).
         
         if rating is None: rating = 1200
-        r = max(400, min(3000, rating))
+        r = max(400, min(5000, int(rating)))
+        cfg_key = (
+            str(game_type or '').lower().replace('solo_', ''),
+            str(board_dimensions or '').lower(),
+            int(duration or 45)
+        )
         
         # Update/load the human stats cache to adjust for rating inflation/deflation
         global _human_stats_cache
@@ -780,104 +785,110 @@ class PrivateMatchManager:
         # Refresh cache every hour (3600 seconds)
         if now - _human_stats_cache.get('timestamp', 0.0) >= 3600:
             try:
-                # Try to import DB_PATH from app, fallback to default
                 try:
                     from app import DB_PATH
                 except ImportError:
                     DB_PATH = "morpheme.db"
                 
                 conn = sqlite3.connect(DB_PATH, timeout=10)
-                # Fetch last 1000 rounds of active registered human players
                 cur = conn.execute('''
-                    SELECT user_rating, wpm, words_json
+                    SELECT user_rating, wpm, words_json, game_type, board_dimensions, round_duration
                     FROM round_history
                     WHERE user_id > 0 AND round_duration < 7200 AND total_score > 0
                     ORDER BY timestamp DESC
-                    LIMIT 1000
+                    LIMIT 2500
                 ''')
                 rows = cur.fetchall()
                 conn.close()
                 
-                brackets = {
-                    'easy': [],   # < 1000
-                    'medium': [], # 1000 - 1399
-                    'hard': [],   # 1400 - 1799
-                    'elite': []   # >= 1800
-                }
-                
-                for r_rating, r_wpm, r_wjson in rows:
-                    if r_rating < 1000: b = 'easy'
-                    elif r_rating < 1400: b = 'medium'
-                    elif r_rating < 1800: b = 'hard'
-                    else: b = 'elite'
-                    
+                records = []
+                for r_rating, r_wpm, r_wjson, r_gt, r_dims, r_dur in rows:
                     try:
                         words = json.loads(r_wjson)
                         num_words = len(words)
-                        if num_words > 0:
-                            avg_len = sum(len(w['word']) for w in words) / num_words
-                            csw_words = sum(1 for w in words if word_validator.is_csw_only(w['word']))
-                            csw_ratio = csw_words / num_words
-                        else:
-                            avg_len = 0
-                            csw_ratio = 0
-                    except:
+                        if num_words <= 0:
+                            continue
+                        avg_len = sum(len(w['word']) for w in words) / num_words
+                        csw_words = sum(1 for w in words if word_validator.is_csw_only(w['word']))
+                        csw_ratio = csw_words / num_words
+                    except Exception:
                         continue
-                        
-                    brackets[b].append({
-                        'wpm': r_wpm or (num_words * 60.0 / 45.0),
-                        'avg_len': avg_len,
-                        'csw_ratio': csw_ratio,
-                        'num_words': num_words
-                    })
-                    
-                new_stats = {}
-                for b, data in brackets.items():
-                    if len(data) >= 5:
-                        avg_wpm = sum(d['wpm'] for d in data) / len(data)
-                        avg_len = sum(d['avg_len'] for d in data) / len(data)
-                        avg_csw = sum(d['csw_ratio'] for d in data) / len(data)
-                        avg_num_words = sum(d['num_words'] for d in data) / len(data)
-                        new_stats[b] = {
-                            'wpm': avg_wpm,
-                            'avg_len': avg_len,
-                            'csw_ratio': avg_csw,
-                            'num_words': avg_num_words
-                        }
-                        
-                _human_stats_cache['stats'] = new_stats
+                    dur_val = int(r_dur or 45)
+                    wpm_val = r_wpm or (num_words * 60.0 / max(1, dur_val))
+                    rec_cfg = (
+                        str(r_gt or '').lower().replace('solo_', ''),
+                        str(r_dims or '').lower(),
+                        dur_val
+                    )
+                    records.append((rec_cfg, int(r_rating or 1200), float(wpm_val), float(avg_len), float(csw_ratio)))
+                
+                _human_stats_cache['records'] = records
                 _human_stats_cache['timestamp'] = now
-                print(f"[AI-Dynamic] Updated human stats cache from {len(rows)} rounds. Brackets: {list(new_stats.keys())}")
+                print(f"[AI-Dynamic] Cached {len(records)} human round records across configs.")
             except Exception as e:
                 print(f"[AI-Dynamic] Error updating human stats cache: {e}")
-        
-        # Determine bot bracket
-        if r < 1000: b = 'easy'
-        elif r < 1400: b = 'medium'
-        elif r < 1800: b = 'hard'
-        else: b = 'elite'
-        
-        stats = _human_stats_cache.get('stats', {}).get(b)
-        
+
+        def _weighted_stats(candidates):
+            total_w = 0.0
+            sum_wpm = 0.0
+            sum_len = 0.0
+            sum_csw = 0.0
+            for _, rec_r, rec_wpm, rec_len, rec_csw in candidates:
+                w = 1.0 / (1.0 + abs(rec_r - r) / 100.0)
+                total_w += w
+                sum_wpm += w * rec_wpm
+                sum_len += w * rec_len
+                sum_csw += w * rec_csw
+            if total_w <= 0:
+                return None
+            return {
+                'wpm': sum_wpm / total_w,
+                'avg_len': sum_len / total_w,
+                'csw_ratio': sum_csw / total_w,
+                'n': len(candidates)
+            }
+
+        records = _human_stats_cache.get('records', [])
+        has_cfg = bool(cfg_key[0] and cfg_key[1])
+        stats = None
+        tier_label = 'curve'
+
+        if records:
+            if has_cfg:
+                cfg_tight = [rec for rec in records if rec[0] == cfg_key and abs(rec[1] - r) <= 200]
+                if len(cfg_tight) >= 5:
+                    stats = _weighted_stats(cfg_tight)
+                    tier_label = f"cfg±200({len(cfg_tight)})"
+                else:
+                    cfg_wide = [rec for rec in records if rec[0] == cfg_key and abs(rec[1] - r) <= 400]
+                    if len(cfg_wide) >= 5:
+                        stats = _weighted_stats(cfg_wide)
+                        tier_label = f"cfg±400({len(cfg_wide)})"
+            if not stats:
+                glob_tight = [rec for rec in records if abs(rec[1] - r) <= 200]
+                if len(glob_tight) >= 5:
+                    stats = _weighted_stats(glob_tight)
+                    tier_label = f"global±200({len(glob_tight)})"
+
+        # Continuous uncapped mathematical curves (scale cleanly from 400 to 2400, 3700+)
+        curve_wpm = 3.0 + (r / 190.0) ** 1.32
+        curve_len_pen = min(0.98, 0.50 + (r / 6200.0))
+        curve_csw_pen = min(1.0, 0.01 + ((r / 3200.0) ** 2.6) * 0.99)
+
         if stats:
-            # 1. WPM / Word Count
-            wpm = max(4.0, min(45.0, stats['wpm']))
-            
-            # 2. Word Length Penalty
-            # Map human average length (usually 5.2 - 6.5) to len_penalty (0.6 - 0.9)
-            target_len = stats['avg_len']
-            len_penalty = 0.6 + (max(5.2, min(6.5, target_len)) - 5.2) * 0.23
-            
-            # 3. CSW-only Word Penalty
-            csw_penalty = max(0.01, min(1.0, stats['csw_ratio']))
-            
-            # Print stats details for debugging / parity checks
-            print(f"[AI-Dynamic] Bot rating {r} ({b}) using human stats: WPM={wpm:.2f}, LenPen={len_penalty:.2f}, CSWPen={csw_penalty:.2f}")
+            # Blend empirical config+rating human stats with exact-rating curve so 2400 vs 3700 stay distinct
+            emp_wpm = max(4.0, min(80.0, stats['wpm']))
+            emp_len_pen = 0.6 + (max(5.0, min(7.2, stats['avg_len'])) - 5.0) * 0.17
+            emp_csw_pen = max(0.01, min(1.0, stats['csw_ratio']))
+            wpm = max(4.0, min(80.0, 0.75 * emp_wpm + 0.25 * curve_wpm))
+            len_penalty = max(0.50, min(0.98, 0.75 * emp_len_pen + 0.25 * curve_len_pen))
+            csw_penalty = max(0.01, min(1.0, 0.75 * emp_csw_pen + 0.25 * curve_csw_pen))
+            print(f"[AI-Dynamic] Bot rating {r} {cfg_key} [{tier_label}]: WPM={wpm:.2f}, LenPen={len_penalty:.2f}, CSWPen={csw_penalty:.2f}")
         else:
-            # Fallback to mathematical curves if the database has insufficient data
-            wpm = 3.0 + (r / 200.0) ** 1.3
-            len_penalty = min(0.95, 0.5 + (r / 6000.0))
-            csw_penalty = min(1.0, 0.01 + (r / 3000.0) ** 3 * 0.99)
+            wpm = max(4.0, min(80.0, curve_wpm))
+            len_penalty = curve_len_pen
+            csw_penalty = curve_csw_pen
+            print(f"[AI-Dynamic] Bot rating {r} {cfg_key} [curve]: WPM={wpm:.2f}, LenPen={len_penalty:.2f}, CSWPen={csw_penalty:.2f}")
         
         # Total words count based on duration
         count = int((duration / 60.0) * wpm)
@@ -915,10 +926,10 @@ class PrivateMatchManager:
         easy_pool = word_scores[num_hard+num_med:]
         if not easy_pool: easy_pool = word_scores # Fallback if very few words
         
-        # Determine human-like find ratios based on AI rating (smooth continuous functions)
-        hard_pct = max(0.0, min(0.30, (r - 1000) / 6000.0))
-        med_pct = max(0.10, min(0.50, (r - 600) / 3000.0))
-        easy_pct = 1.0 - hard_pct - med_pct
+        # Determine human-like find ratios based on AI rating (scales cleanly past 2400, 3700+)
+        hard_pct = max(0.0, min(0.55, (r - 1000) / 5000.0))
+        med_pct = max(0.10, min(0.45, (r - 600) / 3000.0))
+        easy_pct = max(0.0, 1.0 - hard_pct - med_pct)
             
         selected_words = []
         unpicked = list(word_scores)
