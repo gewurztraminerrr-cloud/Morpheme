@@ -398,7 +398,7 @@
     gap: 5px;
     width: 100%;
     align-items: stretch;
-    background: var(--input-bg);
+    background: var(--bg-panel);
     border: 2px solid rgba(var(--text-primary-rgb), 0.55);
     border-radius: 6px;
     padding: 5px 6px;
@@ -433,7 +433,7 @@
     height: 27px !important;
     min-height: 27px !important;
     padding: 4px 7px !important;
-    background: var(--input-bg);
+    background: var(--input-bg) !important;
     border: 1px solid var(--input-border) !important;
     border-radius: 4px !important;
     color: var(--text-primary);
@@ -2924,7 +2924,7 @@ body.theme-white .lobby-journey-sticky-header {
     }
 
     .active-rooms-panel .rating-filter-container {
-        background: var(--input-bg) !important;
+        background: var(--bg-panel) !important;
         border: 2px solid rgba(var(--text-primary-rgb), 0.55) !important;
         border-radius: 6px !important;
         padding: 5px 6px !important;
