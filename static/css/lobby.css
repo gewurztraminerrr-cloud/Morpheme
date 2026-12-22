@@ -607,7 +607,7 @@
         gap: 5px !important;
         width: 100%;
         align-items: stretch;
-        background: var(--input-bg);
+        background: var(--bg-panel);
     border: 2px solid rgba(var(--text-primary-rgb), 0.55);
         border-radius: 6px !important;
         padding: 5px 6px !important;
@@ -3460,7 +3460,8 @@ body.is-mobile #mobile-panel-rooms .mobile-lobby-spacer {
 [class*="theme-light-"] #mobile-panel-solo,
 [class*="theme-light-"] .active-rooms-panel,
 [class*="theme-light-"] #mobile-panel-rooms,
-[class*="theme-light-"] .create-room-panel {
+[class*="theme-light-"] .create-room-panel,
+[class*="theme-light-"] .rating-filter-container {
     background: var(--bg-primary) !important;
     background-image: linear-gradient(var(--bg-panel, rgba(0,0,0,0.08)), var(--bg-panel, rgba(0,0,0,0.08))) !important;
     border: 1px solid var(--card-border, rgba(0, 0, 0, 0.15)) !important;
