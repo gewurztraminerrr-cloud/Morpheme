@@ -1275,19 +1275,24 @@ body.theme-white .work-on-badge-aw,
 }
 
 .work-on-new-label {
-    color: #4ade80;
     font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    margin-left: 2px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
     display: inline-block;
+    letter-spacing: 0.3px;
+    background: rgba(74, 222, 128, 0.22);
+    color: #4ade80;
+    border: 1px solid #4ade80;
     vertical-align: middle;
 }
 
 body.theme-white .work-on-new-label,
 [class*="theme-white"] .work-on-new-label,
 [class*="theme-light-"] .work-on-new-label {
+    background: #dcfce7 !important;
     color: #15803d !important;
+    border: 1px solid #22c55e !important;
 }
 
 .definition-wiki-row {
