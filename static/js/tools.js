@@ -9319,6 +9319,13 @@ async function generateRandomWord() {
                     listsEl.appendChild(badge);
                 }
             });
+            if (data && (data.is_new || lists.includes('all_new') || lists.includes('new_nwl') || lists.includes('new_csw') || lists.includes('new_added'))) {
+                const newEl = document.createElement('span');
+                newEl.className = 'work-on-new-label';
+                newEl.textContent = 'NEW';
+                newEl.title = 'Recently added to word list';
+                listsEl.appendChild(newEl);
+            }
             if (divBadgeEl) {
                 if (dInfo && (dInfo.has_divisions || (dInfo.length && dInfo.length >= 5))) {
                     const divLabel = `Div ${dInfo.division || 1} of ${dInfo.max_divisions || 1} (${dInfo.points || dInfo.base_points || 0} of ${dInfo.max_points || 0} pts)`;
@@ -9452,6 +9459,13 @@ async function updateWotd() {
                     listsEl.appendChild(badge);
                 }
             });
+            if (data && (data.is_new || lists.includes('all_new') || lists.includes('new_nwl') || lists.includes('new_csw') || lists.includes('new_added'))) {
+                const newEl = document.createElement('span');
+                newEl.className = 'work-on-new-label';
+                newEl.textContent = 'NEW';
+                newEl.title = 'Recently added to word list';
+                listsEl.appendChild(newEl);
+            }
             badgesEl.style.display = 'flex';
         }
 
@@ -10357,6 +10371,13 @@ async function runValidationCheck() {
                     listsEl.appendChild(badge);
                 }
             });
+            if (data && (data.is_new || lists.includes('all_new') || lists.includes('new_nwl') || lists.includes('new_csw') || lists.includes('new_added'))) {
+                const newEl = document.createElement('span');
+                newEl.className = 'work-on-new-label';
+                newEl.textContent = 'NEW';
+                newEl.title = 'Recently added to word list';
+                listsEl.appendChild(newEl);
+            }
             if (divBadgeEl) {
                 if (dInfo && (dInfo.has_divisions || (dInfo.length && dInfo.length >= 5))) {
                     const divLabel = `Div ${dInfo.division || 1} of ${dInfo.max_divisions || 1} (${dInfo.points || dInfo.base_points || 0} of ${dInfo.max_points || 0} pts)`;
@@ -12999,6 +13020,13 @@ window.showWordDefinitionPopup = async function (word, event) {
                     listsContainerEl.appendChild(badge);
                 }
             });
+            if (data && (data.is_new || lists.includes('all_new') || lists.includes('new_nwl') || lists.includes('new_csw') || lists.includes('new_added'))) {
+                const newEl = document.createElement('span');
+                newEl.className = 'work-on-new-label';
+                newEl.textContent = 'NEW';
+                newEl.title = 'Recently added to word list';
+                listsContainerEl.appendChild(newEl);
+            }
         }
 
         if (data && data.pronunciation && pronEl) {
@@ -14424,6 +14452,9 @@ window.lookupWordChartWord = async function() {
                 badgesHtml += `<span class="work-on-badge work-on-badge-${dictName.toLowerCase()}">${dictName}</span>`;
             }
         });
+        if (data && (data.is_new || lists.includes('all_new') || lists.includes('new_nwl') || lists.includes('new_csw') || lists.includes('new_added'))) {
+            badgesHtml += '<span class="work-on-new-label" title="Recently added to word list">NEW</span>';
+        }
         badgesHtml += '</span></div>';
 
         card.innerHTML = `

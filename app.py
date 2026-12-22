@@ -12243,6 +12243,19 @@ def get_word_dictionaries(word: str) -> list:
         _WORD_DICTS_CACHE[w_upper] = res
     return res
 
+def is_word_in_new_lists(word: str) -> bool:
+    """Returns True if the word is in any of the 'new' word lists (New NWL, New CSW, New AW)."""
+    if not word:
+        return False
+    w_upper = word.strip().upper()
+    if word_validator and not getattr(word_validator, 'use_offensive_words', False):
+        if w_upper in getattr(word_validator, 'offensive_words', set()):
+            return False
+    all_new_dict = load_tools_dictionary('all_new')
+    if all_new_dict and w_upper in all_new_dict.get('set', set()):
+        return True
+    return False
+
 _DEF_RESPONSE_CACHE = {}
 
 @app.route('/api/definition', methods=['GET'])
@@ -12291,7 +12304,8 @@ def get_definition():
         'is_noun': is_noun,
         'wiki_url': wiki_url,
         'wiki_title': wiki_title,
-        'lists': lists
+        'lists': lists,
+        'is_new': is_word_in_new_lists(word)
     })
     resp.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
     return resp
@@ -12337,7 +12351,8 @@ def get_definitions_batch():
             'is_noun': is_noun,
             'wiki_url': wiki_url,
             'wiki_title': wiki_title,
-            'lists': lists
+            'lists': lists,
+            'is_new': is_word_in_new_lists(word)
         }
     resp = jsonify({'definitions': res})
     resp.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
@@ -15037,6 +15052,7 @@ def tools_validate_word():
         'pronunciation': pronunciation,
         'image_url': image_url,
         'lists': lists,
+        'is_new': bool(all_new_dict and word in all_new_dict.get('set', set())),
         'division_info': div_info,
         'is_noun': is_noun,
         'wiki_url': wiki_url,
@@ -15721,7 +15737,8 @@ def tools_random_word():
         'is_noun': is_noun,
         'wiki_url': wiki_url,
         'wiki_title': wiki_title,
-        'lists': lists
+        'lists': lists,
+        'is_new': is_word_in_new_lists(random_word)
     })
     resp.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
     return resp
@@ -15785,7 +15802,8 @@ def tools_wotd():
         'is_noun': is_noun,
         'wiki_url': wiki_url,
         'wiki_title': wiki_title,
-        'lists': lists
+        'lists': lists,
+        'is_new': is_word_in_new_lists(wotd)
     }
     _WOTD_CACHE['date'] = today_str
     _WOTD_CACHE['payload'] = payload
@@ -16702,7 +16720,8 @@ def tools_word_chart():
                     'is_hard': is_hard,
                     'definition': definition,
                     'pronunciation': pronunciation,
-                    'lists': dict_lists
+                    'lists': dict_lists,
+                    'is_new': is_word_in_new_lists(word_query)
                 }
 
         # 4. Division Examples
@@ -16758,7 +16777,8 @@ def tools_word_chart_lookup():
             'is_hard': is_hard,
             'definition': definition,
             'pronunciation': pronunciation,
-            'lists': dict_lists
+            'lists': dict_lists,
+            'is_new': is_word_in_new_lists(word_query)
         })
     except Exception as e:
         return jsonify({'error': str(e)}), 500

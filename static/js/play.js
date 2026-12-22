@@ -14267,7 +14267,15 @@ function renderDefinitionData(data, word, defContent, defPron) {
                 defListsContainer.appendChild(badge);
             }
         });
-        defListsContainer.style.setProperty('display', lists.length ? 'inline-flex' : 'none', 'important');
+        const isNewWord = Boolean(data && (data.is_new || lists.includes('all_new') || lists.includes('new_nwl') || lists.includes('new_csw') || lists.includes('new_added')));
+        if (isNewWord) {
+            const newEl = document.createElement('span');
+            newEl.className = 'work-on-new-label';
+            newEl.textContent = 'NEW';
+            newEl.title = 'Recently added to word list';
+            defListsContainer.appendChild(newEl);
+        }
+        defListsContainer.style.setProperty('display', (lists.length || isNewWord) ? 'inline-flex' : 'none', 'important');
     }
 
     if (data && (data.definition || data.pronunciation || data.image_url || (data.lists && data.lists.length) || data.division_info)) {
