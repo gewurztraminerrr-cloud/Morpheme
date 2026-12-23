@@ -1650,6 +1650,8 @@ def add_added_word_api():
         TOOLS_DICT_CACHE.clear()
         LISTS_CACHE.clear()
         COMBO_QUERY_CACHE.clear()
+        _WORD_DICTS_CACHE.clear()
+        _DEF_RESPONSE_CACHE.clear()
         
         # Update ADDED_WORDS_LIST_CACHE in-memory so the list API is instantly updated
         global ADDED_WORDS_LIST_CACHE, LAST_ADDED_WORDS_LIST_MTIME
@@ -1781,6 +1783,8 @@ def remove_added_word():
         TOOLS_DICT_CACHE.clear()
         LISTS_CACHE.clear()
         COMBO_QUERY_CACHE.clear()
+        _WORD_DICTS_CACHE.clear()
+        _DEF_RESPONSE_CACHE.clear()
         
         # Update ADDED_WORDS_LIST_CACHE in-memory so the list API is instantly updated
         global ADDED_WORDS_LIST_CACHE, LAST_ADDED_WORDS_LIST_MTIME, LAST_ADDED_WORDS_MTIME
