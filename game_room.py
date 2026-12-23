@@ -5475,11 +5475,8 @@ class RoomManager:
                                         if not (300 <= _cand_cnt <= 399):
                                             print(f"[RoomManager] Popped candidate discarded for 24h room {room_id}: had {_cand_cnt} words (needed 300-399).")
                                             pre_pop = None
-                                    if not pre_pop:
-                                        pre_pop = get_emergency_fallback_board(
-                                            room.board_dimensions, 'Valued Letters', room.time_limit,
-                                            dictionary=k_dict, use_added_words=False, target_range='300-400', min_word_length=grid_floor, difficulty=sp_kick.get('difficulty', 'Medium')
-                                        )
+                                    # Do not run synchronous live generation/fallback in create_room if cache is empty;
+                                    # app.py immediately transitions to 'loading' and runs start_round in background (<50ms HTTP return).
                                 else:
                                     pre_pop = pop_compatible_cached_board(room.board_dimensions, k_dict, k_fmt, k_min, k_aw, word_count_range=k_wc)
                                     if not pre_pop:
