@@ -11130,7 +11130,7 @@ AFLAGELLATE	Lacking a flagellum
 AFLAGELLATED	Lacking flagella
 AFLAGELLATES	plural of aflagellate
 AFLAJ	(agriculture) An irrigation system which catches mountain water and controls its movement down man-made subterranean channels, found in Oman.
-AFLAJES	plural of aflaj
+AFLAJES	An irrigation system which catches mountain water and controls its movement down man-made subterranean channels, found in Oman
 AFLAME	In flames, on fire, flaming, with flames coming from it.
 AFLAP	Flapping.
 AFLARE	Flaring (blazing or shining brightly or suddenly; also figuratively, of a strong emotion).
@@ -15839,7 +15839,7 @@ ALGA	(biology) Any of many aquatic photosynthetic organisms, including the seawe
 ALGACIDAL	Alternative form of algicidal.
 ALGACULTURE	Farming of algae (and/or kelp).
 ALGACULTURES	plural of algaculture
-ALGAE	plural of alga
+ALGAE	(noun) Algal organisms viewed collectively or as a mass; algal growth; plural of alga
 ALGAECIDAL	Alternative spelling of algicidal.
 ALGAECIDE	Alternative spelling of algicide.
 ALGAECIDES	plural of algaecide
@@ -15848,7 +15848,7 @@ ALGAEOLOGIES	plural of algaeology (The study of algae.)
 ALGAEOLOGIST	One who studies algaeology.
 ALGAEOLOGISTS	plural of algaeologist
 ALGAEOLOGY	The study of algae.
-ALGAES	plural of algae
+ALGAES	Algal organisms viewed collectively or as a mass; algal growth
 ALGAESTHESIS	Alternative spelling of algesthesis.
 ALGAL	Pertaining to, or like, algae.
 ALGALLY	In an algal manner.
@@ -19358,8 +19358,8 @@ ALUMNA	A female pupil or student (especially of a university or college).
 ALUMNAE	plural of alumna
 ALUMNAL	Relating to alumni.
 ALUMNAS	plural of alumna
-ALUMNI	plural of alumnus
-ALUMNIS	plural of alumni
+ALUMNI	(noun) An individual alumnus or alumna; plural of alumnus
+ALUMNIS	An individual alumnus or alumna
 ALUMNISHIP	The state of being an alumnus.
 ALUMNISHIPS	plural of alumniship (The state of being an alumnus.)
 ALUMNOL	(medicine, archaic) A naphthol-sulphonic-acid salt of aluminum, used to treat wounds, etc.
@@ -45054,7 +45054,7 @@ ASTERIA	plural of asterion
 ASTERIACEREBROSIDE	Any of a group of cerebroside glycosides produced by starfish of the class Asteroidea
 ASTERIACEREBROSIDES	plural of asteriacerebroside
 ASTERIAS	A sea star.
-ASTERIASES	plural of asterias
+ASTERIASES	A sea star
 ASTERIATED	(mineralogy) Radiated, with diverging rays.
 ASTERID	(zoology)
 ASTERIDS	plural of asterid
@@ -50983,7 +50983,7 @@ AUTOSTOPS	plural of autostop
 AUTOSTRADA	A motorway in Italy (and some other countries)
 AUTOSTRADAS	plural of autostrada
 AUTOSTRADE	A highway in southern Europe.
-AUTOSTRADES	plural of autostrade
+AUTOSTRADES	A highway in southern Europe
 AUTOSTRAIGHTENED	automatically straightened
 AUTOSTYLIC	(anatomy) Having the mandibular arch articulated directly to the cranium, as in the skulls of the lungfish and tetrapods.
 AUTOSTYLIES	plural of autostyly (The condition of being autostylic)
@@ -57980,11 +57980,11 @@ BANLIEUES	plural of banlieue
 BANLIEUSARD	suburban
 BANMIAN	A Chinese dish of handmade noodles in soup.
 BANMIANS	plural of banmian (A Chinese dish of handmade noodles in soup.)
-BANNA	plural of bannum
+BANNA	(noun) A young male friend; mate, buddy; plural of bannum
 BANNABLE	That can be, or is liable to be, banned.
 BANNAL	Uncommon form of banal.
 BANNALS	plural of bannal
-BANNAS	plural of banna
+BANNAS	A young male friend; mate, buddy
 BANNAT	Alternative form of banat (“territory governed by a ban”).
 BANNATS	plural of bannat
 BANNED	simple past and past participle of ban
@@ -72975,7 +72975,7 @@ BIOHYDROMETALLURGIES	plural of biohydrometallurgy (A subfield of hydrometallurgy
 BIOHYDROMETALLURGY	A subfield of hydrometallurgy that includes aspects of biotechnology, used for example in microbial mining, oil recovery, bioleaching, and water treatment.
 BIOHYDROXYLATION	(biochemistry) biochemical hydroxylation, typically of hydrocarbons
 BIOHYDROXYLATIONS	plural of biohydroxylation
-BIOI	plural of bios
+BIOI	A vitamin essential for the growth of yeast, since found to be several B vitamins
 BIOIDENTICAL	(of a synthetic hormone, etc.) Identical to that which is naturally produced by the body.
 BIOIDENTICALS	plural of bioidentical
 BIOIDENTIFICATION	biometric identification
@@ -74132,7 +74132,7 @@ BIORTHOGONALIZE	To convert to biorthogonal form.
 BIORTHONORMAL	(mathematics, of two sets) Orthonormal and having elements that are each orthogonal to all but exactly one element in the other set.
 BIORTHONORMALITIES	plural of biorthonormality (The condition of being biorthonormal.)
 BIORTHONORMALITY	The condition of being biorthonormal.
-BIOS	plural of bio
+BIOS	(noun) A vitamin essential for the growth of yeast, since found to be several B vitamins; plural of bio
 BIOSAFE	Not causing harm to biological organisms.
 BIOSAFETY	Protection from potential harm from biological agents, such as infectious microbes or modified genes.
 BIOSAMPLE	A reference sample of biological material
@@ -75612,7 +75612,7 @@ BISCORNUS	plural of biscornu
 BISCOTIN	A sweet kind of biscuit.
 BISCOTINS	plural of biscotin
 BISCOTTI	A hard, usually nut-flavored biscuit, derived from the Tuscan cantuccio.
-BISCOTTIS	plural of biscotti
+BISCOTTIS	A hard, usually nut-flavored biscuit, derived from the Tuscan cantuccio
 BISCOTTO	Alternative form of biscotti.
 BISCRIBED	(geometry) Both circumscribed and inscribed, i.e. having vertices that lie on a curve and sides that are tangent to the curve.
 BISCRIPT	Using two scripts (especially of monolingual text).
@@ -84497,7 +84497,7 @@ BOUZILLAGES	plural of bouzillage (Alternative form of bousillage (A mixture of c
 BOUZOUK	Alternative spelling of buzuq.
 BOUZOUKI	(music) A Greek long-necked plucked fretted lute with a sharp, metallic sound.
 BOUZOUKIA	A Greek nightclub playing traditional Greek music.
-BOUZOUKIAS	plural of bouzoukia
+BOUZOUKIAS	A Greek nightclub playing traditional Greek music
 BOUZOUKIS	plural of bouzouki
 BOUZOUKIST	Someone who plays the bouzouki.
 BOUZOUKISTS	plural of bouzoukist
@@ -90963,7 +90963,7 @@ BUFFERSFUL	plural of bufferful
 BUFFERY	The quality of being a buff or enthusiast; a keen interest in something; fandom.
 BUFFERZONE	Alternative form of buffer zone (A neutral area that is located between hostile forces, and is designed to prevent hostilities.)
 BUFFERZONES	plural of bufferzone (Alternative form of buffer zone (A neutral area that is located between hostile forces, and is designed to prevent hostilities.))
-BUFFES	plural of buffe
+BUFFES	A piece of armor covering either the entire face, or the lower face together with a visor that covered the upper face, typically made of multiple lames that could be opened by being lowered (a falling buffe) or raised
 BUFFEST	superlative form of buff: most buff
 BUFFET	A counter or sideboard from which food and drinks are served or may be bought.
 BUFFETED	Battered, especially by strong wind.
@@ -104669,7 +104669,7 @@ CASTELET	Alternative spelling of castlet.
 CASTELETS	plural of castelet
 CASTELIKE	Resembling or characteristic of a caste.
 CASTELL	A human tower formed in festivals in Catalonia.
-CASTELLA	plural of castellum
+CASTELLA	(noun) A Japanese sponge cake made of sugar, flour, eggs, and starch syrup; plural of castellum
 CASTELLAN	(obsolete) A feudal lord with a fortified manor.
 CASTELLANI	plural of castellanus
 CASTELLANIES	plural of castellany
@@ -104682,7 +104682,7 @@ CASTELLANUS	(meteorology) A cloud species which shows vertical formations giving
 CASTELLANUSES	plural of castellanus ((meteorology) A cloud species which shows vertical formations giving a crenellated appearance, associated with cirrus, cirrocumulus, altocumulus, and stratocumulus genera.)
 CASTELLANY	(historical) The office of a castellan, the lordship of a castle.
 CASTELLAR	Somewhat like a castle.
-CASTELLAS	plural of castella
+CASTELLAS	A Japanese sponge cake made of sugar, flour, eggs, and starch syrup
 CASTELLATE	(rare) castle-like: built or shaped like a castle.
 CASTELLATED	Castle-like: built or shaped like a castle; usually, specifically, having castellations (crenellations).
 CASTELLATES	plural of castellate
@@ -110308,7 +110308,7 @@ CHADOR	A loose robe made from a single cloth, worn as a combination head coverin
 CHADORIM	plural of cheder
 CHADORS	plural of chador
 CHADRI	A chador or a burka.
-CHADRIS	plural of chadri
+CHADRIS	A chador or a burka
 CHADROOL	Alternative spelling of jadrool.
 CHADROOLS	plural of chadrool
 CHADS	plural of chad
@@ -117998,7 +117998,7 @@ CHODNEFFITE	(mineralogy) Chiolite.
 CHODS	plural of chod
 CHOENIX	(historical) An ancient dry measure of two pints or greater.
 CHOENIXES	plural of choenix
-CHOES	plural of chous
+CHOES	A squat, rounded form of oenochoe with a trefoil mouth
 CHOFFER	Alternative form of chauffer (“heating device”).
 CHOFFERS	plural of choffer
 CHOG	(UK, dialect, obsolete) The core of an apple.
@@ -119462,7 +119462,7 @@ CHOUQUETTE	A small choux pastry made with dough sprinkled with sugar.
 CHOUQUETTES	plural of chouquette
 CHOURICO	Alternative spelling of chouriço.
 CHOURICOS	plural of chourico
-CHOUS	plural of chou
+CHOUS	(noun) A squat, rounded form of oenochoe with a trefoil mouth; plural of chou
 CHOUSE	(obsolete, transitive) To cheat, to trick.
 CHOUSED	simple past and past participle of chouse
 CHOUSER	Agent noun of chouse: one who chouses.
@@ -167146,7 +167146,7 @@ DEBRUISED	(heraldry) Surmounted by an ordinary (or something else).
 DEBRUISES	third-person singular simple present indicative of debruise
 DEBRUISING	present participle and gerund of debruise
 DEBS	(informal) A debutante ball or debut.
-DEBSES	plural of debs
+DEBSES	A debutante ball or debut
 DEBT	An action, state of mind, or object one has an obligation to perform for another, adopt toward another, or give to another.
 DEBTED	indebted; under obligation
 DEBTEE	(law) One who is owed a debt; a creditor.
@@ -188482,7 +188482,7 @@ DINOFLAGELATE	Alternative spelling of dinoflagellate.
 DINOFLAGELATES	plural of dinoflagelate
 DINOFLAGELLATE	Any of many marine protozoa of the phylum Dinoflagellata, which have two flagella.
 DINOFLAGELLATES	plural of dinoflagellate
-DINOI	plural of dinos
+DINOI	An Ancient Greek mixing-bowl or cauldron, without handles or feet
 DINOJUICE	Alternative form of dino juice (Clipped compound of dinosaur juice.)
 DINOKARYON	(cytology) The eukaryotic nucleus of a dinokaryote
 DINOKARYONS	plural of dinokaryon
@@ -188531,7 +188531,7 @@ DINORNITHIFORMS	plural of dinornithiform
 DINORPHIN	Alternative form of dynorphin.
 DINORPHINS	plural of dinorphin
 DINORS	plural of dinor
-DINOS	plural of dino
+DINOS	(noun) An Ancient Greek mixing-bowl or cauldron, without handles or feet; plural of dino
 DINOSAUR	(sciences) Any of the animals belonging to the clade Dinosauria, especially those that existed during the Triassic, Jurassic and Cretaceous periods and are now extinct.
 DINOSAURIAN	Of, like, or pertaining to a dinosaur.
 DINOSAURIANS	plural of dinosaurian
@@ -197652,8 +197652,8 @@ DOLESOMENESSES	plural of dolesomeness (The state or quality of being dolesome.)
 DOLEWAVE	(music, Australia) An Australian music genre that emerged in the early 2010s, typically laid-back, lo-fi and guitar-driven.
 DOLEWAVES	plural of dolewave ((music, Australia) An Australian music genre that emerged in the early 2010s, typically laid-back, lo-fi and guitar-driven.)
 DOLI	plural of dolus
-DOLIA	plural of dolium
-DOLIAS	plural of dolia
+DOLIA	(noun) An old Russian unit of weight, approximately 44 milligrams; plural of dolium
+DOLIAS	An old Russian unit of weight, approximately 44 milligrams
 DOLICHANTOSIN	A glycoindole alkaloid present in Uncaria tomentosa
 DOLICHANTOSINS	plural of dolichantosin (A glycoindole alkaloid present in Uncaria tomentosa)
 DOLICHOBLOND	(anthropology) A dolichocephalic person with blond hair.
@@ -209799,9 +209799,9 @@ EELWORMS	plural of eelworm
 EELWRACK	eelgrass (Zostera species)
 EELY	Resembling an eel: long, thin and slippery.
 EEM	(African-American Vernacular) Nonstandard form of even.
-EEN	(archaic and Scotland, Northern England) plural of eye
+EEN	(noun) evening; (archaic and Scotland, Northern England) plural of eye
 EENAMOST	(dialectal) almost, nearly.
-EENS	plural of een
+EENS	evening
 EENSY	(childish) Very small.
 EENTSY	(informal) Very small; tiny.
 EENY	(informal) minuscule
@@ -234950,8 +234950,8 @@ EXSHEATHMENTS	plural of exsheathment
 EXSHIP	Synonym of Delivered Ex Ship.
 EXSICCANT	Having the quality of drying up; causing a drying up.
 EXSICCANTS	plural of exsiccant
-EXSICCATA	plural of exsiccatum
-EXSICCATAE	plural of exsiccata
+EXSICCATA	(noun) A set of dried specimens such as that in a herbarium; plural of exsiccatum
+EXSICCATAE	A set of dried specimens such as that in a herbarium
 EXSICCATE	(transitive) To dry, to desiccate, to dehydrate.
 EXSICCATED	simple past and past participle of exsiccate
 EXSICCATES	third-person singular simple present indicative of exsiccate
@@ -239693,7 +239693,7 @@ FARTSOVSHCHIK	A person involved in the illegal trade of fartsovka.
 FARTSOVSHCHIKS	plural of fartsovshchik
 FARTSY	Only used in artsy-fartsy.
 FARTY	(informal) Resembling or characteristic of a fart; flatulent.
-FAS	plural of fa
+FAS	(noun) A border or fringe; plural of fa
 FASCAPLYSIN	(organic chemistry) A pentacyclic heterocycle present in a sponge of the genus Fascaplysinopsis
 FASCAPLYSINS	plural of fascaplysin ((organic chemistry) A pentacyclic heterocycle present in a sponge of the genus Fascaplysinopsis)
 FASCES	A Roman symbol of judicial authority consisting of a bundle of wooden sticks, with an axe blade embedded in the centre; used also as a symbol of fascism.
@@ -239825,7 +239825,7 @@ FASCISTOIDS	plural of fascistoid
 FASCISTS	plural of fascist
 FASCISTY	(informal) Related to or resembling fascism; fascist.
 FASCITIS	Alternative form of fasciitis.
-FASES	plural of fas
+FASES	A border or fringe
 FASH	(transitive, Scotland, Geordie, Northern England) To worry; to bother, annoy.
 FASHED	simple past and past participle of fash
 FASHERIES	plural of fashery
@@ -268060,8 +268060,8 @@ GENERALISES	third-person singular simple present indicative of generalise
 GENERALISING	present participle and gerund of generalise
 GENERALISM	Generalization: lack of specialization.
 GENERALISMS	plural of generalism
-GENERALISSIMA	plural of generalissimus
-GENERALISSIMAS	plural of generalissima
+GENERALISSIMA	(noun) A female generalissimo; plural of generalissimus
+GENERALISSIMAS	A female generalissimo
 GENERALISSIMI	plural of generalissimo
 GENERALISSIMO	(military) A supreme commander of the armed forces of a country, especially one who is also a political leader.
 GENERALISSIMOS	plural of generalissimo
@@ -285412,7 +285412,7 @@ GUNNERSHIPS	plural of gunnership
 GUNNERY	(uncountable) The science of guns and gunfire, including aspects of bullet flight and impact.
 GUNNIE	(mining) The space left by the removal of ore.
 GUNNIES	(Cornwall, mining) A vacant space left in the ground after a lode has been mined.
-GUNNIESES	plural of gunnies
+GUNNIESES	A vacant space left in the ground after a lode has been mined
 GUNNING	present participle and gerund of gun
 GUNNINGITE	(mineralogy) A rare mineral in the kieserite group, having the chemical formula (Zn,Mn²⁺)SO₄·H₂O.
 GUNNINGITES	plural of gunningite ((mineralogy) A rare mineral in the kieserite group, having the chemical formula (Zn,Mn²⁺)SO₄·H₂O.)
@@ -288970,7 +288970,7 @@ HALFOPEN	Alternative form of half-open.
 HALFPACE	(archaic, architecture) A platform of a staircase where the stair turns back in exactly the reverse direction of the lower flight.
 HALFPACES	plural of halfpace
 HALFPENCE	A halfpenny.
-HALFPENCES	plural of halfpence
+HALFPENCES	A halfpenny
 HALFPENNIES	plural of halfpenny
 HALFPENNY	(numismatics, historical, also attributive)
 HALFPENNYWORTH	(British, historical) As much as could be bought for a halfpenny (pre- or post-decimalisation).
@@ -289305,7 +289305,7 @@ HALLWAYS	plural of hallway
 HALM	(botany) Alternative spelling of haulm.
 HALMA	(board games, uncountable) A board game invented by George Howard Monks in which the players' men jump over those in adjacent squares.
 HALMAS	The feast of All Saints' Day.
-HALMASES	plural of halmas
+HALMASES	The feast of All Saints' Day
 HALMATOGENESES	plural of halmatogenesis ((biology) The sudden appearance of new characters in animals or plants; saltatory or discontinuous variation.)
 HALMATOGENESIS	(biology) The sudden appearance of new characters in animals or plants; saltatory or discontinuous variation.
 HALMONI	An elderly Korean woman, typically a grandmother.
@@ -308779,7 +308779,7 @@ HOROGRAPHIC	Relating to horography
 HOROGRAPHY	(historical) local history (in Ancient Greece) that involved the description of events
 HOROHALINICA	plural of horohalinicum ((biology) A salinity zone (between 5% and 8% salt) that is supposed to mark the boundary between freshwater and marine organisms)
 HOROHALINICUM	(biology) A salinity zone (between 5% and 8% salt) that is supposed to mark the boundary between freshwater and marine organisms
-HOROI	plural of horos
+HOROI	A stone marking a boundary in Ancient Greece
 HOROKAKA	The plant Disphyma australe.
 HOROLOGE	(archaic or historical) Synonym of sundial or clock, a device or mechanism used to tell the hour of the day.
 HOROLOGER	Synonym of horologist, a person skilled in horology, a maker or maintainer of timekeeping devices.
@@ -308813,7 +308813,7 @@ HOROPITO	(New Zealand) Either of two plant species in the Pseudowintera genus.
 HOROPTER	For any system of binocular vision, a three-dimensional curve containing all points from which the light will converge into a single image.
 HOROPTERIC	Of or pertaining to the horopter.
 HOROPTERS	plural of horopter
-HOROS	plural of horo
+HOROS	(noun) A stone marking a boundary in Ancient Greece; plural of horo
 HOROSCOPAL	Relating to a horoscope.
 HOROSCOPE	The position of the planets and stars at the moment of someone's birth; a diagram of such positions.
 HOROSCOPER	One versed in horoscopy; an astrologer.
@@ -333044,11 +333044,11 @@ INHUMER	One who inhumes.
 INHUMERS	plural of inhumer
 INHUMES	third-person singular simple present indicative of inhume
 INHUMING	present participle and gerund of inhume
-INIA	plural of inion
+INIA	(noun) Any South American freshwater dolphin of genus (Inia), with a hairy snout; plural of inion
 INIAC	(anatomy) Relating to the inion.
 INIAD	(anatomy) Toward the inion.
 INIAL	(anatomy) Relating to the inion.
-INIAS	plural of inia
+INIAS	Any South American freshwater dolphin of genus (Inia), with a hairy snout
 INIENCEPHALI	plural of iniencephalus (A person exhibiting iniencephaly)
 INIENCEPHALIC	(pathology) Relating to iniencephaly
 INIENCEPHALIES	plural of iniencephaly ((pathology) A cephalic disorder characterized by spina bifida and spinal retroflexion)
@@ -362266,7 +362266,7 @@ KURUMAYAS	plural of kurumaya
 KURUMSAKITE	(mineralogy) An orthorhombic mineral containing aluminum, copper, hydrogen, nickel, oxygen, silicon, vanadium, and zinc.
 KURUMSAKITES	plural of kurumsakite ((mineralogy) An orthorhombic mineral containing aluminum, copper, hydrogen, nickel, oxygen, silicon, vanadium, and zinc.)
 KURUS	A subdivision of currency, equal to one hundredth of a Turkish lira.
-KURUSES	plural of kurus
+KURUSES	A subdivision of currency, equal to one hundredth of a Turkish lira
 KURUSH	Alternative form of kurus.
 KURUSHES	plural of kurush
 KURVEY	(South Africa) To transport goods by ox-drawn wagon.
@@ -366898,7 +366898,7 @@ LATENTS	plural of latent
 LATEOVER	(neologism) Synonym of sleepunder.
 LATEOVERS	plural of lateover
 LATER	comparative form of late: more late
-LATERA	plural of latus
+LATERA	Synonym of flank
 LATERAD	(anatomy) Toward the side of the body; away from the mesial plane.
 LATERAL	To the side; of or pertaining to the side.
 LATERALED	simple past and past participle of lateral
@@ -370049,7 +370049,7 @@ LENOCINANT	(archaic, rare) Lewd; lascivious; lustful.
 LENOCINIUM	(Scots law) A husband's connivance at his wife's adultery.
 LENOGRASTIM	A synthetic hormone used to stimulate the immune system.
 LENOGRASTIMS	plural of lenograstim (A synthetic hormone used to stimulate the immune system.)
-LENOI	plural of lenos
+LENOI	A trough used in ancient winemaking
 LENOK	A fish of the genus Brachymystax of salmonid fish, found from Kazakhstan to the Russian Far East and Korea, especially of the type species, Brachymystax lenok.
 LENOKS	plural of lenok
 LENOS	(historical) A trough used in ancient winemaking.
@@ -375946,7 +375946,7 @@ LIRENTELIMAB	(pharmacology) A humanized nonfucosylated monoclonal antibody that 
 LIRENTELIMABS	plural of lirentelimab ((pharmacology) A humanized nonfucosylated monoclonal antibody that targets sialic acid-binding Ig-like lectin 8.)
 LIREQUINIL	(pharmacology) A non-benzodiazepine hypnotic drug.
 LIREQUINILS	plural of lirequinil ((pharmacology) A non-benzodiazepine hypnotic drug.)
-LIRES	plural of lire
+LIRES	Flesh, brawn, or muscle; the fleshy part of a person or animal in contradistinction to the bone and skin
 LIRICONITE	(mineralogy) A blue monoclinic mineral composed of aluminium, copper, arsenate, and hydroxide.
 LIRICONITES	plural of liriconite ((mineralogy) A blue monoclinic mineral composed of aluminium, copper, arsenate, and hydroxide.)
 LIRIODENDRIN	An antiarrhythmic lignan isolated from pittosporum
@@ -378139,8 +378139,8 @@ LOGGETS	plural of logget
 LOGGIA	(architecture) A roofed, open gallery, usually on an upper level.
 LOGGIAED	(architecture) Having a loggia.
 LOGGIAS	plural of loggia
-LOGGIE	plural of loggia
-LOGGIES	plural of loggie
+LOGGIE	(noun) A person who works in logistics; plural of loggia
+LOGGIES	A person who works in logistics
 LOGGINESS	Alternative spelling of loginess.
 LOGGINESSES	plural of logginess (Alternative spelling of loginess (The state or quality of being logy.))
 LOGGING	present participle and gerund of log
@@ -389143,7 +389143,7 @@ MANATIQ	plural of mintaqah
 MANATIS	plural of manati
 MANATS	plural of manat
 MANATUS	(archaic) Synonym of manatee.
-MANATUSES	plural of manatus.
+MANATUSES	Synonym of manatee
 MANAVALINS	Alternative form of manavelins.
 MANAVELINS	(nautical slang) Odds and ends, leftovers, or scraps of food.
 MANAVILINS	Alternative form of manavelins.
@@ -391060,7 +391060,7 @@ MARAJUANAS	plural of marajuana (Dated form of marijuana.)
 MARAKA	(astrology) In Hindu astrology, a planet that causes death at the end of a person's lifespan.
 MARAKAPAS	(Philippines) The tropical forest tree Pterocymbium tinctorium.
 MARAKAPASES	plural of marakapas ((Philippines) The tropical forest tree Pterocymbium tinctorium.)
-MARAKAS	plural of maraka
+MARAKAS	In Hindu astrology, a planet that causes death at the end of a person's lifespan
 MARALIXIBAT	An ileal bile acid transporter (IBAT) inhibitor used to treat cholestatic pruritus in people with Alagille syndrome.
 MARALIXIBATS	plural of maralixibat (An ileal bile acid transporter (IBAT) inhibitor used to treat cholestatic pruritus in people with Alagille syndrome.)
 MARAM	Alternative form of murram.
@@ -393281,7 +393281,7 @@ MATACHINAS	plural of matachina
 MATACHINE	Alternative form of matachin.
 MATACHINES	plural of matachin
 MATACHINI	A male dancer of the matachin dance.
-MATACHINIS	plural of matachini
+MATACHINIS	A male dancer of the matachin dance
 MATACHINS	plural of matachin
 MATADERO	(Philippines) A slaughterhouse or abattoir.
 MATADEROS	plural of matadero
@@ -394405,7 +394405,7 @@ MAXILLULE	Alternative form of maxillula.
 MAXILLULES	plural of maxillule
 MAXIM	(now rare) A self-evident axiom or premise; a pithy expression of a general principle or rule.
 MAXIMA	(music) A music note typically equal to two longae (eight semibreves).
-MAXIMAE	plural of maxima
+MAXIMAE	A music note typically equal to two longae (eight semibreves)
 MAXIMAL	Largest, greatest (in magnitude), highest, most.
 MAXIMALISM	The opposite of minimalism: a tendency toward excess.
 MAXIMALISMS	plural of maximalism
@@ -394426,7 +394426,7 @@ MAXIMALS	plural of maximal
 MAXIMAND	That which is to be maximized.
 MAXIMANDS	plural of maximand
 MAXIMAPHILY	(philately) A branch of philately involving the study and creation of maximum cards.
-MAXIMAS	plural of maxima
+MAXIMAS	A music note typically equal to two longae (eight semibreves)
 MAXIMATIVE	(linguistics) A form of adjective which expresses an upper bound.
 MAXIMATIVES	plural of maximative
 MAXIMAX	(economics, computer science, decision theory) A strategy or algorithm that seeks to maximize the maximum possible result (that is, that prefers the alternative with the chance of the best possible outcome, even if its expected outcome and its worst possible outcome are worse than other alternatives); often used attributively, as maximax strategy, maximax approach, and so on.
@@ -403671,7 +403671,7 @@ METAPLEURON	An exoskeletal plate on each side of the metathorax of an insect
 METAPLEURONS	plural of metapleuron (An exoskeletal plate on each side of the metathorax of an insect)
 METAPLOT	(roleplaying games) The overarching storyline that binds together events in a role-playing game.
 METAPLOTH	plural of metapelet
-METAPLOTS	plural of metaplot
+METAPLOTS	The overarching storyline that binds together events in a role-playing game
 METAPLUTONIC	(geology) Metamorphosed plutonic.
 METAPNEUMONIA	(pathology) A disease caused by infection with a metapneumovirus.
 METAPNEUMONIAS	plural of metapneumonia ((pathology) A disease caused by infection with a metapneumovirus.)
@@ -441769,7 +441769,7 @@ NAWAB	(historical) A Muslim official in South Asia acting as a provincial deputy
 NAWABS	plural of nawab
 NAWABSHIP	The rank or condition of a nawab.
 NAWABSHIPS	plural of nawabship
-NAWAMIS	plural of namus
+NAWAMIS	A concept of virtue and honor within a family, typically relating to chastity of female family members
 NAWAUB	Alternative form of nawab.
 NAWAUBS	plural of nawaub
 NAWAUBSHIP	Alternative form of nawabship.
@@ -475847,7 +475847,7 @@ ONOCERADIENES	plural of onoceradiene
 ONOCERIN	(organic chemistry) A white crystalline waxy substance extracted from the root of the leguminous plant spiny restharrow (Ononis spinosa).
 ONOCERINS	plural of onocerin
 ONOCLEACEOUS	(botany, relational) Of or relating to the Onocleaceae.
-ONOI	plural of onos
+ONOI	Synonym of epinetron (“Attic pottery item”)
 ONOLATRIES	plural of onolatry
 ONOLATRY	Worship of the ass or donkey.
 ONOMANCIES	plural of onomancy
@@ -480470,7 +480470,7 @@ ORTHOPTER	Any insect of the order Orthoptera
 ORTHOPTERA	Any of very many four-winged insects, of the order Orthoptera, such as grasshoppers, crickets and locusts
 ORTHOPTERAN	(entomology) Any of many insects of the order Orthoptera.
 ORTHOPTERANS	plural of orthopteran
-ORTHOPTERAS	plural of orthoptera
+ORTHOPTERAS	Any of very many four-winged insects, of the order Orthoptera, such as grasshoppers, crickets and locusts
 ORTHOPTERIST	An entomologist who specialises in orthopters
 ORTHOPTERISTS	plural of orthopterist
 ORTHOPTEROID	(entomology) Any of the insects historically included in the order Orthoptera, including the cockroaches, earwigs, praying mantises, etc.
@@ -480765,7 +480765,7 @@ OSARI	A kind of Kandyan sari having a frill and sometimes puffed-up sleeves.
 OSARIS	plural of osari.
 OSARIZAWAITE	(mineralogy) A greenish-yellow mineral with the chemical formula PbCuAl₂(SO₄)₂(OH)₆, having rhombohedral crystals.
 OSARIZAWAITES	plural of osarizawaite ((mineralogy) A greenish-yellow mineral with the chemical formula PbCuAl₂(SO₄)₂(OH)₆, having rhombohedral crystals.)
-OSARS	plural of osar
+OSARS	An esker
 OSARSITE	(mineralogy) A monoclinic-prismatic gray mineral containing arsenic, osmium, ruthenium, and sulfur.
 OSARSITES	plural of osarsite ((mineralogy) A monoclinic-prismatic gray mineral containing arsenic, osmium, ruthenium, and sulfur.)
 OSATERONE	(pharmacology) A particular antiandrogen.
@@ -495808,7 +495808,7 @@ PAGGERING	present participle and gerund of pagger
 PAGGERINGS	plural of paggering
 PAGGERS	third-person singular simple present indicative of pagger
 PAGGRO	(slang, Singapore) passive-aggressive.
-PAGI	plural of pagus
+PAGI	(noun) A native tracker; a person employed to track thieves by their footprints etc; plural of pagus
 PAGIBAXIMAB	(pharmacology) A chimeric monoclonal antibody under investigation for the prevention of staphylococcal sepsis in infants with low birth weight.
 PAGIBAXIMABS	plural of pagibaximab ((pharmacology) A chimeric monoclonal antibody under investigation for the prevention of staphylococcal sepsis in infants with low birth weight.)
 PAGINA	(botany) The surface of a leaf or of a flattened thallus.
@@ -495827,7 +495827,7 @@ PAGINATOR	Anything (especially a programming object) that controls pagination
 PAGINATORS	plural of paginator.
 PAGING	The arrangement of pages in a book or other publication.
 PAGINGS	plural of paging
-PAGIS	plural of pagi
+PAGIS	A native tracker; a person employed to track thieves by their footprints etc
 PAGNE	A length of wax-print fabric made in West Africa, worn as a single wrap or made into other clothing, and serving as a form of currency.
 PAGNES	plural of pagne (A length of wax-print fabric made in West Africa, worn as a single wrap or made into other clothing, and serving as a form of currency.)
 PAGOCLONE	An anxiolytic cyclopyrrolone drug.
@@ -500664,11 +500664,11 @@ PAPAPHOBIAS	plural of papaphobia (the pathological fear of the pope or the papac
 PAPARAZZA	A female paparazzo.
 PAPARAZZAS	plural of paparazza
 PAPARAZZE	plural of paparazza
-PAPARAZZI	plural of paparazzo
+PAPARAZZI	(noun) A group of freelance photographers who sell photographs of celebrities to the media, especially one who pursues celebrities and attempts to obtain candid photographs. plural of paparazzo; plural of paparazzo
 PAPARAZZIED	That has been photographed by paparazzi.
 PAPARAZZIFICATION	The process of making or becoming characteristic of the paparazzi.
 PAPARAZZIFICATIONS	plural of paparazzification (The process of making or becoming characteristic of the paparazzi.)
-PAPARAZZIS	plural of paparazzi
+PAPARAZZIS	A group of freelance photographers who sell photographs of celebrities to the media, especially one who pursues celebrities and attempts to obtain candid photographs. plural of paparazzo
 PAPARAZZO	A freelance photographer who sells photographs of celebrities to the media, especially one who pursues celebrities and attempts to obtain candid photographs.
 PAPARAZZOS	plural of paparazzo
 PAPARCHIES	plural of paparchy
@@ -510343,7 +510343,7 @@ PENILINGUS	(rare) Fellatio.
 PENILINGUSES	plural of penilingus ((rare) Fellatio.)
 PENILL	Alternative form of pennill.
 PENILLION	The art of vocal improvisation, with a singer or small choir singing a countermelody over a harp melody; it is an important competition in eisteddfodau.
-PENILLIONS	plural of penillion
+PENILLIONS	The art of vocal improvisation, with a singer or small choir singing a countermelody over a harp melody; it is an important competition in eisteddfodau
 PENILLS	plural of penill
 PENIMEPICYCLINE	(pharmacology) An antibiotic, the phenoxymethyl penicillin salt of pipacycline.
 PENIMEPICYCLINES	plural of penimepicycline ((pharmacology) An antibiotic, the phenoxymethyl penicillin salt of pipacycline.)
@@ -529000,7 +529000,7 @@ PIROZADIL	(pharmacology) An antilipidemic drug.
 PIROZADILS	plural of pirozadil ((pharmacology) An antilipidemic drug.)
 PIROZHKI	Small pastries filled with finely chopped meat, vegetables or fruit baked or fried, from eastern European cuisine, or a serving of these.
 PIROZHKIES	plural of pirozhky
-PIROZHKIS	plural of pirozhki
+PIROZHKIS	Small pastries filled with finely chopped meat, vegetables or fruit baked or fried, from eastern European cuisine, or a serving of these
 PIROZHKY	Alternative form of pirozhki.
 PIROZHOK	singular of pirozhki - Russian пирожки́ (pirožkí)
 PIRPROFEN	(pharmacology) A nonsteroidal anti-inflammatory drug.
@@ -532482,7 +532482,7 @@ PLENARINESS	Quality or state of being plenary.
 PLENARTIES	plural of plenarty
 PLENARTY	(law, historical) The state of a benefice when occupied.
 PLENARY	Fully attended; for everyone's attendance.
-PLENAS	plural of plena
+PLENAS	A style of Puerto Rican music having a highly syncopated rhythm and often satirical lyrics
 PLENCH	A tool combining features of pliers and wrench, for use in microgravity.
 PLENCHES	plural of plench
 PLENE	(chiefly of abjad script) With matres lectionis (letters indicating vowels) written out.
@@ -558371,7 +558371,7 @@ PROPHALLOINS	plural of prophalloin ((biochemistry) A toxic cyclic peptide obtain
 PROPHAM	The herbicide isopropyl phenylcarbamate
 PROPHAMS	plural of propham (The herbicide isopropyl phenylcarbamate)
 PROPHASE	The first stage of mitosis, during which chromatin condenses to form the chromosomes.
-PROPHASEIS	plural of prophases
+PROPHASEIS	The actual reasons for going to war. These may differ from proschemata, the pretexts offered to the public
 PROPHASES	The actual reasons for going to war. These may differ from proschemata, the pretexts offered to the public.
 PROPHASIC	Relating to the prophase
 PROPHECIED	simple past and past participle of prophecy
@@ -599043,8 +599043,8 @@ RETICLE	A grid, network, or crosshatch found in the eyepiece of various optical 
 RETICLED	Having a reticle.
 RETICLES	plural of reticle
 RETICS	plural of retic
-RETICULA	plural of reticulum
-RETICULAE	plural of reticula
+RETICULA	(noun) The reticular formation; plural of reticulum
+RETICULAE	The reticular formation
 RETICULAR	Having the structure of a net or a network; netlike.
 RETICULARIAN	of or pertaining to Reticularia
 RETICULARIANS	plural of reticularian
@@ -611697,9 +611697,9 @@ SACOGLOSSANS	plural of sacoglossan
 SACOS	plural of saco
 SACQUE	Alternative spelling of sack (“a short, loose-fitting garment for women and children”).
 SACQUES	plural of sacque
-SACRA	plural of sacrum
+SACRA	(noun) sacral artery; plural of sacrum
 SACRAD	in the direction of the sacrum.
-SACRAE	plural of sacra
+SACRAE	sacral artery
 SACRAL	(anatomy) Of the sacrum.
 SACRALGIA	(pathology) Pain in the sacral region.
 SACRALISATION	British standard spelling of sacralization.
@@ -612623,7 +612623,7 @@ SAINTY	(informal, rare) Characteristic of a saint.
 SAIQUE	Alternative spelling of caique (“type of boat”).
 SAIQUES	plural of saique
 SAIS	(chiefly India) A groom, or servant with responsibility for the horses.
-SAISES	plural of sais.
+SAISES	A groom, or servant with responsibility for the horses
 SAISON	A kind of highly carbonated pale ale.
 SAISONS	plural of saison
 SAIST	Obsolete form of sayest.
@@ -622788,7 +622788,7 @@ SCURVYGRASSES	plural of scurvygrass
 SCURVYWORT	(now rare) Scurvy-grass (Cochlearia spp.).
 SCUT	(obsolete) A hare; (hunting, also figuratively) a hare as the game in a hunt.
 SCUTA	A scutum (shield).
-SCUTAE	plural of scuta
+SCUTAE	A scutum (shield)
 SCUTAGE	(historical) A tax, paid in lieu of military service, that was a significant source of revenue in England in the twelfth and thirteenth centuries.
 SCUTAGES	plural of scutage
 SCUTAL	Of or relating to a shield.
@@ -622808,8 +622808,8 @@ SCUTCHES	plural of scutch
 SCUTCHING	present participle and gerund of scutch
 SCUTCHINGS	plural of scutching
 SCUTE	(zoology) A horny, chitinous, or bony external plate or scale, as on the shell of a turtle or the skin of crocodiles.
-SCUTELLA	plural of scutellum
-SCUTELLAE	plural of scutella
+SCUTELLA	(noun) A scutellum; plural of scutellum
+SCUTELLAE	A scutellum
 SCUTELLAR	Relating to the scutellum
 SCUTELLAREIN	(organic chemistry) A flavone found in Scutellaria and other plants.
 SCUTELLAREINS	plural of scutellarein ((organic chemistry) A flavone found in Scutellaria and other plants.)
@@ -622899,7 +622899,7 @@ SCUZZOIDS	plural of scuzzoid
 SCUZZOS	plural of scuzzo
 SCUZZY	(colloquial) Dirty or grimy.
 SCYBALA	(obsolete, medicine) a hardened mass of feces
-SCYBALAS	plural of scybala
+SCYBALAS	a hardened mass of feces
 SCYBALOUS	Relating to a scybalum.
 SCYBALUM	A manually palpable lump of stool in the intestines, associated with constipation.
 SCYDMAENID	(zoology) Any beetle in the family Scydmaenidae.
@@ -624306,7 +624306,7 @@ SEDIGRAPHY	The measurement of the particle size of sediments
 SEDILE	Alternative form of sedilium (“type of seat in a church”).
 SEDILES	plural of sedile
 SEDILIA	(obsolete or historical, architecture) A series of seats, typically three, often recessed into the wall, on the south side of the chancel or choir, reserved for the use of officiating clergy.
-SEDILIAS	plural of sedilia
+SEDILIAS	A series of seats, typically three, often recessed into the wall, on the south side of the chancel or choir, reserved for the use of officiating clergy
 SEDILIUM	(historical) One of a row of seats in an Ancient Roman amphitheatre.
 SEDIMENT	A collection of small particles, particularly dirt, that precipitates from a river or other body of water.
 SEDIMENTABLE	capable of being removed from suspension in a liquid by means of a centrifuge
@@ -689166,7 +689166,7 @@ TALAHIB	Grass of species Saccharum spontaneum (wild sugarcane).
 TALAIOT	Alternative spelling of talayot.
 TALAIOTIC	Alternative spelling of talayotic.
 TALAIOTS	plural of talaiot
-TALAISIM	plural of tales
+TALAISIM	A person available to fill vacancies in a jury
 TALAJE	a kind of tick (Ornithodoros talaje)
 TALAJES	plural of talaje
 TALAK	Alternative spelling of talaq.
@@ -689259,7 +689259,7 @@ TALEGALLA	(zoology) Any of the genus Talegalla of brush-turkeys, of Indonesia an
 TALEGALLAS	plural of talegalla
 TALEGGIO	A soft Italian cheese from Lombardy.
 TALEGGIOS	plural of taleggio
-TALEISIM	plural of tales
+TALEISIM	A person available to fill vacancies in a jury
 TALELESS	Without a tale or story.
 TALELIKE	Resembling or characteristic of a tale.
 TALEMONGER	A talebearer or gossip.
@@ -689284,8 +689284,8 @@ TALERANOLS	plural of taleranol (A particular non-steroidal estrogen.)
 TALERS	plural of taler
 TALERSCHWINGEN	A folk musical instrument from Appenzell consisting of an earthenware bowl and a coin; the coin is spun around in the bowl to produce a metallic tone.
 TALERSCHWINGENS	plural of talerschwingen
-TALES	plural of tale
-TALESIM	plural of tales
+TALES	(noun) A person available to fill vacancies in a jury; plural of tale
+TALESIM	A person available to fill vacancies in a jury
 TALESMAN	(obsolete) The (male) author or relater of a tale; storyteller.
 TALESMEN	plural of talesman
 TALETELLER	A person who tells tales.
@@ -701658,8 +701658,8 @@ THERAPEUTIZED	simple past and past participle of therapeutize
 THERAPEUTIZES	third-person singular simple present indicative of therapeutize
 THERAPEUTIZING	present participle and gerund of therapeutize
 THERAPH	Alternative form of teraph.
-THERAPHIM	plural of theraph
-THERAPHIMS	plural of theraphim
+THERAPHIM	(noun) Synonym of teraph; plural of theraph
+THERAPHIMS	Synonym of teraph
 THERAPHOSID	(zoology) Any member of the family Theraphosidae of tarantulas.
 THERAPHOSIDS	plural of theraphosid
 THERAPHOSINE	Any of the subfamily Theraphosinae of tarantulas.
@@ -707652,7 +707652,7 @@ TIMOUSLY	Alternative spelling of timeously.
 TIMPAN	Alternative form of tympan (“musical instrument”).
 TIMPANA	A Maltese dish of parboiled macaroni tossed in a tomato sauce with beef, egg, cheese, etc. and baked in a pastry case.
 TIMPANI	(music) The set of precision kettledrums in an orchestra.
-TIMPANIS	plural of timpani
+TIMPANIS	The set of precision kettledrums in an orchestra
 TIMPANIST	Someone who plays the timpani.
 TIMPANISTS	plural of timpanist
 TIMPANO	(uncommon) A timbale (food).
@@ -710085,7 +710085,7 @@ TOMOGRAPHICALLY	By means of tomography.
 TOMOGRAPHIES	plural of tomography
 TOMOGRAPHS	plural of tomograph
 TOMOGRAPHY	Imaging by (virtual) sections or sectioning.
-TOMOI	plural of tomos
+TOMOI	An ecclesiastical document, usually promulgated by a synod which communicates or announces important information
 TOMOL	A planked boat used by the Chumash and Tongva peoples of California since pre-Columbian times, propelled by crouching occupants using paddles.
 TOMOLS	plural of tomol
 TOMOMANIA	A morbid addiction to performing or undergoing surgery.
@@ -722548,7 +722548,7 @@ TRIVIALNESS	Quality or state of being trivial.
 TRIVIALS	plural of trivial
 TRIVIAPHILE	(rare) A person who loves trivia (obscure or unimportant facts).
 TRIVIAPHILES	plural of triviaphile
-TRIVIAS	plural of trivia
+TRIVIAS	Insignificant trifles of little importance, especially items of unimportant information
 TRIVIATA	(rare) A collection of trivia; a list of trivial information.
 TRIVIATAS	plural of triviata ((rare) A collection of trivia; a list of trivial information.)
 TRIVIID	(zoology) Any in the family Triviidae of sea snails.
@@ -730155,8 +730155,8 @@ ULULOO	Alternative form of ullaloo.
 ULULOOS	plural of ululoo
 ULULU	An auspicious cry uttered by Indian women on festive occasions.
 ULULUS	plural of ululu (An auspicious cry uttered by Indian women on festive occasions.)
-ULUS	plural of ulu
-ULUSES	plural of ulus
+ULUS	(noun) An administrative division of the Sakha Republic (Yakutia), Russia, similar to райо́н (rajón, “district”) in Russia proper; plural of ulu
+ULUSES	An administrative division of the Sakha Republic (Yakutia), Russia, similar to райо́н (rajón, “district”) in Russia proper
 ULVA	Any organism of the genus Ulva.
 ULVACEOUS	Of or relating to the Ulvaceae.
 ULVALEAN	Any green alga of the order Ulvales
@@ -759569,7 +759569,7 @@ URBARIUM	A medieval register of the land ownership of an area.
 URBARIUMS	plural of urbarium (A medieval register of the land ownership of an area.)
 URBECH	A thick, sticky paste made from ground raw or dried seeds (such as flax, hemp, sunflower, pumpkin), apricot kernels or nuts, traditionally used in Dagestani cuisine.
 URBECHES	plural of urbech (A thick, sticky paste made from ground raw or dried seeds (such as flax, hemp, sunflower, pumpkin), apricot kernels or nuts, traditionally used in Dagestani cuisine.)
-URBES	plural of urbs
+URBES	A walled city in Ancient Rome
 URBEX	The exploration of man-made environments, especially urban structures; urban exploration.
 URBEXER	A person who explores man-made structures, often as a hobby; a person who participates in urban exploration.
 URBEXERS	plural of urbexer
@@ -763546,7 +763546,7 @@ VASAL	Relating to a vessel (of the body)
 VASALLED	simple past and past participle of vasal
 VASALLING	present participle and gerund of vasal
 VASALS	plural of vasal
-VASAS	plural of vasa
+VASAS	Any parrot of the genus Coracopsis, native to Madagascar
 VASCOCERATID	(zoology) Any ammonite in the family Vascoceratidae.
 VASCOCERATIDS	plural of vascoceratid
 VASCULA	plural of vasculum
@@ -789783,10 +789783,10 @@ YURTLIKE	Resembling or characteristic of a yurt.
 YURTS	plural of yurt
 YURUK	A kind of Turkish rug from Konya and Karaman regions.
 YURUKS	plural of yuruk (A kind of Turkish rug from Konya and Karaman regions.)
-YUS	(dialectal) Alternative form of yes.
+YUS	(noun) Either of two letters, little yus (Ѧ) and big yus (Ѫ), representing nasal vowel sounds in the Cyrillic alphabet. The only major Slavic language retaining these sounds is Polish, which is written in the Latin alphabet; (dialectal) Alternative form of yes.
 YUSDRUM	(historical) An old Turkish unit of weight, equivalent to 0.32075 kilograms.
 YUSDRUMS	plural of yusdrum
-YUSES	plural of yus
+YUSES	Either of two letters, little yus (Ѧ) and big yus (Ѫ), representing nasal vowel sounds in the Cyrillic alphabet. The only major Slavic language retaining these sounds is Polish, which is written in the Latin alphabet
 YUSH	(Jamaica) A greeting.
 YUSHENG	A Chaozhou-style raw fish salad.
 YUSHENGS	plural of yusheng (A Chaozhou-style raw fish salad.)
