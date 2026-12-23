@@ -975,10 +975,10 @@ def toggle_offensive_words():
 # ---------------------------------------------------------------------------
 _AW_DISALLOWED_OB_REGEX = re.compile(
     r'(?i)(?:'
-    r'\((?:[^)]*?\b)?(?:obsolete|archaic)\b[^)]*?\)|'
-    r'\[(?:[^\]]*?\b)?(?:obsolete|archaic)\b[^\]]*?\]|'
-    r'\b(?:obsolete|archaic)\s+(?:form|spelling|variant|term|word|use|meaning)\b|'
-    r'^\s*(?:obsolete|archaic)\b|'
+    r'\((?:[^)]*?\b)?obsolete\b[^)]*?\)|'
+    r'\[(?:[^\]]*?\b)?obsolete\b[^\]]*?\]|'
+    r'\bobsolete\s+(?:form|spelling|variant|term|word|use|meaning)\b|'
+    r'^\s*obsolete\b|'
     r'\bnow\s+obsolete\b'
     r')'
 )
