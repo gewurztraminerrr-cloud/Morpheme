@@ -4300,9 +4300,11 @@ async function _doUpdateGameState(incomingState = null) {
             html += '</table>';
             
             const targetEl = showRemainingInClues ? cluesListEl : remainingListEl;
-            if (targetEl && html !== lastRemainingWordsHtml) {
+            const modeChanged = targetEl && targetEl.dataset.viewMode !== 'remaining';
+            if (targetEl && (html !== lastRemainingWordsHtml || modeChanged)) {
                 const prevScrollTop = targetEl.scrollTop;
                 lastRemainingWordsHtml = html;
+                targetEl.dataset.viewMode = 'remaining';
                 targetEl.innerHTML = html;
                 if (prevScrollTop > 0) {
                     targetEl.scrollTop = prevScrollTop;
@@ -4415,8 +4417,10 @@ async function _doUpdateGameState(incomingState = null) {
                         `;
                     }).join('');
                     
-                    if (clueListHtml !== lastCluesWordsHtml) {
+                    const cluesModeChanged = cluesListEl.dataset.viewMode !== 'clues';
+                    if (clueListHtml !== lastCluesWordsHtml || cluesModeChanged) {
                         lastCluesWordsHtml = clueListHtml;
+                        cluesListEl.dataset.viewMode = 'clues';
                         cluesListEl.innerHTML = clueListHtml;
                         if (oldScrollTop > 0) {
                             cluesListEl.scrollTop = oldScrollTop;
@@ -15448,8 +15452,11 @@ document.addEventListener('click', (e) => {
 
 // Clues toggle button click listener
 document.addEventListener('click', (e) => {
-    if (e.target.id === 'clues-toggle-remaining-btn') {
+    if (e.target.closest('#clues-toggle-remaining-btn')) {
         window._cluesShowRemaining = !window._cluesShowRemaining;
+        lastRemainingWordsHtml = null;
+        lastCluesWordsHtml = null;
+        window.lastRenderedStateJSON = null;
         // When switching TO Remaining, reset scroll to top so word counts
         // per letter length are visible from the start (user request).
         if (window._cluesShowRemaining) {
