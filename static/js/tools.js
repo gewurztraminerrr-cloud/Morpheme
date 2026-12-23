@@ -10379,12 +10379,12 @@ async function runValidationCheck() {
                 listsEl.appendChild(newEl);
             }
             if (divBadgeEl) {
-                if (dInfo && (dInfo.has_divisions || (dInfo.length && dInfo.length >= 5))) {
+                if (data.is_valid && dInfo && (dInfo.has_divisions || (dInfo.length && dInfo.length >= 5))) {
                     const divLabel = `Div ${dInfo.division || 1} of ${dInfo.max_divisions || 1} (${dInfo.points || dInfo.base_points || 0} of ${dInfo.max_points || 0} pts)`;
                     divBadgeEl.textContent = divLabel;
                     divBadgeEl.title = `Point Value: ${dInfo.points || dInfo.base_points || 0} pts (Division ${dInfo.division || 1} of ${dInfo.max_divisions || 1}, Max: ${dInfo.max_points || 0} pts)`;
                     divBadgeEl.style.display = 'inline-flex';
-                } else if (dInfo && (dInfo.points || dInfo.base_points)) {
+                } else if (data.is_valid && dInfo && (dInfo.points || dInfo.base_points)) {
                     const pts = dInfo.points || dInfo.base_points || 1;
                     divBadgeEl.textContent = `${pts} pt${pts === 1 ? '' : 's'}`;
                     divBadgeEl.title = `Point Value: ${pts} pt${pts === 1 ? '' : 's'}`;
