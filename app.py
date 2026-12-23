@@ -1391,8 +1391,8 @@ def get_word_definitions_for_aw_check(word, allow_online=True):
     except Exception as e:
         pass
 
-    # 3. If no full definition or if only proper noun, fetch online Wiktionary definitions (fast bounded lookup)
-    needs_online = allow_online and ((not defs) or all(d.startswith('(Proper noun)') or _AW_DISALLOWED_PROPER_NOUN_REGEX.search(d) for d in defs))
+    # 3. Fetch online Wiktionary definitions when allow_online=True (fast bounded lookup, catches obsolete/archaic tags)
+    needs_online = bool(allow_online)
     if needs_online:
         import urllib.request, urllib.parse, json, html
         # Try lowercase first (most common) then title-cased if needed
