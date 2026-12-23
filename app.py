@@ -12942,6 +12942,43 @@ def _prune_non_visible_loop():
 threading.Thread(target=_prune_non_visible_loop, daemon=True).start()
 
 TOOLS_DICT_CACHE = {}
+
+def _parse_new_word_date_tuple(d_str):
+    try:
+        parts = d_str.strip().split('/')
+        if len(parts) == 3:
+            return (int(parts[2]), int(parts[1]), int(parts[0]))
+        parts = d_str.strip().split('-')
+        if len(parts) == 3:
+            return (int(parts[0]), int(parts[1]), int(parts[2]))
+    except Exception:
+        pass
+    return (0, 0, 0)
+
+def _load_top_new_aw_words(dict_dir, limit=10000):
+    p = os.path.join(dict_dir, 'added_words_dates.txt')
+    if not os.path.exists(p):
+        return set()
+    by_date = {}
+    seen = set()
+    with open(p, 'r', encoding='utf-8', errors='ignore') as f:
+        for line in f:
+            s = line.strip()
+            if not s or s.startswith('#'):
+                continue
+            parts = s.split()
+            w = parts[0].upper()
+            if w in seen:
+                continue
+            seen.add(w)
+            d = parts[1] if len(parts) >= 2 else ''
+            by_date.setdefault(d, []).append(w)
+    ordered = []
+    for d in sorted(by_date.keys(), key=_parse_new_word_date_tuple, reverse=True):
+        ordered.extend(by_date[d])
+        if len(ordered) >= limit:
+            break
+    return set(ordered[:limit])
 COMBO_QUERY_CACHE = {}
 LAST_ADDED_WORDS_MTIME = None
 
@@ -13090,15 +13127,11 @@ def load_tools_dictionary(dict_name):
                 words = {line.strip().split()[0].upper() for line in f if line.strip() and not line.strip().startswith('#')}
         print(f"[Tools] Loaded New CSW Words dictionary: {len(words)} unique words")
     elif norm_dict == 'new_added':
-        p = os.path.join(dict_dir, 'added_words_dates.txt')
-        words = set()
-        if os.path.exists(p):
-            with open(p, 'r', encoding='utf-8', errors='ignore') as f:
-                words = {line.strip().split()[0].upper() for line in f if line.strip() and not line.strip().startswith('#')}
+        words = _load_top_new_aw_words(dict_dir, limit=10000)
         print(f"[Tools] Loaded New AW Words dictionary: {len(words)} unique words")
     elif norm_dict == 'all_new':
-        words = set()
-        for new_f in ['new_NWL.txt', 'new_CSW.txt', 'added_words_dates.txt']:
+        words = _load_top_new_aw_words(dict_dir, limit=10000)
+        for new_f in ['new_NWL.txt', 'new_CSW.txt']:
             p = os.path.join(dict_dir, new_f)
             if os.path.exists(p):
                 with open(p, 'r', encoding='utf-8', errors='ignore') as f:
