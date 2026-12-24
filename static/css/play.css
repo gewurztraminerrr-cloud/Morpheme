@@ -21636,7 +21636,7 @@ body.is-desktop .replay-subheader .replay-controls {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
-    align-items: center !important;
+    align-items: stretch !important;
     gap: 8px !important;
     flex: 1 1 auto !important;
     min-width: 0 !important;
@@ -21660,7 +21660,10 @@ body.is-desktop .replay-subheader #skip-replay-btn {
     padding: 7px 10px !important;
     font-size: 0.78rem !important;
     white-space: nowrap !important;
-    flex-shrink: 0 !important;
+    flex: 1 1 auto !important;
+    align-self: stretch !important;
+    justify-content: center !important;
+    text-align: center !important;
 }
 
 @media (min-width: 769px) {
