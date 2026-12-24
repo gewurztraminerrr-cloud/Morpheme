@@ -15585,6 +15585,16 @@ def send_private_message():
             INSERT INTO private_messages (sender_id, receiver_id, sender_username, message)
             VALUES (?, ?, ?, ?)
         ''', (sender[0], receiver[0], sender[1], message_text))
+        conn.execute('''
+            DELETE FROM private_messages
+            WHERE ((sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?))
+              AND id NOT IN (
+                  SELECT id FROM private_messages
+                  WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?)
+                  ORDER BY timestamp DESC, id DESC
+                  LIMIT 50
+              )
+        ''', (sender[0], receiver[0], receiver[0], sender[0], sender[0], receiver[0], receiver[0], sender[0]))
         conn.commit()
         return jsonify({'success': True})
     except Exception as e:
@@ -15614,13 +15624,15 @@ def get_conversation(target_username):
         if not me or not them:
             return jsonify({'error': 'User not found'}), 404
             
-        # Get messages in both directions
+        # Get 50 most recent messages in both directions, returned chronologically
         messages = conn.execute('''
             SELECT sender_username, message, timestamp, is_read, sender_id
             FROM private_messages
             WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?)
-            ORDER BY timestamp ASC
+            ORDER BY timestamp DESC, id DESC
+            LIMIT 50
         ''', (me[0], them[0], them[0], me[0])).fetchall()
+        messages.reverse()
         
         # Mark as read
         conn.execute('''

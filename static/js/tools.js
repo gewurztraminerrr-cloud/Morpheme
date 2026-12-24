@@ -10523,12 +10523,6 @@ function closePrivateChat() {
     const modal = document.getElementById('private-chat-modal');
     if (!modal) return;
 
-    // Aggressively delete history from server
-    if (currentChatTarget) {
-        fetch(`/api/pm/clear/${encodeURIComponent(currentChatTarget)}`, { method: 'POST' })
-            .catch(err => console.error("Failed to clear PMs on server:", err));
-    }
-
     modal.classList.add('hidden');
 
     // Clear ALL UI elements immediately
