@@ -4820,6 +4820,17 @@ def init_db():
             )
         ''')
         conn.execute('CREATE INDEX IF NOT EXISTS idx_forum_responders_recipient ON forum_responders(recipient_id, timestamp DESC)')
+        conn.execute('''
+            DELETE FROM forum_responders
+            WHERE id NOT IN (
+                SELECT fr.id FROM forum_responders fr
+                WHERE (
+                    SELECT COUNT(*) FROM forum_responders fr2
+                    WHERE fr2.recipient_id = fr.recipient_id
+                      AND (fr2.timestamp > fr.timestamp OR (fr2.timestamp = fr.timestamp AND fr2.id > fr.id))
+                ) < 100
+            )
+        ''')
 
         # MIGRATION: Ensure forum_posts and forum_comments have post_number column
         try:
@@ -17198,6 +17209,8 @@ def get_forum_user_posts(username):
             FROM forum_posts p
             JOIN users u ON p.user_id = u.id
             WHERE LOWER(u.username) = LOWER(?)
+            ORDER BY p.timestamp DESC
+            LIMIT 100
         ''', (username,)).fetchall()
 
         # Fetch comments made by user
@@ -17211,6 +17224,8 @@ def get_forum_user_posts(username):
             JOIN forum_posts p ON c.post_id = p.id
             JOIN users u ON c.user_id = u.id
             WHERE LOWER(u.username) = LOWER(?)
+            ORDER BY c.timestamp DESC
+            LIMIT 100
         ''', (username,)).fetchall()
 
         posts = []
@@ -17716,6 +17731,16 @@ def process_forum_mentions(conn, text, post_id, comment_id, cat_id, cat_name, fa
                     recipient_username, responder_username, content, is_clicked
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
             ''', (recip_id, responder_user_id, post_id, comment_id, cat_id, cat_name, actual_num, recip_name, responder_username, text))
+            conn.execute('''
+                DELETE FROM forum_responders
+                WHERE recipient_id = ?
+                  AND id NOT IN (
+                      SELECT id FROM forum_responders
+                      WHERE recipient_id = ?
+                      ORDER BY timestamp DESC, id DESC
+                      LIMIT 100
+                  )
+            ''', (recip_id, recip_id))
 
 @app.route('/api/forum/posts', methods=['POST'])
 def create_forum_post():
