@@ -21644,7 +21644,8 @@ body.is-desktop .history-walkthrough-section .replay-controls {
         justify-content: center !important;
         gap: 6px !important;
         margin-left: auto !important;
-        flex-shrink: 0 !important;
+        flex-shrink: 1 !important;
+        min-width: 0 !important;
     }
 
     .replay-tab-btn,
@@ -21656,10 +21657,10 @@ body.is-desktop .history-walkthrough-section .replay-controls {
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        padding: 7px 24px !important;
+        padding: 7px 16px !important;
         font-size: 0.82rem !important;
         font-weight: 700 !important;
-        min-width: 230px !important;
+        min-width: 115px !important;
         width: 100% !important;
         height: auto !important;
         border-radius: 8px !important;
@@ -21680,7 +21681,8 @@ body.is-desktop .replay-subheader .replay-tab-group {
     justify-content: center !important;
     gap: 6px !important;
     margin-left: auto !important;
-    flex-shrink: 0 !important;
+    flex-shrink: 1 !important;
+    min-width: 0 !important;
 }
 
 body.is-desktop .replay-tab-btn,
@@ -21692,10 +21694,10 @@ body.is-desktop .replay-subheader .replay-tab-btn {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    padding: 7px 24px !important;
+    padding: 7px 16px !important;
     font-size: 0.82rem !important;
     font-weight: 700 !important;
-    min-width: 230px !important;
+    min-width: 115px !important;
     width: 100% !important;
     height: auto !important;
     border-radius: 8px !important;
