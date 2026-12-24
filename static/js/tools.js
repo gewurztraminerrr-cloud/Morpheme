@@ -14306,7 +14306,7 @@ window.renderWordChartDicts = function(totals, dists) {
     if (!tbody || !dists) return;
 
     const lengths = [];
-    for (let i = 2; i <= 15; i++) {
+    for (let i = 3; i <= 15; i++) {
         lengths.push(String(i));
     }
     lengths.push('16+');
