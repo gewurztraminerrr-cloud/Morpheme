@@ -348,6 +348,16 @@
         });
     }
 
+    function updateBotControlsVisibility(tab) {
+        const isFriends = tab === 'friends';
+        const botGroup = document.querySelector('.bot-toggle-group');
+        const botsList = document.getElementById('solo-bots-list');
+        const addBotBtn = document.getElementById('add-bot-btn');
+        if (botGroup) botGroup.classList.toggle('hidden', isFriends);
+        if (botsList) botsList.classList.toggle('hidden', isFriends);
+        if (addBotBtn) addBotBtn.disabled = isFriends;
+    }
+
     function init() {
         // Tab switching
         document.querySelectorAll('.sf-tab-btn').forEach(btn => {
@@ -357,6 +367,7 @@
                 const tab = btn.dataset.sfTab;
                 document.querySelectorAll('.sf-tab-content').forEach(c => c.classList.add('hidden'));
                 document.getElementById('sf-tab-' + tab).classList.remove('hidden');
+                updateBotControlsVisibility(tab);
                 if (tab === 'friends') {
                     fetchFriendsList();
                 } else {
@@ -367,6 +378,8 @@
                 }
             });
         });
+        const activeSfTab = document.querySelector('.sf-tab-btn.active');
+        updateBotControlsVisibility(activeSfTab ? activeSfTab.dataset.sfTab : 'solo');
 
         // Subtab switching
         document.querySelectorAll('.sf-subtab-btn').forEach(btn => {
@@ -793,10 +806,6 @@
         }
 
         const participants = usernames.map(u => ({ username: u, is_ai: false }));
-        // Include bots if any
-        soloBots.forEach(b => {
-            participants.push({ username: b.username, is_ai: true, ai_rating: b.rating });
-        });
 
         try {
             const res = await fetch('/api/private-match/create', {

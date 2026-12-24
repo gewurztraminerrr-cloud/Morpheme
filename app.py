@@ -19315,6 +19315,12 @@ def create_private_match():
         }), 400
         
     participants = data.get('participants', [])
+    if match_type == 'with_friends' and any(isinstance(p, dict) and p.get('is_ai') for p in participants):
+        return jsonify({
+            'success': False,
+            'error': 'AI bots are only allowed in Solo matches.',
+            'message': 'AI bots are only allowed in Solo matches.'
+        }), 400
     
     try:
         match_id = private_match_manager.create_match(session['user_id'], match_type, parameters, participants)
@@ -19584,8 +19590,8 @@ def rematch_private_match():
     
     participants = []
     for p in old_players:
-        if p['user_id'] == session['user_id']:
-            continue # Skip self, will be added as creator
+        if p['user_id'] == session['user_id'] or p['is_ai']:
+            continue # Skip self (added as creator) and AI bots (Solo-only)
             
         part = {
             'username': p['username'],
