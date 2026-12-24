@@ -21618,17 +21618,25 @@ body.is-desktop #players-list .player-item {
     gap: 4px !important;
 }
 
-body.is-desktop .history-walkthrough-section .replay-subheader {
+body.is-desktop .history-walkthrough-section .replay-subheader,
+body.is-desktop .replay-subheader {
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 16px !important;
+    gap: 10px !important;
     flex-wrap: nowrap !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
 }
 
-body.is-desktop .history-walkthrough-section .replay-controls {
-    flex-shrink: 0 !important;
+body.is-desktop .history-walkthrough-section .replay-controls,
+body.is-desktop .replay-subheader .replay-controls {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    align-items: center !important;
 }
 
 @media (min-width: 769px) {
