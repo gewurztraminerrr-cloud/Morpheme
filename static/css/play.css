@@ -28731,12 +28731,14 @@ body.theme-white #tool-reverse-dictionary .reverse-dict-highlight,
     /* Subtab 2: Dictionary Word Counts */
     #tool-word-chart #subtab-pane-wc-dicts .new-users-stats-grid {
         flex: 0 0 auto !important;
-        margin-bottom: 8px !important;
-        gap: 6px !important;
+        padding: 6px 4px !important;
+        margin-top: 4px !important;
+        margin-bottom: 18px !important;
+        gap: 10px !important;
     }
 
     #tool-word-chart #subtab-pane-wc-dicts .new-users-stats-grid .stat-box {
-        padding: 6px 8px !important;
+        padding: 10px 12px !important;
     }
 
     #tool-word-chart #subtab-pane-wc-dicts .new-users-stats-grid .stat-num {
@@ -31046,14 +31048,15 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         flex: 0 0 auto !important;
         display: grid !important;
         grid-template-columns: repeat(3, 1fr) !important;
-        gap: 5px !important;
-        margin-top: 0 !important;
-        margin-bottom: 6px !important;
+        padding: 6px 4px !important;
+        gap: 7px !important;
+        margin-top: 4px !important;
+        margin-bottom: 14px !important;
     }
 
     #page-tools #subtab-pane-wc-dicts .new-users-stats-grid .stat-box,
     body.is-mobile #subtab-pane-wc-dicts .new-users-stats-grid .stat-box {
-        padding: 4px 5px !important;
+        padding: 7px 6px !important;
         border-radius: 6px !important;
     }
 
