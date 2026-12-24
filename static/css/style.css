@@ -10651,11 +10651,69 @@ select option,
 }
 
 
+/* PC/Desktop Login Layout — fit entire auth panel including bottom install link on screen */
+@media (min-width: 901px) {
+    #page-login {
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+    }
+    #page-login .auth-container {
+        margin: 6px auto !important;
+        padding: 20px 32px !important;
+    }
+    #page-login .auth-container h2 {
+        margin-bottom: 4px !important;
+        font-size: 1.5rem !important;
+    }
+    #page-login #total-user-count {
+        margin-bottom: 10px !important;
+        font-size: 0.82rem !important;
+        min-height: 16px !important;
+    }
+    #page-login .auth-tabs {
+        margin-bottom: 12px !important;
+    }
+    #page-login .tab-btn {
+        padding: 8px 12px !important;
+        font-size: 0.95rem !important;
+    }
+    #page-login .auth-form {
+        gap: 9px !important;
+    }
+    #page-login .auth-form input,
+    #page-login .auth-form select {
+        padding: 10px 14px !important;
+        font-size: 0.95rem !important;
+    }
+    #page-login .captcha-container {
+        margin-bottom: 4px !important;
+    }
+    #page-login .auth-form .error-message {
+        min-height: 0 !important;
+    }
+    #page-login .auth-form button {
+        padding: 11px 16px !important;
+        font-size: 1rem !important;
+    }
+    #page-login #guest-login-btn {
+        margin-top: 0 !important;
+    }
+    #page-login #login-device-guide-btn {
+        padding: 6px 14px !important;
+        font-size: 0.76rem !important;
+    }
+}
+
 /* PC/Desktop Widescreen Login Layout Overrides */
 @media (min-width: 1800px) {
     .auth-container {
         max-width: 620px !important;
         padding: 50px 60px !important;
+    }
+    #page-login .auth-container {
+        max-width: 600px !important;
+        margin: 10px auto !important;
+        padding: 26px 44px !important;
     }
 }
 
