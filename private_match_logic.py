@@ -773,8 +773,12 @@ class PrivateMatchManager:
         
         if rating is None: rating = 1200
         r = max(400, min(5000, int(rating)))
+        def _norm_gt(gt):
+            s = str(gt or 'accumulative').lower().replace('solo_', '')
+            return 'accumulative' if s in ('', 'classic') else s
+
         cfg_key = (
-            str(game_type or '').lower().replace('solo_', ''),
+            _norm_gt(game_type),
             str(board_dimensions or '').lower(),
             int(duration or 45)
         )
@@ -794,7 +798,10 @@ class PrivateMatchManager:
                 cur = conn.execute('''
                     SELECT user_rating, wpm, words_json, game_type, board_dimensions, round_duration
                     FROM round_history
-                    WHERE user_id > 0 AND round_duration < 7200 AND total_score > 0
+                    WHERE user_id > 0
+                      AND round_duration < 7200
+                      AND total_score > 0
+                      AND LOWER(COALESCE(game_type, 'accumulative')) IN ('accumulative', 'classic', 'solo_accumulative')
                     ORDER BY timestamp DESC
                     LIMIT 2500
                 ''')
@@ -816,7 +823,7 @@ class PrivateMatchManager:
                     dur_val = int(r_dur or 45)
                     wpm_val = r_wpm or (num_words * 60.0 / max(1, dur_val))
                     rec_cfg = (
-                        str(r_gt or '').lower().replace('solo_', ''),
+                        _norm_gt(r_gt),
                         str(r_dims or '').lower(),
                         dur_val
                     )
