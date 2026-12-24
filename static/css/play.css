@@ -21624,7 +21624,8 @@ body.is-desktop .replay-subheader {
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 10px !important;
+    gap: 8px !important;
+    padding: 8px 10px !important;
     flex-wrap: nowrap !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
@@ -21632,11 +21633,34 @@ body.is-desktop .replay-subheader {
 
 body.is-desktop .history-walkthrough-section .replay-controls,
 body.is-desktop .replay-subheader .replay-controls {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px !important;
     flex: 1 1 auto !important;
     min-width: 0 !important;
-    flex-wrap: wrap !important;
-    gap: 8px !important;
-    align-items: center !important;
+}
+
+body.is-desktop .history-walkthrough-section .replay-watch-btn,
+body.is-desktop .replay-subheader .replay-watch-btn {
+    padding: 6px 10px !important;
+    min-width: 0 !important;
+    flex-shrink: 1 !important;
+}
+
+body.is-desktop .history-walkthrough-section .replay-watch-btn .replay-btn-subtext,
+body.is-desktop .replay-subheader .replay-watch-btn .replay-btn-subtext {
+    font-size: 0.58rem !important;
+    letter-spacing: 0.1px !important;
+}
+
+body.is-desktop .history-walkthrough-section #skip-replay-btn,
+body.is-desktop .replay-subheader #skip-replay-btn {
+    padding: 7px 10px !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
 }
 
 @media (min-width: 769px) {
@@ -21652,7 +21676,7 @@ body.is-desktop .replay-subheader .replay-controls {
         justify-content: center !important;
         gap: 6px !important;
         margin-left: auto !important;
-        flex-shrink: 1 !important;
+        flex-shrink: 0 !important;
         min-width: 0 !important;
     }
 
@@ -21665,10 +21689,10 @@ body.is-desktop .replay-subheader .replay-controls {
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        padding: 7px 16px !important;
-        font-size: 0.82rem !important;
+        padding: 6px 12px !important;
+        font-size: 0.78rem !important;
         font-weight: 700 !important;
-        min-width: 115px !important;
+        min-width: 96px !important;
         width: 100% !important;
         height: auto !important;
         border-radius: 8px !important;
@@ -21689,7 +21713,7 @@ body.is-desktop .replay-subheader .replay-tab-group {
     justify-content: center !important;
     gap: 6px !important;
     margin-left: auto !important;
-    flex-shrink: 1 !important;
+    flex-shrink: 0 !important;
     min-width: 0 !important;
 }
 
@@ -21702,10 +21726,10 @@ body.is-desktop .replay-subheader .replay-tab-btn {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    padding: 7px 16px !important;
-    font-size: 0.82rem !important;
+    padding: 6px 12px !important;
+    font-size: 0.78rem !important;
     font-weight: 700 !important;
-    min-width: 115px !important;
+    min-width: 96px !important;
     width: 100% !important;
     height: auto !important;
     border-radius: 8px !important;
