@@ -18910,10 +18910,8 @@ body.theme-white .find-count-division-badge,
 }
 
 .full-list-item {
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: 0.5px;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 0.85rem;
     color: var(--text-primary);
     opacity: 0.88;
     padding: 2px 4px;
