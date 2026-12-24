@@ -16607,19 +16607,19 @@ def _compute_word_chart_distributions():
         return cached_dist
 
     def get_dist(w_set):
-        dist = {str(i): 0 for i in range(2, 16)}
+        dist = {str(i): 0 for i in range(3, 16)}
         dist["16+"] = 0
         for w in list(w_set):
             l = len(w)
-            if l < 2: continue
+            if l < 3: continue
             elif l >= 16: dist["16+"] += 1
             else: dist[str(l)] += 1
         return dist
 
-    nwl_snap = set(nwl_set)
-    csw_snap = set(csw_set)
-    aw_snap = set(aw_set)
-    long_snap = set(long_set)
+    nwl_snap = {w for w in nwl_set if len(w) >= 3}
+    csw_snap = {w for w in csw_set if len(w) >= 3}
+    aw_snap = {w for w in aw_set if len(w) >= 3}
+    long_snap = {w for w in long_set if len(w) >= 3}
     all_unique_set = nwl_snap | csw_snap | aw_snap | long_snap
 
     dict_totals = {
