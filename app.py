@@ -15700,12 +15700,39 @@ def get_unread_count():
         ''', (user[0],)).fetchall()
         
         latest_timestamp = conn.execute('SELECT MAX(timestamp) FROM private_messages WHERE receiver_id = ? AND is_read = 0', (user[0],)).fetchone()[0]
+        dismissed_row = conn.execute("SELECT setting_value FROM user_settings WHERE user_id = ? AND setting_key = 'pm_dismissed_ts'", (user[0],)).fetchone()
+        dismissed_ts = dismissed_row[0] if dismissed_row else None
         
         return jsonify({
             'count': count, 
             'senders': [s[0] for s in senders_rows],
-            'latest_timestamp': latest_timestamp
+            'latest_timestamp': latest_timestamp,
+            'dismissed_ts': dismissed_ts
         })
+    finally:
+        conn.close()
+
+@app.route('/api/pm/dismiss', methods=['POST'])
+def dismiss_pm_notification():
+    if 'username' not in session:
+        return jsonify({'error': 'Login required'}), 401
+    data = request.json or {}
+    ts = data.get('timestamp')
+    conn = sqlite3.connect(DB_PATH, timeout=30)
+    try:
+        user = conn.execute('SELECT id FROM users WHERE username = ? COLLATE NOCASE', (session['username'],)).fetchone()
+        if not user:
+            return jsonify({'error': 'User not found'}), 404
+        if not ts:
+            ts = conn.execute('SELECT MAX(timestamp) FROM private_messages WHERE receiver_id = ? AND is_read = 0', (user[0],)).fetchone()[0]
+        if ts:
+            conn.execute('''
+                INSERT INTO user_settings (user_id, setting_key, setting_value)
+                VALUES (?, 'pm_dismissed_ts', ?)
+                ON CONFLICT(user_id, setting_key) DO UPDATE SET setting_value = excluded.setting_value
+            ''', (user[0], str(ts)))
+            conn.commit()
+        return jsonify({'success': True, 'dismissed_ts': ts})
     finally:
         conn.close()
 

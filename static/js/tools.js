@@ -10848,13 +10848,22 @@ async function checkForUnreadPMs() {
                 return;
             }
 
-            // Check if user explicitly clicked Dismiss on this exact message timestamp
-            const dismissedTs = sessionStorage.getItem('morpheme_pm_dismissed_ts');
-            const isDismissed = (dismissedTs && String(dismissedTs) === String(latestTimestamp));
+            // Check if user explicitly clicked Dismiss on this notification (persisted locally + server-side)
+            const dismissKey = `morpheme_pm_dismissed_ts_${String(window.currentUser || 'anon').toLowerCase()}`;
+            const localDismissedTs = localStorage.getItem(dismissKey) || sessionStorage.getItem('morpheme_pm_dismissed_ts');
+            const serverDismissedTs = data.dismissed_ts || null;
+            let effectiveDismissedTs = localDismissedTs;
+            if (serverDismissedTs && (!effectiveDismissedTs || String(serverDismissedTs) > String(effectiveDismissedTs))) {
+                effectiveDismissedTs = String(serverDismissedTs);
+                localStorage.setItem(dismissKey, effectiveDismissedTs);
+            }
+            const isDismissed = !!(effectiveDismissedTs && String(latestTimestamp) <= String(effectiveDismissedTs));
 
             if (!isDismissed) {
                 // Keep the invitation toast visible and updated so user can open & respond at any time
                 showPMNotification(latestSender, count, latestTimestamp);
+            } else {
+                document.getElementById('pm-toast')?.remove();
             }
 
             pmState.lastTimestamp = latestTimestamp;
@@ -10911,13 +10920,22 @@ function showPMNotification(sender, count, timestamp) {
 }
 
 window.handleToastDismiss = (timestamp) => {
+    const dismissKey = `morpheme_pm_dismissed_ts_${String(window.currentUser || 'anon').toLowerCase()}`;
     if (timestamp) {
+        localStorage.setItem(dismissKey, String(timestamp));
         sessionStorage.setItem('morpheme_pm_dismissed_ts', String(timestamp));
     }
     document.getElementById('pm-toast')?.remove();
+    fetch('/api/pm/dismiss', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ timestamp: timestamp || null })
+    }).catch(err => console.warn('[PM] Failed to persist dismiss:', err));
 };
 
 window.handleToastRespond = (sender) => {
+    const dismissKey = `morpheme_pm_dismissed_ts_${String(window.currentUser || 'anon').toLowerCase()}`;
+    localStorage.removeItem(dismissKey);
     sessionStorage.removeItem('morpheme_pm_dismissed_ts');
     document.getElementById('pm-toast')?.remove();
     openPrivateChat(sender);
