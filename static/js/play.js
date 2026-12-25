@@ -1180,6 +1180,8 @@ async function ejectToLobby(reason = "inactivity") {
         window._intermissionVibrationTimer = null;
     }
     window.currentRoomId = null;
+    window._entryChatRoomId = null;
+    window._hiddenEntryChatKeys = null;
     window.lastGameState = null;
     window._predictedRatingChanges = null;
     window._lastGameStateFetchedTime = 0;
@@ -2307,6 +2309,8 @@ async function _doUpdateGameState(incomingState = null) {
                     if (errData && (errData.banned || errData.is_banned || errorMsg.toLowerCase().includes('banned'))) {
                         stopPolling();
                         window.currentRoomId = null;
+    window._entryChatRoomId = null;
+    window._hiddenEntryChatKeys = null;
                         try { localStorage.removeItem('last_joined_room'); } catch(e) {}
                         const banMsg = errData.error || 'Your account has been permanently banned from Morpheme.';
                         if (typeof window.showAlertModal === 'function') {
@@ -2349,6 +2353,8 @@ async function _doUpdateGameState(incomingState = null) {
                         // Generic failure (only if we are established or exhausted retries)
                         stopPolling();
                         window.currentRoomId = null;
+    window._entryChatRoomId = null;
+    window._hiddenEntryChatKeys = null;
                         if (window.showPage) window.showPage('page-lobby');
                     }
                 }
@@ -2372,6 +2378,8 @@ async function _doUpdateGameState(incomingState = null) {
             console.warn('[play.js] Board generation failed for room. Ejecting to lobby with notice.');
             stopPolling();
             window.currentRoomId = null;
+    window._entryChatRoomId = null;
+    window._hiddenEntryChatKeys = null;
             localStorage.removeItem('last_joined_room');
             window._isEnteringRoom = false;
             window._isCreatingRoom = false;
@@ -6009,7 +6017,32 @@ function renderChat(messages) {
     const listEl = document.getElementById('chat-history');
     if (!listEl) return;
 
-    if (!messages || messages.length === 0) {
+    const activeRoomId = window.currentRoomId || (window.lastGameState && window.lastGameState.room_id) || '';
+    if (activeRoomId && window._entryChatRoomId !== activeRoomId) {
+        window._entryChatRoomId = activeRoomId;
+        window._hiddenEntryChatKeys = new Set();
+        const myUname = (typeof currentUser !== 'undefined' && currentUser && currentUser.username)
+            ? String(currentUser.username).trim().toLowerCase()
+            : String(localStorage.getItem('morpheme_username') || '').trim().toLowerCase();
+        if (Array.isArray(messages)) {
+            const lastIdx = messages.length - 1;
+            messages.forEach((m, idx) => {
+                const txt = String((m && m.message) || '');
+                if (m && m.is_system && txt.endsWith('has entered the room.')) {
+                    const isMyLatestEntry = (idx === lastIdx) && myUname && txt.toLowerCase() === `${myUname} has entered the room.`;
+                    if (!isMyLatestEntry) {
+                        window._hiddenEntryChatKeys.add(`${m.time || 0}_${txt}`);
+                    }
+                }
+            });
+        }
+    }
+
+    const visibleMessages = (Array.isArray(messages) && window._hiddenEntryChatKeys && window._hiddenEntryChatKeys.size > 0)
+        ? messages.filter(m => !window._hiddenEntryChatKeys.has(`${(m && m.time) || 0}_${(m && m.message) || ''}`))
+        : (messages || []);
+
+    if (visibleMessages.length === 0) {
         if (listEl.innerHTML.trim() === '') {
             listEl.innerHTML = '<p class="placeholder">No messages yet</p>';
         }
@@ -6017,14 +6050,14 @@ function renderChat(messages) {
     }
 
     // Only update if new messages arrived or message list changed
-    const latestMsg = messages[messages.length - 1];
+    const latestMsg = visibleMessages[visibleMessages.length - 1];
     const latestTimestamp = latestMsg ? (latestMsg.time || 0) : 0;
     const latestText = latestMsg ? (latestMsg.message || '') : '';
     const latestPlacement = latestMsg ? (latestMsg.placement || '') : '';
     const placementsCount = window._lastRoundPlacements ? window._lastRoundPlacements.size : 0;
-    const chatSig = `${messages.length}_${latestTimestamp}_${latestText}_${latestPlacement}_${placementsCount}`;
+    const chatSig = `${visibleMessages.length}_${latestTimestamp}_${latestText}_${latestPlacement}_${placementsCount}`;
     
-    if (chatSig === window._lastChatSignature && messages.length > 0) return;
+    if (chatSig === window._lastChatSignature && visibleMessages.length > 0) return;
     window._lastChatSignature = chatSig;
     lastChatTimestamp = latestTimestamp;
 
@@ -6047,7 +6080,7 @@ function renderChat(messages) {
     }
 
     // Render all messages (simple rebuild for now to ensure order)
-    const html = messages.map(msg => {
+    const html = visibleMessages.map(msg => {
         const username = msg.username;
         const text = msg.message;
         const isSystem = msg.is_system;
@@ -13612,6 +13645,8 @@ async function leaveCurrentRoom() {
     hasPlayedIntermissionBell = false;
     hasPlayedIntermissionVibration = false;
     window.currentRoomId = null;
+    window._entryChatRoomId = null;
+    window._hiddenEntryChatKeys = null;
     timerFormatIs24h = false;
     window._wasEverInRoster = false;
     localStorage.removeItem('last_joined_room');
