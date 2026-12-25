@@ -4844,8 +4844,8 @@ window.watchRoundHistory = async function (roomId, roundNum, isSnapshot = false,
         const isGot = !!userObj;
 
         let pts = isGot ? (userObj.points !== undefined ? userObj.points : calcWordScore(upper)) : calcWordScore(upper);
+        if (pts < 0 || (userObj && userObj.is_penalty)) return '';
         let ptsClass = 'walkthrough-pts';
-        if (pts < 0) ptsClass += ' penalty';
 
         if (isGot) {
             return `
@@ -4934,7 +4934,10 @@ window.watchRoundHistory = async function (roomId, roundNum, isSnapshot = false,
         const mergedWordsSet = new Set();
         (allWords || []).forEach(w => {
             const str = (typeof w === 'object' ? (w.word || w.text || '') : String(w || '')).trim().toUpperCase();
-            if (str) mergedWordsSet.add(str);
+            if (!str) return;
+            const uo = userWordsMap.get(str);
+            if (uo && (uo.is_penalty || (uo.points !== undefined && uo.points < 0))) return;
+            mergedWordsSet.add(str);
         });
         userWordsMap.forEach((val, key) => {
             if (!key) return;

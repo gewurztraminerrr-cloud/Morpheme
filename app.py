@@ -16525,7 +16525,8 @@ def get_round_replay():
         if words:
             for w in words:
                 w_str = (w.get('word') if isinstance(w, dict) else str(w) or '').strip().upper()
-                if w_str and (not isinstance(w, dict) or not w.get('is_penalty')):
+                is_pen = isinstance(w, dict) and (w.get('is_penalty') or (w.get('points') is not None and w.get('points') < 0))
+                if w_str and not is_pen:
                     all_words_set.add(w_str)
         all_words = sorted(list(all_words_set))
         
