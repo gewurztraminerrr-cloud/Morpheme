@@ -31954,6 +31954,11 @@ body.is-mobile #combo-explorer-explore-btn {
     box-sizing: border-box;
 }
 
+body.is-subanagrams #board-tab-unscramble,
+body.is-subanagrams #board-drawer-pane-unscramble {
+    display: none !important;
+}
+
 .board-bottom-tab {
     flex: 1 1 0;
     height: 24px;

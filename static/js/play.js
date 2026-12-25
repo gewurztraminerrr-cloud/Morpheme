@@ -4968,6 +4968,11 @@ function applyBoardDrawerDOM() {
 }
 
 function openBoardBottomTab(tabName, isUserAction = true) {
+    const isSub = (window.lastGameState && (window.lastGameState.game_type === 'subanagrams' || (window.lastGameState.room_id && String(window.lastGameState.room_id).includes('subanagrams')))) ||
+                  document.body.classList.contains('is-subanagrams');
+    if (isSub && tabName === 'unscramble') {
+        return;
+    }
     boardDrawerOpenTab = tabName;
     if (isUserAction && window.lastGameState) {
         boardDrawerUserToggledPhaseKey = `${window.lastGameState.current_round}_${window.lastGameState.state}`;
@@ -5089,7 +5094,9 @@ function updateIntermissionUnscramble(state) {
     const prevState = lastUnscrambleGameState;
     lastUnscrambleGameState = state ? state.state : null;
 
-    if (!state || state.state !== 'intermission' || !state.unscramble) {
+    const isSub = (state && (state.game_type === 'subanagrams' || (state.room_id && String(state.room_id).includes('subanagrams')))) ||
+                  document.body.classList.contains('is-subanagrams');
+    if (isSub || !state || state.state !== 'intermission' || !state.unscramble) {
         clearUnscrambleUI();
         if (unscrambleTickInterval) {
             clearInterval(unscrambleTickInterval);
