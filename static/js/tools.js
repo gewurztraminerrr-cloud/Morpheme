@@ -4937,7 +4937,9 @@ window.watchRoundHistory = async function (roomId, roundNum, isSnapshot = false,
             if (str) mergedWordsSet.add(str);
         });
         userWordsMap.forEach((val, key) => {
-            if (key) mergedWordsSet.add(key);
+            if (!key) return;
+            if (val && (val.is_penalty || (val.points !== undefined && val.points < 0))) return;
+            mergedWordsSet.add(key);
         });
 
         // Sort all words by length descending, then alphabetically
