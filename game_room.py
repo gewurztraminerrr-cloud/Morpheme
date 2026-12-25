@@ -516,9 +516,15 @@ class GameRoom:
             'rating': rating,
             'placement': placement
         })
-        # Keep only last 30 messages
-        if len(self.chat_messages) > 30:
+        # Keep only last 100 messages
+        while len(self.chat_messages) > 100:
             self.chat_messages.pop(0)
+
+    def _clear_entry_chat_messages(self):
+        self.chat_messages = [
+            m for m in self.chat_messages
+            if not (m.get('is_system') and str(m.get('message', '')).endswith('has entered the room.'))
+        ]
 
     def _trigger_wake_if_needed(self, is_ai, username):
         if not is_ai and self.time_limit < 7200:
@@ -736,7 +742,8 @@ class GameRoom:
             self.past_players[uid_str] = player
             self.players.sort(key=lambda p: p.rating, reverse=True)
             
-            # System Notice
+            # System Notice: clear previous "[username] has entered the room." messages
+            self._clear_entry_chat_messages()
             self.add_chat_message("System", f"{username} has entered the room.", is_system=True)
             
             if is_daily:
@@ -785,7 +792,8 @@ class GameRoom:
         spec = Player(user_id, username, rating, games_played=0) # Spectators don't really use this, but Player needs it
         self.spectators.append(spec)
         
-        # System Notice
+        # System Notice: clear previous "[username] has entered the room." messages
+        self._clear_entry_chat_messages()
         self.add_chat_message("System", f"{username} has entered the room.", is_system=True)
         return True
     

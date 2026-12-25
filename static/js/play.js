@@ -6230,7 +6230,7 @@ async function sendChatMessage() {
             window.lastGameState.chat_messages = [];
         }
         window.lastGameState.chat_messages.push(optimisticMsg);
-        if (window.lastGameState.chat_messages.length > 30) {
+        if (window.lastGameState.chat_messages.length > 100) {
             window.lastGameState.chat_messages.shift();
         }
         renderChat(window.lastGameState.chat_messages);
