@@ -10788,8 +10788,7 @@ async function fetchAndRenderFriends() {
                 <div class="friend-card ${isOnline ? 'online' : ''}" onclick="window.performProfileSearch('${friend.username}')">
                     ${avatarHtml}
                     <div class="friend-name-mini">
-                        ${friend.username}
-                        ${isOnline ? '<span class="status-indicator-mini online" style="display:inline-block; margin-left:5px; width:8px; height:8px;"></span>' : ''}
+                        <span class="status-indicator-mini ${isOnline ? 'online' : 'offline'}" style="display:inline-block; vertical-align:middle; margin-right:5px; width:8px; height:8px;${isOnline ? '' : ' background:#f43f5e; box-shadow:0 0 8px rgba(244,63,94,0.4);'}" title="${isOnline ? 'Online' : 'Offline'}"></span>${friend.username}
                     </div>
                     <div class="friend-flag-mini">${window.getFlagHtml ? window.getFlagHtml(friend.country_flag) : (friend.country_flag || '🏳️')}</div>
                     ${followBtnHtml}
