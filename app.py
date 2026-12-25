@@ -7196,40 +7196,12 @@ def get_public_profile(username, skip_presence_writes=False):
 
     # Multiplayer qualifying rounds rule:
     # If the number of people playing in a room, including themselves, is greater than or equal to 2,
-    # record the rounds in WIN RATE, PT SUM, and GAMES.
+    # record the rounds in WIN RATE, PT SUM, WORDS FOUND, and GAMES.
     multiplayer_rounds = [p for p in processed_all if len(p.get('all_players', [])) >= 2 and p.get('total_score', 0) > 0]
     games_played_period = len(multiplayer_rounds)
     pt_sum_period = sum(p['total_score'] for p in multiplayer_rounds)
     wins_period = sum(1 for p in multiplayer_rounds if p['all_players'] and p['total_score'] >= p['all_players'][0]['score'])
-
-    # WORDS: Total count of words the user got regardless of what room they are in
-    cursor_all_words = conn.execute(f'''
-        SELECT words_json FROM round_history
-        WHERE user_id = ? {time_filter}
-    ''', (user_id,))
-    total_words_count = 0
-    for (w_json,) in cursor_all_words.fetchall():
-        try:
-            if not w_json: continue
-            w_list = json.loads(w_json)
-            if isinstance(w_list, list):
-                total_words_count += sum(1 for w in w_list if not (isinstance(w, dict) and (w.get('is_penalty') or w.get('points', 0) < 0)))
-        except Exception:
-            continue
-
-    # Also include any historical word finds preserved in word_finds if non-visible rounds were pruned
-    try:
-        cursor_wf = conn.execute(f'''
-            SELECT COUNT(*) FROM word_finds WHERE user_id = ? AND round_history_id IS NULL {time_filter}
-        ''', (user_id,))
-        wf_row = cursor_wf.fetchone()
-        if wf_row and wf_row[0]:
-            total_words_count += wf_row[0]
-    except Exception:
-        pass
-
-    if period == 'all' and tot_input_words > total_words_count:
-        total_words_count = tot_input_words
+    total_words_count = sum(p.get('num_words', 0) for p in multiplayer_rounds)
 
     # TOP 10 RATE rule:
     # If the number of players is greater than or equal to 20, and if the room is ACCUMULATIVE, include TOP 10 RATE.
