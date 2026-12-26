@@ -13878,6 +13878,8 @@ def _classify_pair_maneuvers(source, target, limit=3):
             types.add('insertion')
         if pdel > 0 and rel == 0 and ins == 0:
             types.add('removal')
+    if 'removal' in types:
+        types.discard('switch_replace')
     return types
 
 
@@ -13952,16 +13954,16 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
                 if sub_len >= 5 or (d == 0 and sub_len >= 3):
                     for start in range(source_len - sub_len + 1):
                         sub = s[start:start + sub_len]
-                        if target_mp in (1, 2, 'all'):
+                        if target_mp in (1, 'all'):
                             orig0, orig_end = sub[0], sub[-1]
                             for c in common_chars:
                                 if c != orig0:
                                     cand = c + sub[1:]
-                                    if cand in dict_set and is_valid_candidate(w, cand, 1 if target_mp in (1, 2) else target_mp, direction, target_diff, dict_set, c_engine) and maneuver in classify_combo_maneuvers(w, cand, direction):
+                                    if cand in dict_set and is_valid_candidate(w, cand, target_mp, direction, target_diff, dict_set, c_engine) and maneuver in classify_combo_maneuvers(w, cand, direction):
                                         return True
                                 if c != orig_end:
                                     cand = sub[:-1] + c
-                                    if cand in dict_set and is_valid_candidate(w, cand, 1 if target_mp in (1, 2) else target_mp, direction, target_diff, dict_set, c_engine) and maneuver in classify_combo_maneuvers(w, cand, direction):
+                                    if cand in dict_set and is_valid_candidate(w, cand, target_mp, direction, target_diff, dict_set, c_engine) and maneuver in classify_combo_maneuvers(w, cand, direction):
                                         return True
                         if target_mp in (2, 'all') and sub_len > 4:
                             for i in range(1, sub_len - 1):
@@ -14098,13 +14100,6 @@ def tools_combo_explorer():
                 for m in words_in_g:
                     if m not in mp_matches and len(m) != 4:
                         mp_matches.append(m)
-        elif maneuver == 'switch_replace' and target_mp == 2:
-            mp_matches = []
-            for g_mp in (1, 2):
-                words_in_g = combo_res.get('mp_groups', {}).get(str(g_mp), []) or combo_res.get('mp_groups', {}).get(g_mp, [])
-                for m in words_in_g:
-                    if m not in mp_matches and len(m) != 4:
-                        mp_matches.append(m)
         else:
             mp_matches = combo_res.get('mp_groups', {}).get(str(target_mp), []) or combo_res.get('mp_groups', {}).get(target_mp, [])
         matches_list = [m for m in mp_matches if len(m) != 4]
@@ -14117,15 +14112,11 @@ def tools_combo_explorer():
         if direction == 'forwards':
             if target_mp == 'all':
                 matches_list = [m for m in matches_list if calculate_morpheme_metric(selected_word, m, 3)[0] <= 3]
-            elif maneuver == 'switch_replace' and target_mp == 2:
-                matches_list = [m for m in matches_list if calculate_morpheme_metric(selected_word, m, 2)[0] in (1, 2)]
             else:
                 matches_list = [m for m in matches_list if calculate_morpheme_metric(selected_word, m, target_mp)[0] == target_mp]
         elif direction == 'backwards':
             if target_mp == 'all':
                 matches_list = [m for m in matches_list if calculate_morpheme_metric(selected_word, m[::-1], 3)[0] <= 3]
-            elif maneuver == 'switch_replace' and target_mp == 2:
-                matches_list = [m for m in matches_list if calculate_morpheme_metric(selected_word, m[::-1], 2)[0] in (1, 2)]
             else:
                 matches_list = [m for m in matches_list if calculate_morpheme_metric(selected_word, m[::-1], target_mp)[0] == target_mp]
 
