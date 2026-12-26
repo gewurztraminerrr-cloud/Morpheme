@@ -13822,15 +13822,6 @@ def _classify_pair_maneuvers(source, target, limit=3):
         return types
 
     s_len, t_len = len(source), len(target)
-    if s_len >= t_len and (s_len - t_len) <= 3 and t_len >= 3:
-        for start in range(s_len - t_len + 1):
-            sub = source[start:start + t_len]
-            diffs = [i for i in range(t_len) if sub[i] != target[i]]
-            if len(diffs) == 1:
-                types.add('switch_replace')
-            elif len(diffs) == 2 and diffs[1] == diffs[0] + 1 and sub[diffs[0]] == target[diffs[1]] and sub[diffs[1]] == target[diffs[0]]:
-                types.add('switch_adjacent')
-
     char_to_s_indices = {}
     for idx, ch in enumerate(source):
         char_to_s_indices.setdefault(ch, []).append(idx)
@@ -13838,14 +13829,14 @@ def _classify_pair_maneuvers(source, target, limit=3):
     best_mp = limit + 1
     best_ops = []
 
-    def backtrack(t_idx, used_mask, m_len, min_s, max_s, tails):
+    def backtrack(t_idx, used_mask, m_len, min_s, max_s, tails, pairs):
         nonlocal best_mp, best_ops
-        if (t_idx - m_len) >= best_mp:
+        if (t_idx - m_len) > best_mp:
             return
         if m_len > 0:
             rel = m_len - len(tails)
             pdel = (max_s - min_s + 1) - m_len
-            if rel + pdel + (t_idx - m_len) >= best_mp:
+            if rel + pdel + (t_idx - m_len) > best_mp:
                 return
         if t_idx == t_len:
             if m_len > 0:
@@ -13855,9 +13846,9 @@ def _classify_pair_maneuvers(source, target, limit=3):
                 cost = rel + pdel + ins
                 if cost < best_mp:
                     best_mp = cost
-                    best_ops = [(rel, pdel, ins)]
+                    best_ops = [(rel, pdel, ins, pairs)]
                 elif cost == best_mp:
-                    best_ops.append((rel, pdel, ins))
+                    best_ops.append((rel, pdel, ins, pairs))
             return
         ch = target[t_idx]
         if ch in char_to_s_indices:
@@ -13867,19 +13858,44 @@ def _classify_pair_maneuvers(source, target, limit=3):
                     new_tails = tails + (s_idx,) if idx_b == len(tails) else tails[:idx_b] + (s_idx,) + tails[idx_b+1:]
                     new_min = s_idx if m_len == 0 else (min_s if min_s < s_idx else s_idx)
                     new_max = s_idx if m_len == 0 else (max_s if max_s > s_idx else s_idx)
-                    backtrack(t_idx + 1, used_mask | (1 << s_idx), m_len + 1, new_min, new_max, new_tails)
-        backtrack(t_idx + 1, used_mask, m_len, min_s, max_s, tails)
+                    backtrack(t_idx + 1, used_mask | (1 << s_idx), m_len + 1, new_min, new_max, new_tails, pairs + ((s_idx, t_idx),))
+        backtrack(t_idx + 1, used_mask, m_len, min_s, max_s, tails, pairs)
 
-    backtrack(0, 0, 0, 99, -1, ())
-    for rel, pdel, ins in best_ops:
-        if rel > 0 and pdel == 0 and ins == 0 and 'switch_adjacent' not in types:
-            types.add('relocation')
-        if ins > 0 and rel == 0 and pdel == 0:
+    backtrack(0, 0, 0, 99, -1, (), ())
+    if best_mp == 1 and any(rel == 0 and pdel == 1 and ins == 0 for rel, pdel, ins, _ in best_ops):
+        return {'removal'}
+    for rel, pdel, ins, pairs in best_ops:
+        if ins > 0:
             types.add('insertion')
-        if pdel > 0 and rel == 0 and ins == 0:
+        if pdel > 0:
             types.add('removal')
-    if 'removal' in types:
-        types.discard('switch_replace')
+
+        has_adj_swap = False
+        if rel > 0:
+            for k in range(len(pairs) - 1):
+                s_a, t_a = pairs[k]
+                s_b, t_b = pairs[k + 1]
+                if t_b == t_a + 1 and s_a == s_b + 1:
+                    has_adj_swap = True
+                    types.add('switch_adjacent')
+                    break
+            if not (rel == 1 and pdel == 0 and ins == 0 and has_adj_swap):
+                types.add('relocation')
+
+        if pairs:
+            min_s = min(s for s, _ in pairs)
+            max_s = max(s for s, _ in pairs)
+            min_t = pairs[0][1]
+            max_t = pairs[-1][1]
+            if (min_s > 0 and min_t > 0) or (max_s < s_len - 1 and max_t < t_len - 1):
+                types.add('switch_replace')
+            else:
+                for k in range(len(pairs) - 1):
+                    s_a, t_a = pairs[k]
+                    s_b, t_b = pairs[k + 1]
+                    if s_b - s_a > 1 and t_b - t_a > 1:
+                        types.add('switch_replace')
+                        break
     return types
 
 
@@ -13891,6 +13907,20 @@ def classify_combo_maneuvers(source, target, direction='both', limit=3):
     if direction in ('backwards', 'both'):
         types |= _classify_pair_maneuvers(source, target[::-1], limit)
     return types
+
+
+def _get_del1_map(dict_data, target_len):
+    cache = dict_data.setdefault('_del1_cache', {})
+    if target_len in cache:
+        return cache[target_len]
+    dmap = {}
+    for tw in dict_data['words']:
+        if len(tw) == target_len:
+            for j in range(target_len):
+                key = tw[:j] + tw[j+1:]
+                dmap.setdefault(key, []).append(tw)
+    cache[target_len] = dmap
+    return dmap
 
 
 def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_matrix, dict_lens_int, dict_masks, word_list, direction='both', base_dict_name='CSW', target_diff=None):
@@ -13965,12 +13995,40 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
                                     cand = sub[:-1] + c
                                     if cand in dict_set and is_valid_candidate(w, cand, target_mp, direction, target_diff, dict_set, c_engine) and maneuver in classify_combo_maneuvers(w, cand, direction):
                                         return True
-                        if target_mp in (2, 'all') and sub_len > 4:
+                        if target_mp in (2, 3, 'all') and sub_len > 4:
                             for i in range(1, sub_len - 1):
                                 orig = sub[i]
                                 for c in common_chars:
                                     if c != orig and _matches(sub[:i] + c + sub[i + 1:]):
                                         return True
+        if target_mp in (3, 'all'):
+            for s in dirs:
+                for d in allowed_diffs:
+                    t_len = source_len - d
+                    if t_len >= 5:
+                        sub_len = t_len - 1
+                        if sub_len >= 4:
+                            dmap = _get_del1_map(dict_data, t_len)
+                            for start in range(source_len - sub_len + 1):
+                                sub = s[start:start + sub_len]
+                                for i in range(sub_len):
+                                    orig = sub[i]
+                                    for c in common_chars:
+                                        if c != orig:
+                                            sw = sub[:i] + c + sub[i + 1:]
+                                            if sw in dmap and any(_matches(cand) for cand in dmap[sw]):
+                                                return True
+                    sub_len_rem = t_len + 1
+                    if 5 <= sub_len_rem <= source_len:
+                        for start in range(source_len - sub_len_rem + 1):
+                            sub = s[start:start + sub_len_rem]
+                            for j in range(1, sub_len_rem - 1):
+                                rem = sub[:j] + sub[j + 1:]
+                                for i in range(len(rem)):
+                                    orig = rem[i]
+                                    for c in common_chars:
+                                        if c != orig and _matches(rem[:i] + c + rem[i + 1:]):
+                                            return True
         return False
 
     if maneuver == 'relocation':
@@ -14012,23 +14070,79 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
                             for c in common_chars:
                                 if _matches(sub[:i] + c + sub[i:]):
                                     return True
+        if target_mp in (2, 3, 'all'):
+            for s in dirs:
+                for d in allowed_diffs:
+                    t_len = source_len - d
+                    if t_len >= 5:
+                        dmap = _get_del1_map(dict_data, t_len)
+                        for start in range(source_len - t_len + 1):
+                            sub = s[start:start + t_len]
+                            for i in range(1, t_len - 1):
+                                rem = sub[:i] + sub[i + 1:]
+                                if rem in dmap and any(_matches(cand) for cand in dmap[rem]):
+                                    return True
+                        if target_mp in (3, 'all') and t_len + 1 <= source_len:
+                            for start in range(source_len - (t_len + 1) + 1):
+                                sub = s[start:start + t_len + 1]
+                                for i in range(1, t_len):
+                                    for j in range(i + 1, t_len):
+                                        rem2 = sub[:i] + sub[i + 1:j] + sub[j + 1:]
+                                        if rem2 in dmap and any(_matches(cand) for cand in dmap[rem2]):
+                                            return True
+                        sub_len2 = t_len - 2
+                        if sub_len2 >= 4:
+                            for start in range(source_len - sub_len2 + 1):
+                                sub = s[start:start + sub_len2]
+                                for i in range(len(sub) + 1):
+                                    for c in common_chars:
+                                        ins1 = sub[:i] + c + sub[i:]
+                                        if ins1 in dmap and any(_matches(cand) for cand in dmap[ins1]):
+                                            return True
         return False
 
     if maneuver == 'removal':
         if target_mp not in (1, 2, 3, 'all'):
             return False
-        allowed_diffs = [target_diff] if target_diff is not None else [1, 2, 3]
+        allowed_diffs = [target_diff] if target_diff is not None else [0, 1, 2, 3]
         for s in dirs:
             for d in allowed_diffs:
-                if d < 1:
-                    continue
-                sub_len = source_len - d + 1
-                if 5 <= sub_len <= source_len:
-                    for start in range(source_len - sub_len + 1):
-                        sub = s[start:start + sub_len]
-                        for i in range(1, sub_len - 1):
-                            if _matches(sub[:i] + sub[i + 1:]):
-                                return True
+                if d >= 1:
+                    sub_len = source_len - d + 1
+                    if 5 <= sub_len <= source_len:
+                        for start in range(source_len - sub_len + 1):
+                            sub = s[start:start + sub_len]
+                            for i in range(1, sub_len - 1):
+                                if _matches(sub[:i] + sub[i + 1:]):
+                                    return True
+        if target_mp in (2, 3, 'all'):
+            for s in dirs:
+                for d in allowed_diffs:
+                    t_len = source_len - d
+                    if t_len >= 5:
+                        dmap = _get_del1_map(dict_data, t_len)
+                        for start in range(source_len - t_len + 1):
+                            sub = s[start:start + t_len]
+                            for i in range(1, t_len - 1):
+                                rem = sub[:i] + sub[i + 1:]
+                                if rem in dmap and any(_matches(cand) for cand in dmap[rem]):
+                                    return True
+                        if target_mp in (3, 'all') and t_len + 1 <= source_len:
+                            for start in range(source_len - (t_len + 1) + 1):
+                                sub = s[start:start + t_len + 1]
+                                for i in range(1, t_len):
+                                    for j in range(i + 1, t_len):
+                                        rem2 = sub[:i] + sub[i + 1:j] + sub[j + 1:]
+                                        if rem2 in dmap and any(_matches(cand) for cand in dmap[rem2]):
+                                            return True
+                    if d >= 2 and t_len + 2 <= source_len:
+                        sub_len2 = t_len + 2
+                        for start in range(source_len - sub_len2 + 1):
+                            sub = s[start:start + sub_len2]
+                            for i in range(1, sub_len2 - 2):
+                                for j in range(i + 1, sub_len2 - 1):
+                                    if _matches(sub[:i] + sub[i + 1:j] + sub[j + 1:]):
+                                        return True
         return False
 
     return False
