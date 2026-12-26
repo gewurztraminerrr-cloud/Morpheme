@@ -9999,7 +9999,7 @@ body[class*="theme-light-"] .col-val.highlight.lb-gold-pts {
     }
 
     .lb-table td {
-        padding: 8px 6px !important;
+        padding: 6px 6px !important;
         font-size: 0.85rem !important;
         box-sizing: border-box !important;
         white-space: nowrap !important;
@@ -10036,10 +10036,21 @@ body[class*="theme-light-"] .col-val.highlight.lb-gold-pts {
     .lb-table td.col-meta {
         width: auto !important;
         max-width: 52px !important;
-        font-size: 0.72rem !important;
+        font-size: 0.64rem !important;
         white-space: normal !important;
         overflow: visible !important;
-        line-height: 1.25 !important;
+        line-height: 1.12 !important;
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+    }
+
+    .lb-table td.col-meta .lb-meta-line {
+        line-height: 1.12 !important;
+    }
+
+    .lb-table td.col-meta .lb-meta-line span {
+        font-size: 0.52rem !important;
+        padding: 1px 4px !important;
     }
 
     .lb-table td.col-stat {
