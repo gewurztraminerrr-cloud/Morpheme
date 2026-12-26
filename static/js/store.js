@@ -220,7 +220,7 @@
                         <div class="store-status-row store-last-updated-row">
                             <span class="store-status-icon-wrap"><span class="store-pulse-dot"></span></span>
                             <div class="store-status-content">
-                                <span class="store-status-label">Prices and products last updated on</span>
+                                <span class="store-status-label">Products &amp; catalog last updated on</span>
                                 <span class="store-status-date">${lastCatalogUpdate}</span>
                             </div>
                         </div>
@@ -233,12 +233,11 @@
                             </div>
                         </div>
                         <div class="store-status-divider"></div>
-                        <div class="store-currency-card">
-                            <span class="store-context-label">Prices reflected for:</span>
-                            <div class="store-flag-badge" title="Automatically tailored to your profile country flag (${curr.name})">
-                                ${flagHtml}
-                                <span class="store-flag-country-name">${curr.name}</span>
-                                <span class="store-flag-currency-code">(${curr.code})</span>
+                        <div class="store-status-row">
+                            <span class="store-status-icon-wrap"><i class="fas fa-tags"></i></span>
+                            <div class="store-status-content">
+                                <span class="store-status-label">Curated catalog</span>
+                                <span class="store-status-date">${catalog.products.length} tournament items &bull; Live on Amazon</span>
                             </div>
                         </div>
                     </div>
