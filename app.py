@@ -13884,7 +13884,7 @@ def _classify_pair_maneuvers(source, target, limit=3):
 
         if pairs:
             matched_s = {s for s, _ in pairs}
-            if (pairs[0] == (1, 1) and min(matched_s) == 1) or (pairs[-1] == (s_len - 2, t_len - 2) and max(matched_s) == s_len - 2):
+            if best_mp == 1 and s_len == t_len and ((pairs[0] == (1, 1) and min(matched_s) == 1) or (pairs[-1] == (s_len - 2, t_len - 2) and max(matched_s) == s_len - 2)):
                 types.add('switch_replace')
             else:
                 for k in range(len(pairs) - 1):
