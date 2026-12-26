@@ -28724,9 +28724,9 @@ body.theme-white #tool-reverse-dictionary .reverse-dict-highlight,
     }
 
     #tool-word-chart #subtab-pane-wc-points .word-chart-table-container {
-        flex: 0 1 auto !important;
+        flex: 1 1 0px !important;
         min-height: 0 !important;
-        height: auto !important;
+        height: 100% !important;
         max-height: 100% !important;
         position: relative !important;
         display: flex !important;
@@ -28737,10 +28737,23 @@ body.theme-white #tool-reverse-dictionary .reverse-dict-highlight,
         margin-bottom: 6px !important;
     }
 
+    #tool-word-chart #subtab-pane-wc-points #wc-points-table {
+        height: 100% !important;
+        min-height: 0 !important;
+        font-size: 0.86rem !important;
+    }
+
+    #tool-word-chart #subtab-pane-wc-points #wc-points-table th,
+    #tool-word-chart #subtab-pane-wc-points #wc-points-table td {
+        padding: 4px 10px !important;
+        line-height: 1.2 !important;
+    }
+
     #tool-word-chart #subtab-pane-wc-points #wc-points-table-scroll {
-        flex: 0 1 auto !important;
-        height: auto !important;
+        flex: 1 1 0px !important;
+        height: 100% !important;
         max-height: 100% !important;
+        overflow-y: auto !important;
     }
 
     #tool-word-chart #wc-points-table tbody tr:last-child td {
@@ -29109,6 +29122,12 @@ body[class*="theme-light-"] #tool-word-chart .word-chart-table tbody td,
     color: #0f172a !important;
 }
 
+/* Alternating row shading for Word Charts tables (Dark & Light Themes) */
+#tool-word-chart #wc-points-table tbody tr:nth-child(even) td,
+#tool-word-chart #wc-dicts-table tbody tr:nth-child(even) td {
+    background: rgba(var(--text-primary-rgb), 0.05) !important;
+}
+
 /* Hover Row */
 body.theme-white #tool-word-chart .word-chart-table tbody tr:hover,
 body.theme-white #tool-word-chart .word-chart-table tbody tr:hover td,
@@ -29121,6 +29140,19 @@ body[class*="theme-light-"] #tool-word-chart .word-chart-table tbody tr:hover td
 [class*="theme-light-"] #tool-word-chart .word-chart-table tbody tr:hover,
 [class*="theme-light-"] #tool-word-chart .word-chart-table tbody tr:hover td {
     background: #f8fafc !important;
+}
+
+body.theme-white #tool-word-chart #wc-points-table tbody tr:nth-child(even) td,
+body[class*="theme-white"] #tool-word-chart #wc-points-table tbody tr:nth-child(even) td,
+[class*="theme-white"] #tool-word-chart #wc-points-table tbody tr:nth-child(even) td,
+body[class*="theme-light-"] #tool-word-chart #wc-points-table tbody tr:nth-child(even) td,
+[class*="theme-light-"] #tool-word-chart #wc-points-table tbody tr:nth-child(even) td,
+body.theme-white #tool-word-chart #wc-dicts-table tbody tr:nth-child(even) td,
+body[class*="theme-white"] #tool-word-chart #wc-dicts-table tbody tr:nth-child(even) td,
+[class*="theme-white"] #tool-word-chart #wc-dicts-table tbody tr:nth-child(even) td,
+body[class*="theme-light-"] #tool-word-chart #wc-dicts-table tbody tr:nth-child(even) td,
+[class*="theme-light-"] #tool-word-chart #wc-dicts-table tbody tr:nth-child(even) td {
+    background: #f1f5f9 !important;
 }
 
 /* Sub-tab 1: High-Contrast Column Accents on White */
