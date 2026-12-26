@@ -13883,13 +13883,14 @@ def _classify_pair_maneuvers(source, target, limit=3):
                 types.add('relocation')
 
         if pairs:
-            if (pairs[0] == (1, 1) and min(s for s, _ in pairs) == 1) or (pairs[-1] == (s_len - 2, t_len - 2) and max(s for s, _ in pairs) == s_len - 2):
+            matched_s = {s for s, _ in pairs}
+            if (pairs[0] == (1, 1) and min(matched_s) == 1) or (pairs[-1] == (s_len - 2, t_len - 2) and max(matched_s) == s_len - 2):
                 types.add('switch_replace')
             else:
                 for k in range(len(pairs) - 1):
                     s_a, t_a = pairs[k]
                     s_b, t_b = pairs[k + 1]
-                    if s_b - s_a > 1 and t_b - t_a > 1:
+                    if s_b - s_a > 1 and t_b - t_a > 1 and any(s not in matched_s for s in range(s_a + 1, s_b)):
                         types.add('switch_replace')
                         break
     return types
