@@ -9655,6 +9655,56 @@ input[type=range]::-moz-range-track {
     color: #4facfe;
 }
 
+.lb-val-main {
+    line-height: 1.15;
+}
+
+.lb-val-main.is-high,
+.lb-stat-val.is-high {
+    color: #ff4a4a;
+}
+
+.lb-val-sub {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: rgba(var(--text-primary-rgb), 0.62);
+    margin-top: 2px;
+    line-height: 1.15;
+}
+
+.lb-val-sub.lb-gold-pts {
+    color: #ffd700;
+    font-weight: 700;
+}
+
+body.theme-white .lb-val-sub.lb-gold-pts,
+body[class*="theme-light-"] .lb-val-sub.lb-gold-pts {
+    color: #b45309;
+}
+
+.lb-table td.col-stat {
+    text-align: right;
+    white-space: nowrap;
+    padding: 8px 10px;
+}
+
+.lb-stat-label {
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+    color: rgba(var(--text-primary-rgb), 0.45);
+    line-height: 1.1;
+}
+
+.lb-stat-val {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.2;
+    margin-top: 2px;
+}
+
 .col-meta {
     text-align: right;
     font-size: 0.8rem;
@@ -9961,6 +10011,24 @@ input[type=range]::-moz-range-track {
         white-space: normal !important;
         overflow: visible !important;
         line-height: 1.25 !important;
+    }
+
+    .lb-table td.col-stat {
+        padding: 6px 4px !important;
+        text-align: right !important;
+        white-space: nowrap !important;
+    }
+
+    .lb-table td.col-stat .lb-stat-label {
+        font-size: 0.58rem !important;
+    }
+
+    .lb-table td.col-stat .lb-stat-val {
+        font-size: 0.78rem !important;
+    }
+
+    .lb-val-sub {
+        font-size: 0.68rem !important;
     }
 
     .lb-table td.col-date {

@@ -747,8 +747,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td class="col-user">
                      ${renderUserLink(row)}
                 </td>
-                <td class="col-val highlight">${row.best_word}</td>
-                <td class="col-meta" style="color: #ffd700;">${row.best_word_score} pts${metaStr ? `<br><span style="font-size:0.75rem; color:rgba(var(--text-primary-rgb),0.6);">${metaStr}</span>` : ''}</td>
+                <td class="col-val highlight">
+                    <div class="lb-val-main">${row.best_word}</div>
+                    <div class="lb-val-sub">${row.best_word_score} pts</div>
+                </td>
+                <td class="col-meta">${metaStr || '-'}</td>
                 <td class="col-date">${formatDate(row.timestamp)}</td>
                  <td class="col-action">
                     ${renderReplayBtn(row)}
@@ -763,8 +766,15 @@ document.addEventListener('DOMContentLoaded', () => {
                  <td class="col-user">
                       ${renderUserLink(row)}
                  </td>
-                 <td class="col-val highlight">${parseFloat(row.performance_ratio).toFixed(2)}x</td>
-                 <td class="col-meta">Pts: ${row.total_score}${metaStr ? ` · ${metaStr}` : ''}<br>Words Found: <span style="${row.pct_found > 50 ? 'color: #ff4a4a; font-weight: 800;' : ''}">${row.pct_found || 0}%</span></td>
+                 <td class="col-val highlight">
+                    <div class="lb-val-main">${parseFloat(row.performance_ratio).toFixed(2)}x</div>
+                    <div class="lb-val-sub">Pts: ${row.total_score}</div>
+                 </td>
+                 <td class="col-stat">
+                    <div class="lb-stat-label">Words Found</div>
+                    <div class="lb-stat-val${row.pct_found > 50 ? ' is-high' : ''}">${row.pct_found || 0}%</div>
+                 </td>
+                 <td class="col-meta">${metaStr || '-'}</td>
                  <td class="col-date">${formatDate(row.timestamp)}</td>
                   <td class="col-action">
                     ${renderReplayBtn(row)}
@@ -779,8 +789,15 @@ document.addEventListener('DOMContentLoaded', () => {
                  <td class="col-user">
                       ${renderUserLink(row)}
                  </td>
-                 <td class="col-val highlight" style="${row.pct_found > 50 ? 'color: #ff4a4a;' : ''}">${row.pct_found || 0}%</td>
-                 <td class="col-meta">Pts: ${row.total_score}${metaStr ? ` · ${metaStr}` : ''}<br>User Avg: ${row.avg_pct}%</td>
+                 <td class="col-val highlight">
+                    <div class="lb-val-main${row.pct_found > 50 ? ' is-high' : ''}">${row.pct_found || 0}%</div>
+                    <div class="lb-val-sub">Pts: ${row.total_score}</div>
+                 </td>
+                 <td class="col-stat">
+                    <div class="lb-stat-label">User Avg</div>
+                    <div class="lb-stat-val">${row.avg_pct}%</div>
+                 </td>
+                 <td class="col-meta">${metaStr || '-'}</td>
                  <td class="col-date">${formatDate(row.timestamp)}</td>
                   <td class="col-action">
                      ${renderReplayBtn(row)}
@@ -808,8 +825,11 @@ document.addEventListener('DOMContentLoaded', () => {
                  <td class="col-user">
                       ${renderUserLink(row)}
                  </td>
-                 <td class="col-val highlight">${row.obscure_count}</td>
-                 <td class="col-meta">Pts: ${row.total_score}${metaStr ? ` · ${metaStr}` : ''}</td>
+                 <td class="col-val highlight">
+                    <div class="lb-val-main">${row.obscure_count}</div>
+                    <div class="lb-val-sub lb-gold-pts">${row.total_score} pts</div>
+                 </td>
+                 <td class="col-meta">${metaStr || '-'}</td>
                  <td class="col-date">${formatDate(row.timestamp)}</td>
                   <td class="col-action">
                      ${renderReplayBtn(row)}
@@ -832,14 +852,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }, false);
 
         createTableCard(contentArea, "Most Games Played", data.most_games, (row, i) => {
-            const typeBadge = renderTypeBadge(row.game_type);
+            const metaStr = formatConfigMeta(row.board_dimensions, row.round_duration, row.game_type);
             return `
                  <td class="col-rank">#${i + 1}</td>
                  <td class="col-user">
                       ${renderUserLink(row)}
                  </td>
                  <td class="col-val highlight">${row.game_count}</td> 
-                 <td class="col-meta">Games${typeBadge ? ` · ${typeBadge}` : ''}</td>
+                 <td class="col-meta">${metaStr || '-'}</td>
                  <td class="col-date">${formatDate(row.last_active)}</td>
                  <td class="col-action"></td>
              `;
