@@ -9761,7 +9761,8 @@ body[class*="theme-light-"] .col-val.highlight.lb-gold-pts {
     .card-best-words .lb-table td.col-val,
     .card-efficiency .lb-table td.col-val,
     .card-pct-found .lb-table td.col-val,
-    .card-hard-words .lb-table td.col-val {
+    .card-hard-words .lb-table td.col-val,
+    .card-word-counts .lb-table td.col-val {
         text-align: left !important;
         padding-left: 15px !important;
     }
@@ -9775,7 +9776,8 @@ body[class*="theme-light-"] .col-val.highlight.lb-gold-pts {
 
     .card-efficiency .lb-table td.col-meta,
     .card-pct-found .lb-table td.col-meta,
-    .card-hard-words .lb-table td.col-meta {
+    .card-hard-words .lb-table td.col-meta,
+    .card-word-counts .lb-table td.col-meta {
         width: 85px !important;
         min-width: 75px !important;
         white-space: nowrap !important;
@@ -9785,7 +9787,8 @@ body[class*="theme-light-"] .col-val.highlight.lb-gold-pts {
     .card-best-words .lb-table td.col-user,
     .card-efficiency .lb-table td.col-user,
     .card-pct-found .lb-table td.col-user,
-    .card-hard-words .lb-table td.col-user {
+    .card-hard-words .lb-table td.col-user,
+    .card-word-counts .lb-table td.col-user {
         width: auto !important;
         white-space: nowrap !important;
     }

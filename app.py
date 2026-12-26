@@ -18127,7 +18127,8 @@ def get_leaderboard_data():
             'current_ratings': [],
             'most_games': [],
             'best_avg_pcts': [],
-            'best_obscure': []
+            'best_obscure': [],
+            'best_word_counts': []
         })
 
     # --- TTL Cache check ---
@@ -18347,6 +18348,35 @@ def get_leaderboard_data():
         best_obscure = sorted([x for x in user_obscure.values() if x['obscure_count'] > 0],
                               key=lambda x: (x['obscure_count'], x['timestamp']), reverse=True)[:50]
 
+        # 7b. Highest number of words found in a single round (capped)
+        cursor_word_counts = conn.execute(f"""
+            SELECT rh.total_score, COALESCE(u.rating, 1200) as user_rating, u.username, u.country_flag, u.avatar_url,
+                   rh.room_id, rh.round_number, rh.timestamp, rh.board_json, rh.words_json,
+                   rh.round_duration, rh.id, rh.game_type, rh.board_dimensions, rh.round_start_time
+            FROM round_history rh
+            JOIN users u ON rh.user_id = u.id
+            WHERE {base_where} AND rh.words_json IS NOT NULL AND rh.words_json != '[]'
+            ORDER BY LENGTH(rh.words_json) DESC
+            LIMIT {_row_cap}
+        """, params).fetchall()
+
+        user_word_counts = {}
+        for r in cursor_word_counts:
+            d = dict(r)
+            try:
+                raw_words = json.loads(d.get('words_json', '[]'))
+                words_list = [w for w in raw_words if not (isinstance(w, dict) and (w.get('is_penalty') or w.get('points', 0) <= 0))]
+                d['word_count'] = len(words_list)
+            except:
+                d['word_count'] = 0
+            user = d['username']
+            if user not in user_word_counts or d['word_count'] > user_word_counts[user]['word_count'] or (
+                    d['word_count'] == user_word_counts[user]['word_count'] and d['timestamp'] > user_word_counts[user]['timestamp']):
+                user_word_counts[user] = d
+
+        best_word_counts = sorted([x for x in user_word_counts.values() if x['word_count'] > 0],
+                                  key=lambda x: (x['word_count'], x['timestamp']), reverse=True)[:50]
+
         # 8. Avg Pct Found (capped)
         cursor_avg_pct = conn.execute(f"""
             SELECT rh.total_score, COALESCE(u.rating, 1200) as user_rating, u.username, u.country_flag, u.avatar_url,
@@ -18509,7 +18539,8 @@ def get_leaderboard_data():
             'current_ratings': format_result_timestamps(current_ratings),
             'most_games':     format_result_timestamps(most_games),
             'best_avg_pcts':  format_result_timestamps(best_avg_pcts),
-            'best_obscure':   format_result_timestamps(best_obscure)
+            'best_obscure':   format_result_timestamps(best_obscure),
+            'best_word_counts': format_result_timestamps(best_word_counts)
         }
 
         # Store in TTL cache

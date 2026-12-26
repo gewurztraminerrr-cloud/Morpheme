@@ -648,6 +648,7 @@ document.addEventListener('DOMContentLoaded', () => {
             data.best_pes = processList(data.best_pes);
             data.best_pcts = processList(data.best_pcts);
             data.best_obscure = processList(data.best_obscure);
+            data.best_word_counts = processList(data.best_word_counts);
 
             leaderboardData = data;
 
@@ -657,7 +658,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 ...(data.best_words || []),
                 ...(data.best_pes || []),
                 ...(data.best_pcts || []),
-                ...(data.best_obscure || [])
+                ...(data.best_obscure || []),
+                ...(data.best_word_counts || [])
             ];
 
             renderLeaderboard(data);
@@ -834,6 +836,25 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
         }, 'card-hard-words');
 
+        createTableCard(contentArea, "Highest Number of Words Found", data.best_word_counts, (row, i) => {
+            const metaStr = formatConfigMeta(row.board_dimensions, row.round_duration, row.game_type);
+            return `
+                 <td class="col-rank">#${i + 1}</td>
+                 <td class="col-user">
+                      ${renderUserLink(row)}
+                 </td>
+                 <td class="col-val highlight">
+                    <div class="lb-val-main">${row.word_count}</div>
+                    <div class="lb-val-sub lb-gold-pts">${row.total_score} pts</div>
+                 </td>
+                 <td class="col-meta">${metaStr || '-'}</td>
+                 <td class="col-date">${formatDate(row.timestamp)}</td>
+                 <td class="col-action">
+                     ${renderReplayBtn(row)}
+                 </td>
+            `;
+        }, 'card-word-counts');
+
         createTableCard(contentArea, "Peak Ratings Achieved", data.best_ratings, (row, i) => {
             const metaStr = formatConfigMeta(row.board_dimensions, row.round_duration, row.game_type);
             return `
@@ -897,6 +918,7 @@ document.addEventListener('DOMContentLoaded', () => {
         "Highest Percentage of Words Found": "Ranks single-round performances where players uncovered the highest percentage of all valid words available on that grid (Words Found / Total Words on Board).",
         "Highest Avg Percentage of Words Found": "Measures long-term board-clearing consistency by ranking players with the highest average percentage of available words found per round across multiple competitive games matching the selected filters.",
         "Highest number of Hard words found": "Tracks the all-time single-round records for uncovering the greatest total number of Hard-difficulty (obscure/rare vocabulary) words on a single board.",
+        "Highest Number of Words Found": "Tracks the all-time single-round records for finding the greatest total number of valid words on a single board.",
         "Peak Ratings Achieved": "Chronicles the highest Glicko-2 skill rating ever reached at any point in a player's competitive history for the selected game mode, board dimensions, and round duration.",
         "Most Games Played": "Recognizes the most active and dedicated competitors by total number of completed competitive rounds within the chosen timeframe and game configuration.",
         "Current Top Rated Active Players": "The live competitive ladder ranking the highest-rated active players currently holding a rating in the selected game mode, board dimensions, and round duration."
