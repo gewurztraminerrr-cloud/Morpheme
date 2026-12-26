@@ -206,6 +206,23 @@
             storePane.prepend(headerEl);
         }
 
+        const retailerSet = [];
+        (catalog.products || []).forEach(item => {
+            const label = String(item && item.buy_label ? item.buy_label : '').trim();
+            const vendor = label.replace(/^View on\s+/i, '').trim();
+            if (vendor && !retailerSet.includes(vendor)) {
+                retailerSet.push(vendor);
+            }
+        });
+        let retailersText = 'Live online';
+        if (retailerSet.length === 1) {
+            retailersText = `Live on ${retailerSet[0]}`;
+        } else if (retailerSet.length === 2) {
+            retailersText = `Live on ${retailerSet[0]} and ${retailerSet[1]}`;
+        } else if (retailerSet.length > 2) {
+            retailersText = `Live on ${retailerSet.slice(0, -1).join(', ')} and ${retailerSet[retailerSet.length - 1]}`;
+        }
+
         headerEl.innerHTML = `
             <h2>Morpheme Store</h2>
             <p>Tournament-grade hardware, official dictionaries, and accessories optimized for competitive play.</p>
@@ -237,7 +254,7 @@
                             <span class="store-status-icon-wrap"><i class="fas fa-tags"></i></span>
                             <div class="store-status-content">
                                 <span class="store-status-label">Curated catalog</span>
-                                <span class="store-status-date">${catalog.products.length} tournament items &bull; Live on Amazon</span>
+                                <span class="store-status-date">${catalog.products.length} tournament items &bull; ${escapeHtml(retailersText)}</span>
                             </div>
                         </div>
                     </div>
