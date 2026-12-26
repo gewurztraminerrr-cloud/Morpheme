@@ -768,7 +768,7 @@ document.addEventListener('DOMContentLoaded', () => {
                  </td>
                  <td class="col-val highlight">
                     <div class="lb-val-main">${parseFloat(row.performance_ratio).toFixed(2)}x</div>
-                    <div class="lb-val-sub">Pts: ${row.total_score}</div>
+                    <div class="lb-val-sub">${row.total_score} pts</div>
                  </td>
                  <td class="col-stat">
                     <div class="lb-stat-label">Words Found</div>
@@ -791,7 +791,7 @@ document.addEventListener('DOMContentLoaded', () => {
                  </td>
                  <td class="col-val highlight">
                     <div class="lb-val-main${row.pct_found > 50 ? ' is-high' : ''}">${row.pct_found || 0}%</div>
-                    <div class="lb-val-sub lb-gold-pts">Pts: ${row.total_score}</div>
+                    <div class="lb-val-sub lb-gold-pts">${row.total_score} pts</div>
                  </td>
                  <td class="col-stat">
                     <div class="lb-stat-label">User Avg</div>
@@ -854,8 +854,11 @@ document.addEventListener('DOMContentLoaded', () => {
         createTableCard(contentArea, "Most Games Played", data.most_games, (row, i) => {
             const durStr = formatDuration(row.round_duration);
             const badgeStr = renderTypeBadge(row.game_type);
-            const bottomLine = [durStr, badgeStr].filter(Boolean).join(' · ');
-            const metaHtml = [row.board_dimensions ? `<div>${row.board_dimensions}</div>` : '', bottomLine ? `<div>${bottomLine}</div>` : ''].filter(Boolean).join('') || '-';
+            const metaHtml = [
+                row.board_dimensions ? `<div>${row.board_dimensions}</div>` : '',
+                durStr ? `<div>${durStr}</div>` : '',
+                badgeStr ? `<div>${badgeStr}</div>` : ''
+            ].filter(Boolean).join('') || '-';
             return `
                  <td class="col-rank">#${i + 1}</td>
                  <td class="col-user">
