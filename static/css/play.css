@@ -9737,6 +9737,26 @@ body[class*="theme-light-"] .col-val.highlight.lb-gold-pts {
 }
 
 @media (min-width: 993px) {
+    .lb-table td {
+        padding: 8px 15px;
+    }
+
+    .lb-table td.col-meta {
+        font-size: 0.68rem !important;
+        line-height: 1.12 !important;
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+    }
+
+    .lb-table td.col-meta .lb-meta-line {
+        line-height: 1.12;
+    }
+
+    .lb-table td.col-meta .lb-meta-line span {
+        font-size: 0.54rem !important;
+        padding: 1px 5px !important;
+    }
+
     .card-best-words .lb-table td.col-val,
     .card-efficiency .lb-table td.col-val,
     .card-pct-found .lb-table td.col-val,
