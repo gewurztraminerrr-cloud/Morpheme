@@ -749,7 +749,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </td>
                 <td class="col-val highlight">
                     <div class="lb-val-main">${row.best_word}</div>
-                    <div class="lb-val-sub">${row.best_word_score} pts</div>
+                    <div class="lb-val-sub lb-gold-pts">${row.best_word_score} pts</div>
                 </td>
                 <td class="col-meta">${metaStr || '-'}</td>
                 <td class="col-date">${formatDate(row.timestamp)}</td>
@@ -791,7 +791,7 @@ document.addEventListener('DOMContentLoaded', () => {
                  </td>
                  <td class="col-val highlight">
                     <div class="lb-val-main${row.pct_found > 50 ? ' is-high' : ''}">${row.pct_found || 0}%</div>
-                    <div class="lb-val-sub">Pts: ${row.total_score}</div>
+                    <div class="lb-val-sub lb-gold-pts">Pts: ${row.total_score}</div>
                  </td>
                  <td class="col-stat">
                     <div class="lb-stat-label">User Avg</div>
@@ -852,14 +852,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }, false);
 
         createTableCard(contentArea, "Most Games Played", data.most_games, (row, i) => {
-            const metaStr = formatConfigMeta(row.board_dimensions, row.round_duration, row.game_type);
+            const durStr = formatDuration(row.round_duration);
+            const badgeStr = renderTypeBadge(row.game_type);
+            const bottomLine = [durStr, badgeStr].filter(Boolean).join(' · ');
+            const metaHtml = [row.board_dimensions ? `<div>${row.board_dimensions}</div>` : '', bottomLine ? `<div>${bottomLine}</div>` : ''].filter(Boolean).join('') || '-';
             return `
                  <td class="col-rank">#${i + 1}</td>
                  <td class="col-user">
                       ${renderUserLink(row)}
                  </td>
                  <td class="col-val highlight">${row.game_count}</td> 
-                 <td class="col-meta">${metaStr || '-'}</td>
+                 <td class="col-meta">${metaHtml}</td>
                  <td class="col-date">${formatDate(row.last_active)}</td>
                  <td class="col-action"></td>
              `;

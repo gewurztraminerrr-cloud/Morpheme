@@ -9670,6 +9670,7 @@ input[type=range]::-moz-range-track {
     color: rgba(var(--text-primary-rgb), 0.62);
     margin-top: 2px;
     line-height: 1.15;
+    white-space: nowrap;
 }
 
 .lb-val-sub.lb-gold-pts {
