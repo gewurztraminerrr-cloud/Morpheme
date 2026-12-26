@@ -712,13 +712,23 @@ document.addEventListener('DOMContentLoaded', () => {
             return '';
         };
 
+        const formatStackedConfigMeta = (dims, sec, gameType = null, fallback = '-') => {
+            const durStr = formatDuration(sec);
+            const badgeStr = renderTypeBadge(gameType);
+            return [
+                dims ? `<div>${dims}</div>` : '',
+                durStr ? `<div>${durStr}</div>` : '',
+                badgeStr ? `<div>${badgeStr}</div>` : ''
+            ].filter(Boolean).join('') || fallback;
+        };
+
         createTableCard(contentArea, "Highest Single Round Scores", data.best_scores, (row, i) => {
             return `
                 <td class="col-rank">#${i + 1}</td>
                 <td class="col-user">
                     ${renderUserLink(row)}
                 </td>
-                <td class="col-val highlight">${row.total_score} pts</td>
+                <td class="col-val highlight lb-gold-pts">${row.total_score} pts</td>
                 <td class="col-meta">${formatConfigMeta(row.board_dimensions, row.round_duration, row.game_type) || '-'}</td>
                 <td class="col-date">${formatDate(row.timestamp)}</td>
                 <td class="col-action">
@@ -768,7 +778,7 @@ document.addEventListener('DOMContentLoaded', () => {
                  </td>
                  <td class="col-val highlight">
                     <div class="lb-val-main">${parseFloat(row.performance_ratio).toFixed(2)}x</div>
-                    <div class="lb-val-sub">${row.total_score} pts</div>
+                    <div class="lb-val-sub lb-gold-pts">${row.total_score} pts</div>
                  </td>
                  <td class="col-stat">
                     <div class="lb-stat-label">Words Found</div>
@@ -852,13 +862,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, false);
 
         createTableCard(contentArea, "Most Games Played", data.most_games, (row, i) => {
-            const durStr = formatDuration(row.round_duration);
-            const badgeStr = renderTypeBadge(row.game_type);
-            const metaHtml = [
-                row.board_dimensions ? `<div>${row.board_dimensions}</div>` : '',
-                durStr ? `<div>${durStr}</div>` : '',
-                badgeStr ? `<div>${badgeStr}</div>` : ''
-            ].filter(Boolean).join('') || '-';
+            const metaHtml = formatStackedConfigMeta(row.board_dimensions, row.round_duration, row.game_type, '-');
             return `
                  <td class="col-rank">#${i + 1}</td>
                  <td class="col-user">
@@ -872,14 +876,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         createTableCard(contentArea, "Current Top Rated Active Players", data.current_ratings, (row, i) => {
-            const metaStr = formatConfigMeta(row.board_dimensions, row.round_duration, row.game_type);
+            const metaHtml = formatStackedConfigMeta(row.board_dimensions, row.round_duration, row.game_type, 'Current');
             return `
                  <td class="col-rank">#${i + 1}</td>
                  <td class="col-user">
                       ${renderUserLink(row)}
                  </td>
                  <td class="col-val highlight">${row.rating}</td>
-                 <td class="col-meta">${metaStr || 'Current'}</td>
+                 <td class="col-meta">${metaHtml}</td>
                  <td class="col-date">${formatDate(row.last_active)}</td>
                  <td class="col-action"></td>
              `;

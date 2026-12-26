@@ -9674,14 +9674,17 @@ input[type=range]::-moz-range-track {
     display: block;
 }
 
-.lb-val-sub.lb-gold-pts {
-    color: #ffd700;
+.lb-val-sub.lb-gold-pts,
+.col-val.highlight.lb-gold-pts {
+    color: #ffd700 !important;
     font-weight: 700;
 }
 
 body.theme-white .lb-val-sub.lb-gold-pts,
-body[class*="theme-light-"] .lb-val-sub.lb-gold-pts {
-    color: #b45309;
+body[class*="theme-light-"] .lb-val-sub.lb-gold-pts,
+body.theme-white .col-val.highlight.lb-gold-pts,
+body[class*="theme-light-"] .col-val.highlight.lb-gold-pts {
+    color: #b45309 !important;
 }
 
 .lb-table td.col-stat {
