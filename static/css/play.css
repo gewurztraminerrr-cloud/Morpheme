@@ -9714,8 +9714,12 @@ body[class*="theme-light-"] .col-val.highlight.lb-gold-pts {
     text-align: right;
     font-size: 0.8rem;
     color: rgba(var(--text-primary-rgb), 0.5);
-    width: 105px;
+    width: 85px;
     white-space: nowrap;
+}
+
+.lb-meta-line {
+    line-height: 1.25;
 }
 
 .col-date {
@@ -9742,8 +9746,8 @@ body[class*="theme-light-"] .col-val.highlight.lb-gold-pts {
     }
 
     .card-best-words .lb-table td.col-meta {
-        width: 135px !important;
-        min-width: 130px !important;
+        width: 85px !important;
+        min-width: 75px !important;
         white-space: nowrap !important;
         text-align: right !important;
     }
@@ -9751,8 +9755,8 @@ body[class*="theme-light-"] .col-val.highlight.lb-gold-pts {
     .card-efficiency .lb-table td.col-meta,
     .card-pct-found .lb-table td.col-meta,
     .card-hard-words .lb-table td.col-meta {
-        width: 175px !important;
-        min-width: 165px !important;
+        width: 85px !important;
+        min-width: 75px !important;
         white-space: nowrap !important;
         text-align: right !important;
     }

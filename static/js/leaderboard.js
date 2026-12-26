@@ -700,16 +700,13 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const formatConfigMeta = (dims, sec, gameType = null) => {
-            const parts = [];
-            if (dims) parts.push(dims);
+            const lines = [];
             const dur = formatDuration(sec);
-            if (dur) parts.push(dur);
-            const baseStr = parts.join(' · ');
             const badge = renderTypeBadge(gameType);
-            if (baseStr && badge) return `${baseStr} · ${badge}`;
-            if (baseStr) return baseStr;
-            if (badge) return badge;
-            return '';
+            if (dims) lines.push(`<div class="lb-meta-line">${dims}${dur || badge ? ' ·' : ''}</div>`);
+            if (dur) lines.push(`<div class="lb-meta-line">${dur}${badge ? ' ·' : ''}</div>`);
+            if (badge) lines.push(`<div class="lb-meta-line">${badge}</div>`);
+            return lines.join('');
         };
 
         createTableCard(contentArea, "Highest Single Round Scores", data.best_scores, (row, i) => {
