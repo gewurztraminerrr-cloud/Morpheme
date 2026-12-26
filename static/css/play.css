@@ -9609,6 +9609,7 @@ input[type=range]::-moz-range-track {
 .lb-table-wrapper {
     overflow-y: auto;
     flex: 1;
+    padding: 6px 10px;
 }
 
 .lb-table {
@@ -9988,6 +9989,7 @@ body[class*="theme-light-"] .col-val.highlight.lb-gold-pts {
         width: 100% !important;
         box-sizing: border-box !important;
         min-width: 0 !important;
+        padding: 4px 6px !important;
         overflow-x: auto !important; /* Guarantee internal table scroll if needed, but table fits perfectly */
     }
 
