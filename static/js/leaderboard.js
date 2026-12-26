@@ -712,16 +712,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return '';
         };
 
-        const formatStackedConfigMeta = (dims, sec, gameType = null, fallback = '-') => {
-            const durStr = formatDuration(sec);
-            const badgeStr = renderTypeBadge(gameType);
-            return [
-                dims ? `<div>${dims}</div>` : '',
-                durStr ? `<div>${durStr}</div>` : '',
-                badgeStr ? `<div>${badgeStr}</div>` : ''
-            ].filter(Boolean).join('') || fallback;
-        };
-
         createTableCard(contentArea, "Highest Single Round Scores", data.best_scores, (row, i) => {
             return `
                 <td class="col-rank">#${i + 1}</td>
@@ -862,28 +852,28 @@ document.addEventListener('DOMContentLoaded', () => {
         }, false);
 
         createTableCard(contentArea, "Most Games Played", data.most_games, (row, i) => {
-            const metaHtml = formatStackedConfigMeta(row.board_dimensions, row.round_duration, row.game_type, '-');
+            const metaStr = formatConfigMeta(row.board_dimensions, row.round_duration, row.game_type);
             return `
                  <td class="col-rank">#${i + 1}</td>
                  <td class="col-user">
                       ${renderUserLink(row)}
                  </td>
                  <td class="col-val highlight">${row.game_count}</td> 
-                 <td class="col-meta">${metaHtml}</td>
+                 <td class="col-meta">${metaStr || '-'}</td>
                  <td class="col-date">${formatDate(row.last_active)}</td>
                  <td class="col-action"></td>
              `;
         });
 
         createTableCard(contentArea, "Current Top Rated Active Players", data.current_ratings, (row, i) => {
-            const metaHtml = formatStackedConfigMeta(row.board_dimensions, row.round_duration, row.game_type, 'Current');
+            const metaStr = formatConfigMeta(row.board_dimensions, row.round_duration, row.game_type);
             return `
                  <td class="col-rank">#${i + 1}</td>
                  <td class="col-user">
                       ${renderUserLink(row)}
                  </td>
                  <td class="col-val highlight">${row.rating}</td>
-                 <td class="col-meta">${metaHtml}</td>
+                 <td class="col-meta">${metaStr || 'Current'}</td>
                  <td class="col-date">${formatDate(row.last_active)}</td>
                  <td class="col-action"></td>
              `;
