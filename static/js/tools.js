@@ -2423,6 +2423,14 @@ window.showMiniProfile = async function (username) {
         }
 
         // Populate Modal Basic Info
+        const miniRatingVal = (data.rating !== undefined && data.rating !== null && data.rating > 0) ? Math.round(data.rating) : 1200;
+        const miniRatingColor = window.getRatingColor ? window.getRatingColor(miniRatingVal) : '#0044ff';
+        const miniRatingEl = document.getElementById('mini-profile-rating-val');
+        if (miniRatingEl) {
+            miniRatingEl.textContent = miniRatingVal;
+            miniRatingEl.style.color = miniRatingColor;
+            miniRatingEl.title = `Overall Average Rating: ${miniRatingVal}`;
+        }
         const nameEl = document.getElementById('mini-profile-username');
         if (nameEl) {
             nameEl.innerText = data.username;

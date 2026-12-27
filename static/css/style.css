@@ -4084,6 +4084,22 @@ body.theme-white .header {
     min-width: 0;
 }
 
+.mini-username-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.mini-profile-rating-val {
+    display: inline-block;
+    font-size: 1.05rem;
+    font-weight: 800;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
 .mini-username {
     font-size: 1.45rem;
     font-weight: 800;
