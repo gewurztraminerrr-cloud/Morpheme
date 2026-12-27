@@ -8210,6 +8210,7 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                         <h4 class="faq-category-title">Users</h4>
                         <div class="faq-questions-grid">
                             <button class="faq-nav-link" data-target="faq-rating-system">How does the rating system evaluate my performance and skill?</button>
+                            <button class="faq-nav-link" data-target="faq-overall-average-rating">How is my Overall Average Rating calculated?</button>
                             <button class="faq-nav-link" data-target="faq-icons-flags">What do the different icons next to the flags mean?</button>
                             <button class="faq-nav-link" data-target="faq-user-profile">Is there a faster way to view a user’s profile?</button>
                             <button class="faq-nav-link" data-target="faq-achievements-leaderboards">Can you explain every table in Achievements and Leaderboards?</button>
@@ -8437,6 +8438,18 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                                         <p style="margin-bottom: 0;">• <strong>Standard Rooms:</strong> If you leave after finding words or scoring points, the score you had along with your current rating at the moment you left the room remain in the proportional rating pool, and your rating will be calculated proportionally at the end of the round using that score (meaning you will likely lose rating points up to the round cap). No extra points are generated from nothing. If you return before the round ends, your active status is restored.</p>
                                     </div>
                                 </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="faq-item" id="faq-overall-average-rating">
+                        <div class="faq-question">How is my Overall Average Rating calculated?</div>
+                        <div class="faq-answer">
+                            <p>Each room configuration (every unique combination of <strong>Game Type</strong>, <strong>Board Dimensions</strong>, and <strong>Round Time</strong>) tracks its own separate rating. Rather than summing rating gains across rooms—which would artificially inflate a player's overall number simply by playing in multiple rooms—your <strong>Overall Average Rating</strong> is calculated as the <strong>average of your ratings across all established configurations in which you have played over 100 rounds</strong>.</p>
+                            <ul>
+                                <li><strong>Why over 100 rounds?</strong> Playing only a small sample (such as 20 or 30 rounds) in a configuration is not enough to reach your fullest potential rating in that arena. Excluding configurations with 100 or fewer rounds ensures your overall rating reflects true, sustained mastery.</li>
+                                <li><strong>Default Rating:</strong> Until you have played over 100 rounds in at least one configuration, your Overall Average Rating defaults to <strong>1200</strong>.</li>
+                                <li><strong>Where it appears:</strong> Your Overall Average Rating is displayed next to your flag under <strong>Players in Lobby</strong> and determines your rating color square on general Leaderboard tables (while <strong>Current Top Rated Active Players</strong> uses your highest rating matching the selected Leaderboard filters).</li>
                             </ul>
                         </div>
                     </div>
