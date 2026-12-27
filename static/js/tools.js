@@ -3528,12 +3528,11 @@ async function renderProfile(user) {
     // Determine Color based on global rating
     const r = (user.rating !== undefined && user.rating !== null && user.rating > 0) ? Math.round(user.rating) : 1200;
     const color = window.getRatingColor ? window.getRatingColor(r) : '#b3b3b3';
-    const profileRatingSq = document.getElementById('profile-rating-square');
-    if (profileRatingSq) {
-        const shineClass = window.getRatingShineClass ? window.getRatingShineClass(r) : '';
-        profileRatingSq.className = `rating-square profile-rating-square${shineClass ? ` ${shineClass}` : ''}`;
-        profileRatingSq.style.backgroundColor = color;
-        profileRatingSq.title = `Overall Average Rating: ${r}`;
+    const profileRatingEl = document.getElementById('profile-rating-val');
+    if (profileRatingEl) {
+        profileRatingEl.textContent = r;
+        profileRatingEl.style.color = color;
+        profileRatingEl.title = `Overall Average Rating: ${r}`;
     }
 
     // Avatar Handling
