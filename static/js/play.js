@@ -12820,7 +12820,7 @@ async function submitWord(wordParam = null, pathParam = null, _quFallback = fals
                     const localPts = calculateWordScoreLocally(word, finalPath);
                     const msg = showBonusMsg 
                         ? `BONUS WORD! (${localPts} PTS)`
-                        : (usesBonusLetterTile ? `${word.toUpperCase()} VALID (+3 BONUS LTR! ${localPts} PTS)` : `${word.toUpperCase()} VALID (${localPts} PTS)`);
+                        : (usesBonusLetterTile ? `${word.toUpperCase()} VALID (+1 BONUS LTR! ${localPts} PTS)` : `${word.toUpperCase()} VALID (${localPts} PTS)`);
                     
                     showValidationFeedback(msg, true, isBonusWord, finalPath, true);
                     optimisticColor = isBonusWord ? 'green' : 'blue';
@@ -12990,7 +12990,7 @@ async function submitWord(wordParam = null, pathParam = null, _quFallback = fals
         if (serverIsActuallyValid) {
             msg = isBonusWord 
                 ? `BONUS WORD! (${data.points} PTS)`
-                : (hasBonusLetter ? `${(data.word || word).toUpperCase()} VALID (+3 BONUS LTR! ${data.points} PTS)` : `${(data.word || word).toUpperCase()} VALID (${data.points} PTS)`);
+                : (hasBonusLetter ? `${(data.word || word).toUpperCase()} VALID (+1 BONUS LTR! ${data.points} PTS)` : `${(data.word || word).toUpperCase()} VALID (${data.points} PTS)`);
         } else if (serverIsPenalty) {
             msg = data.message || `${word.toUpperCase()} PENALTY (${data.points !== undefined ? data.points : -3})`;
         } else {
