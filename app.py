@@ -13812,14 +13812,18 @@ def check_word_has_mp(w, target_mp, dict_data, c_engine, dict_matrix, dict_lens_
     return False
 
 
-def _classify_pair_maneuvers(source, target, limit=3):
+def _classify_pair_maneuvers(source, target, limit=3, exact_mp=None):
     """Classify the maneuver types for a directed pair (source -> target)."""
     types = set()
     if not source or not target:
         return types
     if target in source:
+        if exact_mp is not None and exact_mp != 0:
+            return types
         types.add('already_present')
         return types
+    if exact_mp is not None:
+        limit = exact_mp
 
     s_len, t_len = len(source), len(target)
     char_to_s_indices = {}
@@ -13862,6 +13866,8 @@ def _classify_pair_maneuvers(source, target, limit=3):
         backtrack(t_idx + 1, used_mask, m_len, min_s, max_s, tails, pairs)
 
     backtrack(0, 0, 0, 99, -1, (), ())
+    if exact_mp is not None and best_mp != exact_mp:
+        return types
     if best_mp == 1 and any(rel == 0 and pdel == 1 and ins == 0 for rel, pdel, ins, _ in best_ops):
         return {'removal'}
     for rel, pdel, ins, pairs in best_ops:
@@ -13896,13 +13902,14 @@ def _classify_pair_maneuvers(source, target, limit=3):
     return types
 
 
-def classify_combo_maneuvers(source, target, direction='both', limit=3):
+def classify_combo_maneuvers(source, target, direction='both', limit=3, target_mp=None):
     """Return maneuver types matching (source -> target) for the given direction."""
+    exact_mp = target_mp if isinstance(target_mp, int) else None
     types = set()
     if direction in ('forwards', 'both'):
-        types |= _classify_pair_maneuvers(source, target, limit)
+        types |= _classify_pair_maneuvers(source, target, limit, exact_mp=exact_mp)
     if direction in ('backwards', 'both'):
-        types |= _classify_pair_maneuvers(source, target[::-1], limit)
+        types |= _classify_pair_maneuvers(source, target[::-1], limit, exact_mp=exact_mp)
     return types
 
 
@@ -13937,7 +13944,7 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
             return False
         if not is_valid_candidate(w, cand, target_mp, direction, target_diff, dict_set, c_engine):
             return False
-        return maneuver in classify_combo_maneuvers(w, cand, direction)
+        return maneuver in classify_combo_maneuvers(w, cand, direction, target_mp=target_mp)
 
     if maneuver == 'already_present':
         if target_mp not in (0, 'all'):
@@ -14233,7 +14240,7 @@ def tools_combo_explorer():
 
         # Filter matches by maneuver if specified
         if maneuver != 'all':
-            matches_list = [m for m in matches_list if maneuver in classify_combo_maneuvers(selected_word, m, direction)]
+            matches_list = [m for m in matches_list if maneuver in classify_combo_maneuvers(selected_word, m, direction, target_mp=target_mp)]
             if maneuver == 'already_present':
                 matches_list = [m for m in matches_list if not is_already_present_excluded(selected_word, m)]
 
