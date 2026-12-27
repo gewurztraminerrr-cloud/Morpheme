@@ -8680,6 +8680,13 @@ class RoomManager:
                         print(f"[RoomManager] Error querying recent boards: {db_err}")
 
                     # Anti-duplicate board protection loop (time-bounded across full active round window)
+                    board = None
+                    all_words = None
+                    all_words_dict = None
+                    bonus_cell = None
+                    updated_format = search_fmt
+                    u_ratio = 0.0
+                    final_bonus_word = None
                     board_attempts = 0
                     search_deadline = time.time() + search_timeout
                     while time.time() < search_deadline and board_attempts < 10:
@@ -8811,6 +8818,9 @@ class RoomManager:
                         
                         print(f"[RoomManager] WARNING: Generated board for room {room_id} is IDENTICAL to current/previous round board. Retrying...")
                         board_attempts += 1
+
+                    if board is None or all_words is None:
+                        return
                     
                     # RE-VERIFY: Ensure we are targeting the ACTIVE room instance
                     target_room = room
