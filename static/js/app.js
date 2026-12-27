@@ -3728,6 +3728,14 @@ window.getRatingShineClass = function (rating) {
     return '';
 };
 
+window.renderRatingSquareHtml = function (rating, extraClass = '') {
+    const r = (rating !== undefined && rating !== null && rating > 0) ? Math.round(rating) : 1200;
+    const color = window.getRatingColor ? window.getRatingColor(r) : '#0044ff';
+    const shineClass = window.getRatingShineClass ? window.getRatingShineClass(r) : '';
+    const cls = ['rating-square', 'inline-rating-square', extraClass, shineClass].filter(Boolean).join(' ');
+    return `<span class="${cls}" style="background-color: ${color};"></span>`;
+};
+
 window.showAlertModal = function (title, message, priority = false) {
     const modal = document.getElementById('generic-info-modal');
     const titleEl = document.getElementById('generic-modal-title');

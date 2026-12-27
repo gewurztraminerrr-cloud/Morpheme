@@ -361,6 +361,7 @@ function renderTournament(data) {
                 const isMe = s.username === window.currentUser;
                 const highlight = isMe ? 'border: 1px solid rgba(46, 204, 113, 0.3); background: rgba(46, 204, 113, 0.05);' : '';
                 const flagHtml = formatUserFlagHtml(s.country_flag);
+                const ratingSquareHtml = window.renderRatingSquareHtml ? window.renderRatingSquareHtml(s.rating) : '';
 
                 // Show replay button ONLY if board data and submitted words are returned by the backend
                 const canReplay = s.board_data && s.submitted_words && s.submitted_words.length > 0;
@@ -372,7 +373,7 @@ function renderTournament(data) {
                     <div class="t-leaderboard-item" style="${highlight}">
                         <div class="user-info">
                             <span class="rank">#${idx + 1}</span>
-                            <span class="username" onclick="if (window.showMiniProfile) { window.getSelection()?.removeAllRanges(); window.showMiniProfile('${s.username}'); } event.stopPropagation();" onmousedown="event.preventDefault();" ontouchend="if (window.getSelection) window.getSelection().removeAllRanges();" style="cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; outline: none; display: inline-flex; align-items: center;" title="View Mini-Profile">${flagHtml}<span>${s.username} ${isMe ? '(You)' : ''}</span></span>
+                            <span class="username" onclick="if (window.showMiniProfile) { window.getSelection()?.removeAllRanges(); window.showMiniProfile('${s.username}'); } event.stopPropagation();" onmousedown="event.preventDefault();" ontouchend="if (window.getSelection) window.getSelection().removeAllRanges();" style="cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; outline: none; display: inline-flex; align-items: center;" title="View Mini-Profile">${flagHtml}${ratingSquareHtml}<span>${s.username} ${isMe ? '(You)' : ''}</span></span>
                         </div>
                         <div class="score-group">
                             <span class="score">${s.score} <small style="font-size:0.6rem; opacity:0.6;">PTS</small></span>
@@ -464,12 +465,13 @@ function renderTournament(data) {
                     : (s.final_rank ? `<small style="margin-left:5px; opacity:0.7">Rank #${s.final_rank}</small>` : '');
                 const nameStyle = isEliminated ? 'text-decoration: line-through; opacity: 0.45;' : '';
                 const flagHtml = formatUserFlagHtml(s.country_flag);
+                const ratingSquareHtml = window.renderRatingSquareHtml ? window.renderRatingSquareHtml(s.rating) : '';
 
                 const clickAction = `if (window.showMiniProfile) { window.getSelection()?.removeAllRanges(); window.showMiniProfile('${s.username}'); } event.stopPropagation();`;
                 return `
                     <div class="t-standing-item ${statusClass}" title="${isWinner ? 'Winner' : s.status}">
                         <span class="dot"></span>
-                        <span class="t-username-clickable" onclick="${clickAction}" onmousedown="event.preventDefault();" ontouchend="if (window.getSelection) window.getSelection().removeAllRanges();" style="cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; outline: none; display: inline-flex; align-items: center; ${nameStyle}" title="View Mini-Profile">${flagHtml}<span>${s.username} ${isMe ? '(You)' : ''}</span></span>
+                        <span class="t-username-clickable" onclick="${clickAction}" onmousedown="event.preventDefault();" ontouchend="if (window.getSelection) window.getSelection().removeAllRanges();" style="cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; outline: none; display: inline-flex; align-items: center; ${nameStyle}" title="View Mini-Profile">${flagHtml}${ratingSquareHtml}<span>${s.username} ${isMe ? '(You)' : ''}</span></span>
                         ${rankInfo}
                     </div>
                 `;
@@ -489,10 +491,11 @@ function renderTournament(data) {
                 const date = typeof window.formatAppDate === 'function' ? window.formatAppDate(h.completed_at) : new Date(h.completed_at * 1000).toLocaleDateString();
                 const clickAction = `if (window.showMiniProfile) { window.getSelection()?.removeAllRanges(); window.showMiniProfile('${h.username}'); } event.stopPropagation();`;
                 const flagHtml = formatUserFlagHtml(h.country_flag);
+                const ratingSquareHtml = window.renderRatingSquareHtml ? window.renderRatingSquareHtml(h.rating) : '';
                 return `
                     <tr>
                         <td>${date}</td>
-                        <td style="font-weight:700; color:var(--accent-color); cursor:pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; outline: none; white-space: nowrap;" onclick="${clickAction}" onmousedown="event.preventDefault();" ontouchend="if (window.getSelection) window.getSelection().removeAllRanges();" title="View Mini-Profile">${flagHtml}<span class="username">${h.username}</span></td>
+                        <td style="font-weight:700; color:var(--accent-color); cursor:pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; outline: none; white-space: nowrap;" onclick="${clickAction}" onmousedown="event.preventDefault();" ontouchend="if (window.getSelection) window.getSelection().removeAllRanges();" title="View Mini-Profile">${flagHtml}${ratingSquareHtml}<span class="username">${h.username}</span></td>
                         <td>Championship Edition</td>
                         <td>
                             <div style="display:flex; align-items:center; gap:10px;">

@@ -2036,7 +2036,7 @@ const Forum = {
                     <div class="post-card-header">
                         <span class="post-card-title">${pinnedBadge}${closedBadge}${numBadge}${isComment ? 'Re: ' : ''}${this.escapeHtml(post.title)}</span>
                         <span class="post-card-meta">
-                            <span>${isComment ? 'Replied' : 'Posted'} by <strong class="forum-user-clickable" data-username="${this.escapeHtml(post.username)}" title="View ${this.escapeHtml(post.username)}'s Profile">${window.getFlagHtml ? window.getFlagHtml(post.country_flag) : (post.country_flag || '')}${this.escapeHtml(post.username)}</strong></span>
+                            <span>${isComment ? 'Replied' : 'Posted'} by <strong class="forum-user-clickable" data-username="${this.escapeHtml(post.username)}" title="View ${this.escapeHtml(post.username)}'s Profile">${window.getFlagHtml ? window.getFlagHtml(post.country_flag) : (post.country_flag || '')}${window.renderRatingSquareHtml ? window.renderRatingSquareHtml(post.rating) : ''}${this.escapeHtml(post.username)}</strong></span>
                             <span>${dateStr}</span>
                         </span>
                     </div>
@@ -2414,7 +2414,7 @@ const Forum = {
                             ${this.buildAvatarHtml(post.username, post.avatar_url, 'author-avatar')}
                             <div class="author-info">
                                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                    <span class="author-name forum-user-clickable" data-username="${this.escapeHtml(post.username)}" title="View ${this.escapeHtml(post.username)}'s Profile">${window.getFlagHtml ? window.getFlagHtml(post.country_flag) : (post.country_flag || '')}${this.escapeHtml(post.username)}</span>
+                                    <span class="author-name forum-user-clickable" data-username="${this.escapeHtml(post.username)}" title="View ${this.escapeHtml(post.username)}'s Profile">${window.getFlagHtml ? window.getFlagHtml(post.country_flag) : (post.country_flag || '')}${window.renderRatingSquareHtml ? window.renderRatingSquareHtml(post.rating) : ''}${this.escapeHtml(post.username)}</span>
                                     ${postNumBadge}
                                 </div>
                                 <span class="post-date">${dateStr}</span>
@@ -2519,7 +2519,7 @@ const Forum = {
                                     ${this.buildAvatarHtml(c.username, c.avatar_url, 'comment-avatar')}
                                     <div class="comment-author-info">
                                         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                            <span class="comment-author forum-user-clickable" data-username="${this.escapeHtml(c.username)}" title="View ${this.escapeHtml(c.username)}'s Profile">${window.getFlagHtml ? window.getFlagHtml(c.country_flag) : (c.country_flag || '')}${this.escapeHtml(c.username)}</span>
+                                            <span class="comment-author forum-user-clickable" data-username="${this.escapeHtml(c.username)}" title="View ${this.escapeHtml(c.username)}'s Profile">${window.getFlagHtml ? window.getFlagHtml(c.country_flag) : (c.country_flag || '')}${window.renderRatingSquareHtml ? window.renderRatingSquareHtml(c.rating) : ''}${this.escapeHtml(c.username)}</span>
                                             ${commentNumBadge}
                                         </div>
                                         <span class="comment-date">${cDate}</span>

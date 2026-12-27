@@ -820,7 +820,7 @@ class TournamentManager:
         # Get winners of past tournaments (Final rank 1)
         # We also need their total score or final round score to display
         rows = conn.execute('''
-            SELECT t.id, t.completed_at, t.current_round, u.username, u.country_flag, tp.final_rank,
+            SELECT t.id, t.completed_at, t.current_round, u.username, u.country_flag, COALESCE(u.rating, 1200) as rating, tp.final_rank,
                    (SELECT score FROM tournament_scores ts 
                     WHERE ts.tournament_id = t.id AND ts.user_id = u.id AND ts.round_number = t.current_round) as winning_score
             FROM tournaments t
@@ -909,7 +909,7 @@ class TournamentManager:
         conn = self.get_db()
         conn.row_factory = sqlite3.Row
         rows = conn.execute('''
-            SELECT ts.user_id, u.username, u.country_flag, ts.score, ts.submitted_words, ts.submitted_at, ts.round_start_time,
+            SELECT ts.user_id, u.username, u.country_flag, COALESCE(u.rating, 1200) as rating, ts.score, ts.submitted_words, ts.submitted_at, ts.round_start_time,
                    (SELECT board_data FROM tournament_rounds WHERE tournament_id = ? AND round_number = ?) as board_data
             FROM tournament_scores ts
             JOIN users u ON ts.user_id = u.id
@@ -925,7 +925,7 @@ class TournamentManager:
         conn.row_factory = sqlite3.Row
         
         rows = conn.execute('''
-            SELECT tp.user_id, u.username, u.country_flag, tp.status, tp.final_rank
+            SELECT tp.user_id, u.username, u.country_flag, COALESCE(u.rating, 1200) as rating, tp.status, tp.final_rank
             FROM tournament_participants tp
             JOIN users u ON tp.user_id = u.id
             WHERE tp.tournament_id = ?

@@ -1991,11 +1991,12 @@ function renderLobbyState(data) {
             const timeStr = formatLobbyMessageTime(msgTs);
             const text = (m.message || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const flagHtml = (window.getFlagHtml && m.country_flag) ? window.getFlagHtml(m.country_flag) : (m.country_flag || '');
+            const ratingSquareHtml = window.renderRatingSquareHtml ? window.renderRatingSquareHtml(m.rating, 'lobby-chat-rating-square') : '';
             
             msgHtml += `
                 <div class="lobby-chat-msg">
                     <div class="lobby-chat-msg-header">
-                        <span class="lobby-chat-author" onclick="if (window.showMiniProfile) window.showMiniProfile('${author}'); if (window.getSelection) window.getSelection().removeAllRanges(); event.preventDefault(); event.stopPropagation();" onmousedown="event.preventDefault();" ontouchend="if (window.getSelection) window.getSelection().removeAllRanges();">${flagHtml}${flagHtml ? ' ' : ''}${author}</span>
+                        <span class="lobby-chat-author" onclick="if (window.showMiniProfile) window.showMiniProfile('${author}'); if (window.getSelection) window.getSelection().removeAllRanges(); event.preventDefault(); event.stopPropagation();" onmousedown="event.preventDefault();" ontouchend="if (window.getSelection) window.getSelection().removeAllRanges();">${flagHtml}${flagHtml ? ' ' : ''}${ratingSquareHtml}${author}</span>
                         <span class="lobby-chat-time" data-timestamp="${msgTs}">${timeStr}</span>
                     </div>
                     <div class="lobby-chat-text">${text}</div>

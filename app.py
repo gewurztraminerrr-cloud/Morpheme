@@ -17312,7 +17312,7 @@ def get_forum_posts(category_id):
     conn.row_factory = sqlite3.Row
     try:
         rows = conn.execute('''
-            SELECT p.*, u.username, u.avatar_url, u.country_flag,
+            SELECT p.*, u.username, u.avatar_url, u.country_flag, COALESCE(u.rating, 1200) as rating,
             (SELECT COUNT(*) FROM forum_comments WHERE post_id = p.id) as comment_count,
             COALESCE((SELECT MAX(timestamp) FROM forum_comments WHERE post_id = p.id), p.timestamp) as last_activity,
             (SELECT COUNT(*) FROM forum_reactions WHERE post_id = p.id AND comment_id = 0 AND reaction_type = 'like') as likes,
@@ -17349,7 +17349,7 @@ def get_forum_user_posts(username):
             (SELECT COUNT(*) FROM forum_comments WHERE post_id = p.id) as comment_count,
             (SELECT COUNT(*) FROM forum_reactions WHERE post_id = p.id AND comment_id = 0 AND reaction_type = 'like') as likes,
             (SELECT COUNT(*) FROM forum_reactions WHERE post_id = p.id AND comment_id = 0 AND reaction_type = 'dislike') as dislikes,
-            u.username, u.avatar_url, u.country_flag
+            u.username, u.avatar_url, u.country_flag, COALESCE(u.rating, 1200) as rating
             FROM forum_posts p
             JOIN users u ON p.user_id = u.id
             WHERE LOWER(u.username) = LOWER(?)
@@ -17363,7 +17363,7 @@ def get_forum_user_posts(username):
             0 as comment_count,
             (SELECT COUNT(*) FROM forum_reactions WHERE post_id = c.post_id AND comment_id = c.id AND reaction_type = 'like') as likes,
             (SELECT COUNT(*) FROM forum_reactions WHERE post_id = c.post_id AND comment_id = c.id AND reaction_type = 'dislike') as dislikes,
-            u.username, u.avatar_url, u.country_flag
+            u.username, u.avatar_url, u.country_flag, COALESCE(u.rating, 1200) as rating
             FROM forum_comments c
             JOIN forum_posts p ON c.post_id = p.id
             JOIN users u ON c.user_id = u.id
@@ -17414,7 +17414,7 @@ def get_forum_post_detail(post_id):
     conn.row_factory = sqlite3.Row
     try:
         post = conn.execute('''
-            SELECT p.*, u.username, u.avatar_url, u.country_flag,
+            SELECT p.*, u.username, u.avatar_url, u.country_flag, COALESCE(u.rating, 1200) as rating,
             (SELECT name FROM forum_categories WHERE id = p.category_id) as category_name
             FROM forum_posts p
             JOIN users u ON p.user_id = u.id
@@ -17425,7 +17425,7 @@ def get_forum_post_detail(post_id):
             return jsonify({'error': 'Post not found'}), 404
             
         comments = conn.execute('''
-            SELECT c.*, u.username, u.avatar_url, u.country_flag
+            SELECT c.*, u.username, u.avatar_url, u.country_flag, COALESCE(u.rating, 1200) as rating
             FROM forum_comments c
             JOIN users u ON c.user_id = u.id
             WHERE c.post_id = ?

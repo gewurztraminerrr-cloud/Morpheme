@@ -14809,6 +14809,26 @@ body.is-mobile #setting-subpage-allow-invites .invitations-mobile-break {
     }
 }
 
+.inline-rating-square {
+    display: inline-block !important;
+    width: 11px !important;
+    height: 11px !important;
+    border-radius: 3px;
+    border: 1px solid rgba(var(--text-primary-rgb), 0.3);
+    vertical-align: middle;
+    margin-right: 5px;
+    flex-shrink: 0;
+}
+
+.profile-rating-square {
+    display: inline-block !important;
+    width: 16px !important;
+    height: 16px !important;
+    border-radius: 4px;
+    border: 1px solid rgba(var(--text-primary-rgb), 0.35);
+    flex-shrink: 0;
+}
+
 
 
 
