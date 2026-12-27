@@ -1719,11 +1719,18 @@ input[type="search"]::-webkit-search-results-decoration {
 }
 
 /* Ensure text is dark and readable on light premium cards */
-[class*="theme-white"] .profile-card.premium *,
-[class*="theme-white"] .mini-profile-card *,
-[class*="theme-light-"] .profile-card.premium *,
-[class*="theme-light-"] .mini-profile-card * {
+[class*="theme-white"] .profile-card.premium *:not(.profile-rating-val):not(.mini-profile-rating-val),
+[class*="theme-white"] .mini-profile-card *:not(.profile-rating-val):not(.mini-profile-rating-val),
+[class*="theme-light-"] .profile-card.premium *:not(.profile-rating-val):not(.mini-profile-rating-val),
+[class*="theme-light-"] .mini-profile-card *:not(.profile-rating-val):not(.mini-profile-rating-val) {
     color: var(--text-primary) !important;
+}
+
+[class*="theme-white"] .profile-rating-val,
+[class*="theme-white"] .mini-profile-rating-val,
+[class*="theme-light-"] .profile-rating-val,
+[class*="theme-light-"] .mini-profile-rating-val {
+    text-shadow: 0 0 1px rgba(0, 0, 0, 0.25);
 }
 
 [class*="theme-white"] .stat-num,
