@@ -10163,8 +10163,9 @@ const LETTER_VALUES = window.LETTER_VALUES;
 function updateBoardCell(cell, r, c, letter, grayed, f, state = null) {
     if (!cell) return;
     
-    // Update basic classes
-    cell.className = 'board-cell' + (grayed ? ' grayed' : '');
+    // Update basic classes (preserving active tile-flash-* class so valid/invalid flashes are never stripped mid-flash)
+    const activeFlash = ['tile-flash-blue', 'tile-flash-green', 'tile-flash-red', 'tile-flash-purple'].find(cls => cell.classList.contains(cls));
+    cell.className = 'board-cell' + (grayed ? ' grayed' : '') + (activeFlash ? ' ' + activeFlash : '');
     
     // Update dataset for identification
     const prevR = cell.dataset.r;
@@ -12841,10 +12842,6 @@ async function submitWord(wordParam = null, pathParam = null, _quFallback = fals
                                 time: Date.now() / 1000
                             });
 
-                            if (typeof updateWordLengthRadar === 'function' && window.lastGameState) {
-                                updateWordLengthRadar(window.lastGameState);
-                            }
-
                             const myPlayer = preState.players && preState.players.find(p =>
                                 (currentUser && p.username && p.username.toLowerCase().trim() === currentUser.toLowerCase().trim()) ||
                                 (window.currentUserId && p.user_id && String(p.user_id) === String(window.currentUserId)) ||
@@ -12866,8 +12863,22 @@ async function submitWord(wordParam = null, pathParam = null, _quFallback = fals
                                 myPlayer.words_count = myPlayer.submitted_words.length;
                             }
 
-                            if (typeof updateGameState === 'function') {
-                                updateGameState(preState);
+                            if (typeof requestAnimationFrame === 'function') {
+                                requestAnimationFrame(() => {
+                                    if (typeof updateWordLengthRadar === 'function' && window.lastGameState) {
+                                        updateWordLengthRadar(window.lastGameState);
+                                    }
+                                    if (typeof updateGameState === 'function') {
+                                        updateGameState(preState);
+                                    }
+                                });
+                            } else {
+                                if (typeof updateWordLengthRadar === 'function' && window.lastGameState) {
+                                    updateWordLengthRadar(window.lastGameState);
+                                }
+                                if (typeof updateGameState === 'function') {
+                                    updateGameState(preState);
+                                }
                             }
                         }
                     }
