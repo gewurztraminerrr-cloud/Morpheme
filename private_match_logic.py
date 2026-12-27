@@ -13,7 +13,7 @@ import json
 import time
 import random
 from typing import List, Dict
-from scoring import calculate_word_score
+from scoring import calculate_word_score, recompute_global_user_rating
 from rating_logic import calculate_proportional_rating_change
 from db import get_db, get_db_connection, DB_PATH
 
@@ -1100,14 +1100,15 @@ class PrivateMatchManager:
             if not p.is_ai:
                 # 1. Update Config-Specific Rating
                 conn.execute('''
-                    INSERT INTO user_ratings (user_id, config_key, rating) VALUES (?, ?, ?)
-                    ON CONFLICT(user_id, config_key) DO UPDATE SET rating = rating + ?
+                    INSERT INTO user_ratings (user_id, config_key, rating, games_played) VALUES (?, ?, ?, 1)
+                    ON CONFLICT(user_id, config_key) DO UPDATE SET
+                        rating = rating + ?,
+                        games_played = COALESCE(user_ratings.games_played, 0) + 1
                 ''', (p.user_id, config_key, new_rating, change))
                 
-                # 2. Update Global Rating (If competitive)
-                # Competitive if more than one human OR one human + bot?
-                # The user requested Bots to count as competition.
-                conn.execute('UPDATE users SET rating = ?, games_played = games_played + 1 WHERE id = ?', (new_rating, p.user_id))
+                # 2. Update Global Rating (Avg of configs with > 100 rounds) & games_played
+                conn.execute('UPDATE users SET games_played = games_played + 1 WHERE id = ?', (p.user_id,))
+                recompute_global_user_rating(conn, p.user_id)
                 
                 # Update Wins
                 max_score = max(p.score for p in players)

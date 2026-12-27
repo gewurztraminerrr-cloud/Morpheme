@@ -344,7 +344,7 @@ def debug_pwa():
 from tournament_logic import tournament_manager
 from private_match_logic import private_match_manager
 from word_validator import word_validator
-from scoring import calculate_word_score, get_valued_word_score
+from scoring import calculate_word_score, get_valued_word_score, recompute_global_user_rating
 from game_room import room_manager, lobby_manager, STATS_PATH
 import fcntl
 
@@ -3726,6 +3726,9 @@ def adjust_ratings_by_config():
             ''', (delta, cfg, gt_1, gt_2, dims_raw, dur_raw))
             total_users_affected += cur.rowcount
 
+        for (uid_row,) in conn.execute('SELECT id FROM users WHERE id > 0').fetchall():
+            recompute_global_user_rating(conn, uid_row)
+
         now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
         conn.execute('''
             INSERT INTO rating_adjustments (admin_username, delta, configs_json, users_affected, timestamp)
@@ -4356,6 +4359,26 @@ def init_db():
             conn.commit()
     except Exception as e:
         print(f"Migration Error (Rating Fix): {e}")
+
+    # MIGRATION: Recompute users.rating as average across configs with > 100 rounds
+    try:
+        conn.execute('''
+            UPDATE user_ratings
+            SET games_played = MAX(
+                COALESCE(games_played, 0),
+                (
+                    SELECT COUNT(*)
+                    FROM round_history rh
+                    WHERE rh.user_id = user_ratings.user_id
+                      AND (LOWER(rh.game_type) || '|' || LOWER(rh.board_dimensions) || '|' || rh.round_duration) = LOWER(user_ratings.config_key)
+                )
+            )
+        ''')
+        for (uid_row,) in conn.execute('SELECT id FROM users WHERE id > 0').fetchall():
+            recompute_global_user_rating(conn, uid_row)
+        conn.commit()
+    except Exception as e:
+        print(f"Migration Error (Global Rating Average): {e}")
 
     # MIGRATION: Add avatar_url column
     try:

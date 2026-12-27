@@ -277,3 +277,19 @@ def calculate_word_score(word, bonus_word=None, board_format='Normal', path=None
             'either_or_points': either_or_points
         }
     return score
+
+
+def recompute_global_user_rating(conn, user_id):
+    """Set users.rating to the average rating across all established configs with > 100 rounds (default 1200)."""
+    rows = conn.execute('''
+        SELECT rating FROM user_ratings
+        WHERE user_id = ?
+          AND COALESCE(is_unrated, 0) = 0
+          AND COALESCE(games_played, 0) > 100
+    ''', (user_id,)).fetchall()
+    if rows:
+        avg_rating = max(400, round(sum(r[0] for r in rows) / len(rows)))
+    else:
+        avg_rating = 1200
+    conn.execute('UPDATE users SET rating = ? WHERE id = ?', (avg_rating, user_id))
+    return avg_rating

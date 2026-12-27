@@ -41,7 +41,7 @@ from db import get_db, get_db_connection, check_user_timeout, record_daily_confi
 # We use file-based locking (fcntl) inside the I/O methods instead.
 from spinner_set import SpinnerSet
 from board_generator import BoardGenerator
-from scoring import calculate_word_score, get_valued_word_score
+from scoring import calculate_word_score, get_valued_word_score, recompute_global_user_rating
 from rating_logic import calculate_proportional_rating_change, is_player_guest
 import word_validator
 from word_validator import use_added_words_ctx
@@ -2777,7 +2777,7 @@ class GameRoom:
                                                         games_played = COALESCE(user_ratings.games_played, 0) + 1
                                                 ''', (p.user_id, config_key, established_rating, p.provisional_ratings_sum, established_rating))
 
-                                                conn_p.execute('UPDATE users SET rating = MAX(400, ?) WHERE id = ?', (established_rating, p.user_id))
+                                                recompute_global_user_rating(conn_p, p.user_id)
                                                 print(f"[RatingPlacement] 🎯 Established rating for {p.username} in {config_key}: {established_rating} (raw was {raw_approx})")
                                             else:
                                                 conn_p.execute('''
@@ -2804,10 +2804,6 @@ class GameRoom:
 
                                         if len(active_humans) >= 2 and has_established_opponent:
                                             p.config_games_played = (getattr(p, 'config_games_played', 0) or 0) + 1
-                                            # Update Global Rating
-                                            if p.rating_change != 0:
-                                                conn_p.execute('UPDATE users SET rating = MAX(400, rating + ?) WHERE id = ?', (p.rating_change, p.user_id))
-                                            
                                             # Update Config-Specific Rating
                                             conn_p.execute('''
                                                 INSERT INTO user_ratings (user_id, config_key, rating, is_unrated, games_played)
@@ -2816,6 +2812,9 @@ class GameRoom:
                                                     rating = MAX(400, rating + ?),
                                                     games_played = COALESCE(user_ratings.games_played, 0) + 1
                                             ''', (p.user_id, config_key, p.rating_change, p.rating_change))
+
+                                            # Recompute Global Rating as avg of configs with > 100 rounds
+                                            recompute_global_user_rating(conn_p, p.user_id)
                                         else:
                                             p.rating_change = 0
                                 else:
