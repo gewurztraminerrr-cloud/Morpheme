@@ -1962,13 +1962,14 @@ function renderLobbyState(data) {
             players.forEach(p => {
                 const uname = p.username || 'Player';
                 const flagHtml = (window.getFlagHtml && p.country_flag) ? window.getFlagHtml(p.country_flag) : (p.country_flag || '');
-                const ratingVal = (p.rating !== undefined && p.rating !== null) ? Math.round(p.rating) : 1200;
-                const ratingColor = (window.getRatingColor) ? window.getRatingColor(ratingVal) : '#4facfe';
+                const ratingVal = (p.rating !== undefined && p.rating !== null && p.rating > 0) ? Math.round(p.rating) : 1200;
+                const ratingColor = (window.getRatingColor) ? window.getRatingColor(ratingVal) : '#0044ff';
+                const shineClass = (window.getRatingShineClass) ? window.getRatingShineClass(ratingVal) : '';
                 
                 html += `
                     <div class="lobby-player-row" onclick="if (window.showMiniProfile) window.showMiniProfile('${uname}'); if (window.getSelection) window.getSelection().removeAllRanges(); event.preventDefault(); event.stopPropagation();" onmousedown="event.preventDefault();" ontouchend="if (window.getSelection) window.getSelection().removeAllRanges();" title="View ${uname}'s Profile">
                         ${flagHtml ? `<span class="lobby-player-flag">${flagHtml}</span>` : ''}
-                        <span class="lobby-player-rating" style="color: ${ratingColor};">${ratingVal}</span>
+                        <span class="rating-square lobby-player-rating-square${shineClass ? ` ${shineClass}` : ''}" style="background-color: ${ratingColor};"></span>
                         <span class="lobby-player-name">${uname}</span>
                     </div>
                 `;
