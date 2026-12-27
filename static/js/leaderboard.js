@@ -675,7 +675,12 @@ document.addEventListener('DOMContentLoaded', () => {
         contentArea.innerHTML = '';
 
         const filterGame = document.getElementById('lb-filter-game')?.value || 'all';
+        const filterDims = document.getElementById('lb-filter-dims')?.value || 'all';
+        const filterTime = document.getElementById('lb-filter-time')?.value || 'all';
         const showType = filterGame === 'all';
+        const showDims = filterDims === 'all';
+        const showTime = filterTime === 'all';
+        const hideMetaCol = !showType && !showDims && !showTime;
 
         const formatDuration = (sec) => {
             if (!sec && sec !== 0) return '';
@@ -702,13 +707,20 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const formatConfigMeta = (dims, sec, gameType = null) => {
+            if (hideMetaCol) return '';
             const lines = [];
-            const dur = formatDuration(sec);
-            const badge = renderTypeBadge(gameType);
-            if (dims) lines.push(`<div class="lb-meta-line">${dims}${dur || badge ? ' ·' : ''}</div>`);
+            const dStr = showDims && dims ? dims : '';
+            const dur = showTime ? formatDuration(sec) : '';
+            const badge = showType ? renderTypeBadge(gameType) : '';
+            if (dStr) lines.push(`<div class="lb-meta-line">${dStr}${dur || badge ? ' ·' : ''}</div>`);
             if (dur) lines.push(`<div class="lb-meta-line">${dur}${badge ? ' ·' : ''}</div>`);
             if (badge) lines.push(`<div class="lb-meta-line">${badge}</div>`);
             return lines.join('');
+        };
+
+        const renderMetaTd = (metaStr, fallback = '-') => {
+            if (hideMetaCol) return '';
+            return `<td class="col-meta">${metaStr || fallback}</td>`;
         };
 
         createTableCard(contentArea, "Highest Single Round Scores", data.best_scores, (row, i) => {
@@ -718,7 +730,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${renderUserLink(row)}
                 </td>
                 <td class="col-val highlight lb-gold-pts">${row.total_score} pts</td>
-                <td class="col-meta">${formatConfigMeta(row.board_dimensions, row.round_duration, row.game_type) || '-'}</td>
+                ${renderMetaTd(formatConfigMeta(row.board_dimensions, row.round_duration, row.game_type), '-')}
                 <td class="col-date">${formatDate(row.timestamp)}</td>
                 <td class="col-action">
                     ${renderReplayBtn(row)}
@@ -750,7 +762,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="lb-val-main">${row.best_word}</div>
                     <div class="lb-val-sub lb-gold-pts">${row.best_word_score} pts</div>
                 </td>
-                <td class="col-meta">${metaStr || '-'}</td>
+                ${renderMetaTd(metaStr, '-')}
                 <td class="col-date">${formatDate(row.timestamp)}</td>
                  <td class="col-action">
                     ${renderReplayBtn(row)}
@@ -773,7 +785,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="lb-stat-label">Words Found</div>
                     <div class="lb-stat-val${row.pct_found > 50 ? ' is-high' : ''}">${row.pct_found || 0}%</div>
                  </td>
-                 <td class="col-meta">${metaStr || '-'}</td>
+                 ${renderMetaTd(metaStr, '-')}
                  <td class="col-date">${formatDate(row.timestamp)}</td>
                   <td class="col-action">
                     ${renderReplayBtn(row)}
@@ -796,7 +808,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="lb-stat-label">User Avg</div>
                     <div class="lb-stat-val">${row.avg_pct}%</div>
                  </td>
-                 <td class="col-meta">${metaStr || '-'}</td>
+                 ${renderMetaTd(metaStr, '-')}
                  <td class="col-date">${formatDate(row.timestamp)}</td>
                   <td class="col-action">
                      ${renderReplayBtn(row)}
@@ -828,7 +840,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="lb-val-main">${row.obscure_count}</div>
                     <div class="lb-val-sub lb-gold-pts">${row.total_score} pts</div>
                  </td>
-                 <td class="col-meta">${metaStr || '-'}</td>
+                 ${renderMetaTd(metaStr, '-')}
                  <td class="col-date">${formatDate(row.timestamp)}</td>
                   <td class="col-action">
                      ${renderReplayBtn(row)}
@@ -847,7 +859,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="lb-val-main">${row.word_count}</div>
                     <div class="lb-val-sub lb-gold-pts">${row.total_score} pts</div>
                  </td>
-                 <td class="col-meta">${metaStr || '-'}</td>
+                 ${renderMetaTd(metaStr, '-')}
                  <td class="col-date">${formatDate(row.timestamp)}</td>
                  <td class="col-action">
                      ${renderReplayBtn(row)}
@@ -863,7 +875,7 @@ document.addEventListener('DOMContentLoaded', () => {
                       ${renderUserLink(row)}
                  </td>
                  <td class="col-val highlight" style="color: #409cff;">${row.max_rating}</td> 
-                 <td class="col-meta">${metaStr || 'Peak'}</td>
+                 ${renderMetaTd(metaStr, 'Peak')}
                  <td class="col-date">${formatDate(row.timestamp)}</td>
                  <td class="col-action"></td>
              `;
@@ -877,7 +889,7 @@ document.addEventListener('DOMContentLoaded', () => {
                       ${renderUserLink(row)}
                  </td>
                  <td class="col-val highlight">${row.game_count}</td> 
-                 <td class="col-meta">${metaStr || '-'}</td>
+                 ${renderMetaTd(metaStr, '-')}
                  <td class="col-date">${formatDate(row.last_active)}</td>
                  <td class="col-action"></td>
              `;
@@ -891,7 +903,7 @@ document.addEventListener('DOMContentLoaded', () => {
                       ${renderUserLink(row)}
                  </td>
                  <td class="col-val highlight">${row.rating}</td>
-                 <td class="col-meta">${metaStr || 'Current'}</td>
+                 ${renderMetaTd(metaStr, 'Current')}
                  <td class="col-date">${formatDate(row.last_active)}</td>
                  <td class="col-action"></td>
              `;
