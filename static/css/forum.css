@@ -4145,7 +4145,7 @@ body.is-mobile #forum-view-create #forum-cancel-create {
 /* Desktop & Laptop: slightly larger Forum thread elements */
 @media (min-width: 901px) {
     .post-detail-title {
-        font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+        font-size: clamp(1.65rem, 3.4vw, 2.7rem);
     }
     .author-avatar {
         width: 46px;
@@ -4160,12 +4160,12 @@ body.is-mobile #forum-view-create #forum-cancel-create {
         font-size: 0.88rem;
     }
     .post-content {
-        font-size: 1.22rem;
-        line-height: 1.65;
+        font-size: 1.35rem;
+        line-height: 1.7;
     }
     .forum-comment {
-        padding: 18px 20px;
-        gap: 14px;
+        padding: 20px 22px;
+        gap: 15px;
     }
     .comment-avatar {
         width: 40px;
@@ -4176,8 +4176,8 @@ body.is-mobile #forum-view-create #forum-cancel-create {
         font-size: 1.05rem;
     }
     .comment-content {
-        font-size: 1.08rem;
-        line-height: 1.55;
+        font-size: 1.2rem;
+        line-height: 1.6;
     }
     .forum-reaction-btn {
         font-size: 0.92rem;
