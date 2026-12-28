@@ -32511,7 +32511,6 @@ body.is-subanagrams #board-drawer-pane-unscramble {
 
     body.unscramble-keyboard-open #game-board,
     body.unscramble-keyboard-open .game-board {
-        opacity: 0 !important;
         pointer-events: none !important;
     }
 
