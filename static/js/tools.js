@@ -2394,6 +2394,62 @@ function applyDynamicStatSize(el, str) {
 }
 window.applyDynamicStatSize = applyDynamicStatSize;
 
+window.applyDynamicMiniUsernameSize = function(el, usernameStr) {
+    if (!el) return;
+    const str = usernameStr ? String(usernameStr).trim() : '';
+    if (!str) return;
+    const row = el.closest('.mini-username-row') || el.parentElement;
+    if (!row) return;
+    const ratingEl = row.querySelector('#mini-profile-rating-val');
+    const rowWidth = row.clientWidth || 0;
+    if (rowWidth <= 0) return;
+    const ratingWidth = (ratingEl && ratingEl.offsetParent !== null) ? (ratingEl.offsetWidth + 8) : 0;
+    const availWidth = Math.max(rowWidth - ratingWidth - 6, 40);
+
+    const probe = document.createElement('span');
+    const cs = window.getComputedStyle(el);
+    probe.style.cssText = [
+        'position:fixed',
+        'top:-9999px',
+        'left:-9999px',
+        'white-space:nowrap',
+        'visibility:hidden',
+        'font-family:' + (cs.fontFamily || 'inherit'),
+        'font-weight:' + (cs.fontWeight || '800'),
+        'letter-spacing:' + (cs.letterSpacing || '-0.5px'),
+        'pointer-events:none'
+    ].join(';');
+    probe.textContent = str;
+    document.body.appendChild(probe);
+
+    const isMobile = (window.innerWidth <= 900) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    let lo = 13, hi = isMobile ? 34 : 38, best = lo;
+    for (let i = 0; i < 18; i++) {
+        const mid = (lo + hi) / 2;
+        probe.style.fontSize = mid + 'px';
+        if (probe.scrollWidth <= availWidth) {
+            best = mid;
+            lo = mid + 0.25;
+        } else {
+            hi = mid - 0.25;
+        }
+    }
+    probe.style.fontSize = best + 'px';
+    const fitsSingleLine = probe.scrollWidth <= availWidth;
+    document.body.removeChild(probe);
+
+    el.style.setProperty('font-size', best.toFixed(2) + 'px', 'important');
+    el.style.setProperty('line-height', '1.1', 'important');
+    if (fitsSingleLine) {
+        el.style.setProperty('white-space', 'nowrap', 'important');
+    } else {
+        el.style.setProperty('white-space', 'normal', 'important');
+        el.style.setProperty('overflow-wrap', 'anywhere', 'important');
+    }
+    el.style.setProperty('overflow', 'visible', 'important');
+    el.style.setProperty('text-overflow', 'clip', 'important');
+};
+
 window.showMiniProfile = async function (username) {
     if (!username) return;
     if (window.getSelection) {
@@ -2740,6 +2796,9 @@ window.showMiniProfile = async function (username) {
             const card = modal.querySelector('.mini-profile-card');
             if (card) {
                 card.scrollTop = 0;
+            }
+            if (nameEl && typeof window.applyDynamicMiniUsernameSize === 'function') {
+                window.applyDynamicMiniUsernameSize(nameEl, data.username);
             }
         }
 
