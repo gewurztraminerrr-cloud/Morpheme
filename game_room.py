@@ -490,7 +490,9 @@ class GameRoom:
                         rating = s.rating
                         break
 
-        if placement is None and not is_system and username and username.upper() != 'SYSTEM':
+        if getattr(self, 'state', None) != 'intermission':
+            placement = None
+        elif placement is None and not is_system and username and username.upper() != 'SYSTEM':
             uname_lower = username.lower()
             if hasattr(self, 'last_round_placements') and uname_lower in self.last_round_placements:
                 placement = self.last_round_placements[uname_lower]

@@ -6133,14 +6133,8 @@ function renderChat(messages) {
             </div>`;
         }
 
-        // Determine placement prefix (User Request: e.g. "#13 jeffb (1200): Hello, everybody!")
-        // If user did not play the round (DNP, spectator, or unranked), omit placement prefix.
-        let placement = msg.placement;
-        if (placement === undefined || placement === null) {
-            if (window._lastRoundPlacements && username) {
-                placement = window._lastRoundPlacements.get(username.toLowerCase().trim());
-            }
-        }
+        // Only show placement stored on the message itself (frozen when sent during intermission)
+        const placement = msg.placement;
         const placementPrefix = (placement && Number(placement) > 0) ? `#${placement} ` : '';
 
         // Determine User Color from Rating Cache or message property
@@ -6247,7 +6241,7 @@ async function sendChatMessage() {
     }
 
     let myPlacement = null;
-    if (window._lastRoundPlacements && myUsername) {
+    if (window.lastGameState && window.lastGameState.state === 'intermission' && window._lastRoundPlacements && myUsername) {
         myPlacement = window._lastRoundPlacements.get(myUsername.toLowerCase().trim()) || null;
     }
 
