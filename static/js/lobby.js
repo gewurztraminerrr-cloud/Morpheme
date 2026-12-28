@@ -275,13 +275,20 @@ window.handleLobbyButtonClick = handleLobbyButtonClickCore;
 
 async function createRoom(config, minRating, maxRating) {
     if (window._lobbyEnterCooldown) return;
+    if (window._isCreatingRoom) {
+        console.warn('[createRoom] Room creation already in progress, ignoring duplicate call');
+        return;
+    }
+    if (typeof window.showLoadingOverlay === 'function') window.showLoadingOverlay('Loading...', 120000);
     if (window._userIsTimedOut || (window._userTimeoutInfo && window._userTimeoutInfo.timed_out)) {
+        if (typeof window.hideLoadingOverlay === 'function') window.hideLoadingOverlay(true);
         if (typeof window.showTimeoutBanModal === 'function') window.showTimeoutBanModal(window._userTimeoutInfo);
         return;
     }
     const hasLimits = (minRating > 0 || maxRating < 9999);
     if (hasLimits) {
         if (minRating > maxRating) {
+            if (typeof window.hideLoadingOverlay === 'function') window.hideLoadingOverlay(true);
             const msg = `Minimum rating (${minRating}) cannot be greater than maximum rating (${maxRating}).`;
             if (window.showAlertModal) {
                 window.showAlertModal('Invalid Rating Range', msg);
@@ -304,6 +311,7 @@ async function createRoom(config, minRating, maxRating) {
         }
 
         if (userRating < minRating || userRating > maxRating) {
+            if (typeof window.hideLoadingOverlay === 'function') window.hideLoadingOverlay(true);
             const maxStr = maxRating < 9999 ? maxRating : '∞';
             const rangeStr = `${minRating} - ${maxStr}`;
             const msg = `Your rating (${userRating}) does not fall within your specified range (${rangeStr}).<br><br>Your rating has to be in your specified range for the room creation to continue.`;
@@ -316,13 +324,8 @@ async function createRoom(config, minRating, maxRating) {
         }
     }
 
-    if (window._isCreatingRoom) {
-        console.warn('[createRoom] Room creation already in progress, ignoring duplicate call');
-        return;
-    }
     window._isCreatingRoom = true;
     window._userLeftRoom = false;
-    if (typeof window.showLoadingOverlay === 'function') window.showLoadingOverlay('Loading...', 120000);
     if (typeof window.stopGamePolling === 'function') window.stopGamePolling();
     window.currentRoomId = null;
 

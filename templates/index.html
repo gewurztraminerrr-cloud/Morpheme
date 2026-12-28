@@ -1122,7 +1122,9 @@
             if (evt && typeof evt.preventDefault === 'function') {
                 try { evt.preventDefault(); evt.stopPropagation(); } catch (e) {}
             }
+            if (typeof window.showLoadingOverlay === 'function') window.showLoadingOverlay('Loading...', 120000);
             if (await window.checkAccountTimeoutAndAlert()) {
+                if (typeof window.hideLoadingOverlay === 'function') window.hideLoadingOverlay(true);
                 return;
             }
             var realBtn = (rawBtn && typeof rawBtn.closest === 'function') ? (rawBtn.closest('.confirm-create-room-btn, button') || rawBtn) : rawBtn;
@@ -1139,6 +1141,7 @@
                 }
             }
             if (!activeConfig) {
+                if (typeof window.hideLoadingOverlay === 'function') window.hideLoadingOverlay(true);
                 if (window.showAlertModal) {
                     window.showAlertModal('Notice', 'Please select a game room format first.');
                 } else {
@@ -1159,6 +1162,7 @@
             var hasLimits = (minRating > 0 || maxRating < 9999);
             if (hasLimits) {
                 if (minRating > maxRating) {
+                    if (typeof window.hideLoadingOverlay === 'function') window.hideLoadingOverlay(true);
                     var rangeMsg = 'Minimum rating (' + minRating + ') cannot be greater than maximum rating (' + maxRating + ').';
                     if (window.showAlertModal) {
                         window.showAlertModal('Invalid Rating Range', rangeMsg);
@@ -1172,6 +1176,7 @@
                     userRating = window.getUserConfigRating(activeConfig.gameType, activeConfig.boardDimensions, activeConfig.timeLimit);
                 }
                 if (userRating < minRating || userRating > maxRating) {
+                    if (typeof window.hideLoadingOverlay === 'function') window.hideLoadingOverlay(true);
                     var maxStr = maxRating < 9999 ? maxRating : '∞';
                     var rangeStr = minRating + ' - ' + maxStr;
                     var ratingMsg = 'Your rating (' + userRating + ') does not fall within your specified range (' + rangeStr + ').<br><br>Your rating has to be in your specified range for the room creation to continue.';
@@ -11410,7 +11415,7 @@ Achievements Tables (Top to Bottom):
     <script src="/js/settings.js?v=1795700000"></script>
     <script src="/js/forum.js?v=1795770046"></script>
     <script src="/js/app.js?v=1796250005"></script>
-    <script src="/js/lobby.js?v=1796250004"></script>
+    <script src="/js/lobby.js?v=1796250005"></script>
     <script src="/js/play.js?v=1796250009"></script>
     <script src="/js/tournaments.js?v=1795770012"></script>
     <script src="/js/leaderboard.js?v=1793464010"></script>
