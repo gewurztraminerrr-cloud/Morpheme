@@ -5004,6 +5004,20 @@ function closeBoardBottomDrawer(isUserAction = true) {
     if (isUserAction && window.lastGameState) {
         boardDrawerUserToggledPhaseKey = `${window.lastGameState.current_round}_${window.lastGameState.state}`;
     }
+    const inp = document.getElementById('unscramble-guess-input');
+    if (inp && document.activeElement === inp) {
+        try { inp.blur(); } catch (e) {}
+    }
+    document.body.classList.remove('unscramble-keyboard-open');
+    const drawer = document.getElementById('board-bottom-drawer');
+    if (drawer) {
+        drawer.style.position = '';
+        drawer.style.left = '';
+        drawer.style.right = '';
+        drawer.style.bottom = '';
+        drawer.style.width = '';
+        drawer.style.zIndex = '';
+    }
     applyBoardDrawerDOM();
 }
 

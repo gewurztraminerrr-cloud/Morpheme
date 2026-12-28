@@ -32531,12 +32531,11 @@ body.is-subanagrams #board-drawer-pane-unscramble {
     }
 
     body.unscramble-keyboard-open #board-drawer-slide-panel {
-        bottom: 0 !important;
+        bottom: 24px !important;
         border-radius: 12px 12px 0 0 !important;
         margin-bottom: 0 !important;
     }
 
-    body.unscramble-keyboard-open #board-bottom-drawer .board-bottom-tabs,
     body.unscramble-keyboard-open #play-panel-board .mobile-nav-indicators,
     body.unscramble-keyboard-open .board-panel .mobile-nav-indicators {
         max-height: 0 !important;
