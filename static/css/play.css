@@ -32111,9 +32111,25 @@ body.is-mobile #combo-explorer-explore-btn {
         overflow: hidden !important;
     }
 
+    #play-panel-board:has(.cube-container),
+    .board-panel:has(.cube-container) {
+        padding-top: 12px !important;
+        gap: 6px !important;
+    }
+
+    .board-panel:has(.cube-container) .cube-container {
+        margin-top: 6px !important;
+        margin-bottom: 6px !important;
+    }
+
+    .board-panel:has(.cube-container) .validation-status {
+        min-height: 16px !important;
+        margin-bottom: 0 !important;
+    }
+
     .cube-rotate-hint {
-        margin-top: 4px !important;
-        margin-bottom: 4px !important;
+        margin-top: 2px !important;
+        margin-bottom: 2px !important;
     }
 }
 
