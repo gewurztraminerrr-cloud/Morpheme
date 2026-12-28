@@ -645,6 +645,8 @@ function debounce(func, wait) {
 
     // 3. Update Helpers
     const saveSettingDebounced = debounce(async (key, value) => {
+        if (!window.userSettings) window.userSettings = getDefaultSettings();
+        window.userSettings[key] = value;
         let saveVal = value;
         if (key === 'letter_colors' || key === 'board_sizes') {
             saveVal = JSON.stringify(value);
@@ -889,14 +891,30 @@ function debounce(func, wait) {
 
     const cubeSizeSlider = document.getElementById('setting-cube-size');
     if (cubeSizeSlider) {
-        cubeSizeSlider.addEventListener('input', (e) => {
-            const val = parseInt(e.target.value);
+        const applyCubeSize = (val) => {
+            if (isNaN(val)) return;
             document.documentElement.style.setProperty('--cube-face-size', `${val}px`);
             document.documentElement.style.setProperty('--cube-half-size', `${val / 2}px`);
             document.documentElement.style.setProperty('--cube-container-size', `${val * 1.45}px`);
             const label = document.getElementById('setting-cube-size-val');
             if (label) label.textContent = `${val}px`;
+            if (!window.userSettings) window.userSettings = getDefaultSettings();
+            window.userSettings.cube_size = val;
+            saveSettingsToStorage();
+        };
+        cubeSizeSlider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value);
+            applyCubeSize(val);
             saveSettingDebounced('cube_size', val);
+        });
+        cubeSizeSlider.addEventListener('change', (e) => {
+            const val = parseInt(e.target.value);
+            applyCubeSize(val);
+            fetch('/api/settings/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ key: 'cube_size', value: val })
+            }).catch(err => console.error('[settings.js] Failed to save cube_size:', err));
         });
     }
 
