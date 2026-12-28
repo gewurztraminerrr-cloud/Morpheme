@@ -258,10 +258,10 @@
         }
     </script>
     <link rel="preload" href="/music/lobby.mp3" as="fetch" crossorigin>
-    <link rel="preload" href="/css/style.css?v=1795770104" as="style">
+    <link rel="preload" href="/css/style.css?v=1795770105" as="style">
     <link rel="preload" href="/css/lobby.css?v=1795770033" as="style">
     <link rel="preload" href="/css/play.css?v=1795770124" as="style">
-    <link rel="stylesheet" href="/css/style.css?v=1795770104" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/style.css?v=1795770105" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1795770033" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/play.css?v=1795770124" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795770031" onerror="_handleStyleRetry(this)">
@@ -1961,47 +1961,60 @@
                                         <div class="profile-ratings-section">
                                             <!-- Global Profile Period Filter (for Skill Rankings) -->
                                             <div class="ratings-filters">
-                                                <div class="filter-group">
-                                                    <label
-                                                        style="font-size: 0.65rem; color: rgba(255,255,255,0.4); text-transform: uppercase; font-weight: 800; display: block; margin-bottom: 6px;">Game
-                                                        Mode</label>
-                                                    <select id="rankings-filter-mode"
-                                                        style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer; outline: none; transition: border-color 0.2s;">
-                                                        <option value="all">All Modes</option>
-                                                        <option value="accumulative">
-                                                            Accumulative</option>
-                                                        <option value="3d">Cube</option>
-                                                        <option value="fcfs">First Come First
-                                                            Serve</option>
-                                                        <option value="split">Split Points
-                                                        </option>
-                                                    </select>
+                                                <div class="ratings-most-played-section">
+                                                    <div class="filter-group">
+                                                        <label for="rankings-filter-most-played"
+                                                            style="font-size: 0.65rem; color: rgba(255,255,255,0.4); text-transform: uppercase; font-weight: 800; display: block; margin-bottom: 6px;">MOST PLAYED</label>
+                                                        <select id="rankings-filter-most-played"
+                                                            style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer; outline: none; transition: border-color 0.2s;">
+                                                            <option value="">Select a configuration...</option>
+                                                        </select>
+                                                    </div>
                                                 </div>
-                                                <div class="filter-group">
-                                                    <label
-                                                        style="font-size: 0.65rem; color: rgba(255,255,255,0.4); text-transform: uppercase; font-weight: 800; display: block; margin-bottom: 6px;">Dimensions</label>
-                                                    <select id="rankings-filter-dims"
-                                                        style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer; outline: none; transition: border-color 0.2s;">
-                                                        <option value="all">All Sizes</option>
-                                                        <option value="4x4">4x4</option>
-                                                        <option value="4x6">4x6</option>
-                                                        <option value="5x7">5x7</option>
-                                                        <option value="6x8">6x8</option>
-                                                        <option value="3x3x3">3x3x3 Cube</option>
-                                                    </select>
-                                                </div>
-                                                <div class="filter-group">
-                                                    <label
-                                                        style="font-size: 0.65rem; color: rgba(255,255,255,0.4); text-transform: uppercase; font-weight: 800; display: block; margin-bottom: 6px;">Time
-                                                        Limit</label>
-                                                    <select id="rankings-filter-time"
-                                                        style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer; outline: none; transition: border-color 0.2s;">
-                                                        <option value="all">All Times</option>
-                                                        <option value="45">45 Seconds</option>
-                                                        <option value="180">3 Minutes</option>
-                                                        <option value="300">5 Minutes</option>
-                                                        <option value="600">10 Minutes</option>
-                                                    </select>
+                                                <div class="ratings-filters-divider" aria-hidden="true"></div>
+                                                <div class="ratings-param-filters-row">
+                                                    <div class="filter-group">
+                                                        <label
+                                                            style="font-size: 0.65rem; color: rgba(255,255,255,0.4); text-transform: uppercase; font-weight: 800; display: block; margin-bottom: 6px;">Game
+                                                            Mode</label>
+                                                        <select id="rankings-filter-mode"
+                                                            style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer; outline: none; transition: border-color 0.2s;">
+                                                            <option value="all">All Modes</option>
+                                                            <option value="accumulative">
+                                                                Accumulative</option>
+                                                            <option value="3d">Cube</option>
+                                                            <option value="fcfs">First Come First
+                                                                Serve</option>
+                                                            <option value="split">Split Points
+                                                            </option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="filter-group">
+                                                        <label
+                                                            style="font-size: 0.65rem; color: rgba(255,255,255,0.4); text-transform: uppercase; font-weight: 800; display: block; margin-bottom: 6px;">Dimensions</label>
+                                                        <select id="rankings-filter-dims"
+                                                            style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer; outline: none; transition: border-color 0.2s;">
+                                                            <option value="all">All Sizes</option>
+                                                            <option value="4x4">4x4</option>
+                                                            <option value="4x6">4x6</option>
+                                                            <option value="5x7">5x7</option>
+                                                            <option value="6x8">6x8</option>
+                                                            <option value="3x3x3">3x3x3 Cube</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="filter-group">
+                                                        <label
+                                                            style="font-size: 0.65rem; color: rgba(255,255,255,0.4); text-transform: uppercase; font-weight: 800; display: block; margin-bottom: 6px;">Time
+                                                            Limit</label>
+                                                        <select id="rankings-filter-time"
+                                                            style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer; outline: none; transition: border-color 0.2s;">
+                                                            <option value="all">All Times</option>
+                                                            <option value="45">45 Seconds</option>
+                                                            <option value="180">3 Minutes</option>
+                                                            <option value="300">5 Minutes</option>
+                                                            <option value="600">10 Minutes</option>
+                                                        </select>
+                                                    </div>
                                                 </div>
                                             </div>
                                             <div id="profile-ratings-grid" class="ratings-grid">
@@ -11427,7 +11440,7 @@ Achievements Tables (Top to Bottom):
     <script src="/js/tournaments.js?v=1795770012"></script>
     <script src="/js/leaderboard.js?v=1793464010"></script>
     <script src="/js/mobile_scroller.js?v=1794073000"></script>
-    <script src="/js/tools.js?v=1795770081"></script>
+    <script src="/js/tools.js?v=1795770082"></script>
     <script src="/js/store.js?v=1794019003"></script>
     <script src="/js/mouse_selection.js?v=33806"></script>
     <script src="/js/mods.js?v=1796514000"></script>

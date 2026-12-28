@@ -7265,6 +7265,8 @@ def get_public_profile(username, skip_presence_writes=False):
             avg_pct_found = round(sum(p['num_words'] / p['total_words_avail'] * 100 for p in matching_valid) / len(matching_valid), 1) if matching_valid else 0
             max_pct_found = round(max([p['num_words'] / p['total_words_avail'] * 100 for p in matching_valid]) if matching_valid else 0, 1)
 
+            time_spent = sum(int(p.get('round_duration') or 0) for p in matching)
+
             config_stats[cfg_key] = {
                 'rating': rating,
                 'games_played': len(matching_multi),
@@ -7274,7 +7276,8 @@ def get_public_profile(username, skip_presence_writes=False):
                 'max_pct_found': max_pct_found,
                 'avg_score': round(sum(p['total_score'] for p in matching_standard) / len(matching_standard), 1) if matching_standard else 0,
                 'avg_words': round(sum(p['num_words'] for p in matching) / len(matching), 1) if matching else 0,
-                'avg_perf': round(sum(p['performance_value'] for p in matching) / len(matching), 1) if matching else 0
+                'avg_perf': round(sum(p['performance_value'] for p in matching) / len(matching), 1) if matching else 0,
+                'time_spent': time_spent
             }
         except Exception as e:
             print(f"[Profile] Error calculating config stats for {cfg_key}: {e}")
@@ -7287,7 +7290,8 @@ def get_public_profile(username, skip_presence_writes=False):
                 'max_pct_found': 0,
                 'avg_score': 0,
                 'avg_words': 0,
-                'avg_perf': 0
+                'avg_perf': 0,
+                'time_spent': 0
             }
 
     # Period-specific AVG WPM

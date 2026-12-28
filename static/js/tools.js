@@ -5514,6 +5514,68 @@ function renderRatingsGrid(configRatings, user = null) {
         return s + 's';
     };
 
+    const formatTimeSpent = (totalSec) => {
+        const sec = Math.max(0, Math.round(totalSec || 0));
+        if (sec < 60) return `${sec}s`;
+        const mins = Math.floor(sec / 60);
+        const remSec = sec % 60;
+        if (mins < 60) return remSec > 0 ? `${mins}m ${remSec}s` : `${mins}m`;
+        const hrs = Math.floor(mins / 60);
+        const remMins = mins % 60;
+        return remMins > 0 ? `${hrs}h ${remMins}m` : `${hrs}h`;
+    };
+
+    const formatModeLabel = (m) => {
+        if (m === '3d') return 'Cube';
+        if (m === 'fcfs') return 'FCFS';
+        if (m === 'split') return 'Split Points';
+        if (m === 'accumulative') return 'Accumulative';
+        return m;
+    };
+
+    // Populate "MOST PLAYED" dropdown (top 8 configurations sorted by time_spent descending)
+    const mostPlayedSelect = document.getElementById('rankings-filter-most-played');
+    if (mostPlayedSelect && configRatings) {
+        const candidates = [];
+        modes.forEach(mode => {
+            boards.forEach(board => {
+                if (mode === '3d' && board !== '3x3x3') return;
+                if (mode !== '3d' && board === '3x3x3') return;
+                allTimes.forEach(time => {
+                    if (time >= 7200) return;
+                    if (mode === '3d' && time !== 180 && time !== 300 && time !== 600) return;
+                    if (mode === 'accumulative' && time !== 45 && time !== 180 && time !== 600) return;
+                    if ((mode === 'fcfs' || mode === 'split') && time !== 45 && time !== 180) return;
+                    const key = `${mode}|${board}|${time}`;
+                    const cd = ratings[key] || {};
+                    const timeSpent = Number(cd.time_spent || 0);
+                    if (timeSpent > 0) {
+                        candidates.push({ key, mode, board, time, timeSpent });
+                    }
+                });
+            });
+        });
+        candidates.sort((a, b) => b.timeSpent - a.timeSpent);
+        const top8 = candidates.slice(0, 8);
+        mostPlayedSelect.innerHTML = '<option value="">Select a configuration...</option>';
+        if (top8.length === 0) {
+            const emptyOpt = document.createElement('option');
+            emptyOpt.value = '';
+            emptyOpt.disabled = true;
+            emptyOpt.textContent = 'No played configurations yet';
+            mostPlayedSelect.appendChild(emptyOpt);
+        } else {
+            top8.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.key;
+                opt.textContent = `${formatModeLabel(item.mode)} · ${item.board} · ${formatTimeShort(item.time)} (${formatTimeSpent(item.timeSpent)})`;
+                mostPlayedSelect.appendChild(opt);
+            });
+        }
+        const curCombo = `${filterMode}|${filterDims}|${filterTime}`;
+        mostPlayedSelect.value = top8.some(t => t.key === curCombo) ? curCombo : '';
+    }
+
     let visibleCount = 0;
 
     modes.forEach(mode => {
@@ -5591,19 +5653,53 @@ function renderRatingsGrid(configRatings, user = null) {
 
     // Setup filter listeners once
     if (!grid._filtersInitialized) {
+        const mostPlayedEl = document.getElementById('rankings-filter-most-played');
         const modeSelectEl = document.getElementById('rankings-filter-mode');
-        if (modeSelectEl) {
-            modeSelectEl.onchange = () => {
-                updateRankingsFilterDropdowns(modeSelectEl.value);
+        const dimsSelectEl = document.getElementById('rankings-filter-dims');
+        const timeSelectEl = document.getElementById('rankings-filter-time');
+
+        const syncMostPlayedFromParams = () => {
+            if (!mostPlayedEl) return;
+            const combo = `${modeSelectEl?.value || 'all'}|${dimsSelectEl?.value || 'all'}|${timeSelectEl?.value || 'all'}`;
+            const hasOpt = Array.from(mostPlayedEl.options).some(o => o.value === combo && combo !== '');
+            mostPlayedEl.value = hasOpt ? combo : '';
+        };
+
+        if (mostPlayedEl) {
+            mostPlayedEl.onchange = () => {
+                const val = mostPlayedEl.value;
+                if (!val) {
+                    if (modeSelectEl) modeSelectEl.value = 'all';
+                    updateRankingsFilterDropdowns('all');
+                    if (dimsSelectEl) dimsSelectEl.value = 'all';
+                    if (timeSelectEl) timeSelectEl.value = 'all';
+                    renderRatingsGrid();
+                    return;
+                }
+                const [m, d, t] = val.split('|');
+                if (modeSelectEl && m) modeSelectEl.value = m;
+                updateRankingsFilterDropdowns(m || 'all');
+                if (dimsSelectEl && d) dimsSelectEl.value = d;
+                if (timeSelectEl && t) timeSelectEl.value = t;
                 renderRatingsGrid();
             };
         }
-        const selects = ['rankings-filter-mode', 'rankings-filter-dims', 'rankings-filter-time'];
+        if (modeSelectEl) {
+            modeSelectEl.onchange = () => {
+                updateRankingsFilterDropdowns(modeSelectEl.value);
+                syncMostPlayedFromParams();
+                renderRatingsGrid();
+            };
+        }
+        const selects = ['rankings-filter-most-played', 'rankings-filter-mode', 'rankings-filter-dims', 'rankings-filter-time'];
         selects.forEach(id => {
             const el = document.getElementById(id);
             if (el) {
-                if (id !== 'rankings-filter-mode') {
-                    el.onchange = () => renderRatingsGrid();
+                if (id !== 'rankings-filter-mode' && id !== 'rankings-filter-most-played') {
+                    el.onchange = () => {
+                        syncMostPlayedFromParams();
+                        renderRatingsGrid();
+                    };
                 }
                 // Hover effect for select
                 el.onmouseenter = () => el.style.borderColor = 'rgba(255,255,255,0.3)';
