@@ -6158,14 +6158,14 @@ function renderChat(messages) {
 
         const isSubanagrams = (window.lastGameState && window.lastGameState.game_type === 'subanagrams') || document.body.classList.contains('is-subanagrams');
 
-        let ratingSuffix = '';
+        let ratingPart = '';
         if (!isSubanagrams && rating !== undefined && rating !== null) {
-            ratingSuffix = ` (${rating})`;
+            ratingPart = `(${rating}) `;
         }
 
         return `
         <div class="chat-message">
-            <span class="chat-user" data-username="${username}" style="color: ${userColor};">${placementPrefix}${username}${ratingSuffix}:</span>
+            <span class="chat-user" data-username="${username}" style="color: ${userColor};">${placementPrefix}${ratingPart}${username}:</span>
             <span class="chat-text">${safeText}</span>
         </div>`;
     }).join('');
