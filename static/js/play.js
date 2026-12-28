@@ -3258,12 +3258,14 @@ async function _doUpdateGameState(incomingState = null) {
             if (inputEl) inputEl.style.display = 'none';
             if (submitBtnEl) submitBtnEl.style.display = 'none';
             if (rotateBtn) rotateBtn.style.display = 'none';
+            const transposeBtnEl = document.getElementById('transpose-board-btn');
+            if (transposeBtnEl) transposeBtnEl.style.display = 'none';
         } else {
             // Show otherwise
             if (inputEl) inputEl.style.display = '';
             if (submitBtnEl) submitBtnEl.style.display = '';
             if (rotateBtn) {
-                if (isSplitIntermission || isFCFSIntermission || state.game_type === 'subanagrams') {
+                if (isSplitIntermission || isFCFSIntermission || state.game_type === 'subanagrams' || state.game_type === '3d') {
                     rotateBtn.style.display = 'none';
                 } else {
                     rotateBtn.style.display = '';
@@ -3271,7 +3273,7 @@ async function _doUpdateGameState(incomingState = null) {
             }
             const transposeBtnEl = document.getElementById('transpose-board-btn');
             if (transposeBtnEl) {
-                if (state.game_type === 'subanagrams') {
+                if (state.game_type === 'subanagrams' || state.game_type === '3d') {
                     transposeBtnEl.style.display = 'none';
                 } else {
                     transposeBtnEl.style.display = '';
