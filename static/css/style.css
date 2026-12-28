@@ -2980,7 +2980,7 @@ body.theme-white .header {
     font-size: 3.5rem;
     font-weight: 800;
     letter-spacing: -2px;
-    margin: 0 0 10px 0;
+    margin: 0;
     line-height: 1;
     background: linear-gradient(to bottom, #fff 40%, rgba(var(--text-primary-rgb), 0.7));
     -webkit-background-clip: text;
@@ -3593,13 +3593,30 @@ body.theme-white .header {
 /* Profile Identity Row */
 .profile-title-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 15px;
-    margin-bottom: 2px;
+    row-gap: 0;
+    column-gap: 15px;
+    margin-bottom: 0;
 }
 
 .profile-action-buttons-row {
-    display: contents;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    flex-basis: 100%;
+    width: 100%;
+    padding: 12px 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.profile-action-buttons-row .message-btn,
+.profile-action-buttons-row .friend-action-btn,
+.profile-action-buttons-row .follow-btn,
+.profile-action-buttons-row .profile-refresh-btn {
+    margin: 0;
 }
 
 .status-indicator {
