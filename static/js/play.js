@@ -3158,8 +3158,8 @@ async function _doUpdateGameState(incomingState = null) {
 
         // Render board
         // Render board
-        const isSplitIntermission = ((state.game_type === 'split' || state.game_type === '3d') && state.state === 'intermission');
-        const isFCFSIntermission = (state.game_type === 'fcfs' && state.state === 'intermission');
+        const isSplitIntermission = (state.game_type === 'split' && state.state === 'intermission');
+        const isFCFSIntermission = ((state.game_type === 'fcfs' || state.game_type === '3d') && state.state === 'intermission');
 
         // Cleanup split/FCFS/Cube board toggle button when not in intermission
         if (!(isSplitIntermission || isFCFSIntermission)) {
@@ -3841,7 +3841,7 @@ async function _doUpdateGameState(incomingState = null) {
                         window.lastRenderedIntermissionKey = currentRenderKey;
                     }
                 }
-                if (state.game_type === 'split' || state.game_type === 'fcfs') addSplitViewBoardToggle();
+                if (state.game_type === 'split' || state.game_type === 'fcfs' || state.game_type === '3d') addSplitViewBoardToggle();
 
             } else if (state.game_type !== 'fcfs') {
                 // ACTIVE STATE (Not Intermission) & Not FCFS
@@ -11969,7 +11969,8 @@ function addSplitViewBoardToggle() {
         };
     }
 
-    btn.textContent = showBoardInSplitIntermission ? 'Show Notepads' : 'Show Board';
+    const isCube = window.lastGameState && window.lastGameState.game_type === '3d';
+    btn.textContent = showBoardInSplitIntermission ? 'Show Notepads' : (isCube ? 'Show Cube' : 'Show Board');
     btn.className = 'active-room-btn';
     btn.style.fontSize = '0.75rem';
     btn.style.marginLeft = '10px';
