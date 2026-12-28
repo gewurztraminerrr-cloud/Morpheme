@@ -2170,15 +2170,37 @@ body.is-subanagrams .timer-display #transpose-board-btn {
     display: none !important;
 }
 
-@media (max-width: 600px) {
+.subanagrams-tapped-word {
+    display: none;
+}
+
+@media (max-width: 992px) {
+    body.is-subanagrams .subanagrams-tapped-word {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        min-height: 28px !important;
+        padding: 2px 8px !important;
+        font-size: 1.35rem !important;
+        font-weight: 900 !important;
+        letter-spacing: 3px !important;
+        text-transform: uppercase !important;
+        color: var(--text-primary) !important;
+        text-align: center !important;
+        flex-shrink: 0 !important;
+        box-sizing: border-box !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+    }
     body.is-subanagrams .word-input-section {
         gap: 8px !important;
         flex-direction: column !important;
         flex: 1 1 auto !important;
         min-height: 0 !important;
-        margin-bottom: 8px !important;
+        margin-bottom: 10px !important;
     }
-    /* Enter button is the largest button, extended vertically to take up empty space */
+    /* Enter button is the largest button, stretched vertically without touching the RADAR tab */
     body.is-subanagrams .word-input-section #submit-word-btn,
     body.is-subanagrams.is-mobile .word-input-section #submit-word-btn {
         width: 100% !important;
@@ -2198,32 +2220,10 @@ body.is-subanagrams .timer-display #transpose-board-btn {
         touch-action: manipulation !important;
     }
     body.is-subanagrams .word-input-row,
-    body.is-subanagrams.is-mobile .word-input-row {
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        align-items: center !important;
-        justify-content: center !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        gap: 6px !important;
-        height: 42px !important;
-        min-height: 42px !important;
-        max-height: 42px !important;
-        flex: 0 0 42px !important;
-        order: 2 !important;
-    }
+    body.is-subanagrams.is-mobile .word-input-row,
     body.is-subanagrams .word-input-section #word-input,
     body.is-subanagrams.is-mobile .word-input-section #word-input {
-        width: 100% !important;
-        max-width: 100% !important;
-        flex: 1 1 100% !important;
-        min-width: 0 !important;
-        box-sizing: border-box !important;
-        margin: 0 !important;
+        display: none !important;
     }
     body.is-subanagrams .word-input-section #clear-word-btn,
     body.is-subanagrams.is-mobile .word-input-section #clear-word-btn {

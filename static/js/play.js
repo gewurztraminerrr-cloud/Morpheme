@@ -14866,6 +14866,10 @@ function clearWordInputAndSelection() {
     });
     const isMobile = (window.innerWidth <= 992) || (document.body && document.body.classList.contains('is-mobile')) || /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     if (isMobile) {
+        const subTappedEl = document.getElementById('subanagrams-tapped-word');
+        if (subTappedEl) {
+            subTappedEl.textContent = '';
+        }
         const statusEl = document.getElementById('word-validation-status');
         if (statusEl) {
             statusEl.textContent = '';
@@ -14995,7 +14999,13 @@ function updateWordInputFromPath() {
         }
 
         const isMobile = (window.innerWidth <= 992) || (document.body && document.body.classList.contains('is-mobile')) || /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        if (isMobile) {
+        const isSubanagrams = (window.lastGameState && window.lastGameState.game_type === 'subanagrams') || (document.body && document.body.classList.contains('is-subanagrams'));
+        if (isMobile && isSubanagrams) {
+            const subTappedEl = document.getElementById('subanagrams-tapped-word');
+            if (subTappedEl) {
+                subTappedEl.textContent = displayWord.toUpperCase();
+            }
+        } else if (isMobile) {
             const statusEl = document.getElementById('word-validation-status');
             if (statusEl) {
                 if (mouseState && mouseState.isDown && mouseState.selectedPath && mouseState.selectedPath.length > 0) {
@@ -15400,7 +15410,13 @@ function finishDragSelection(e) {
         }
     } else {
         const isMobile = (window.innerWidth <= 992) || (document.body && document.body.classList.contains('is-mobile')) || /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        if (isMobile) {
+        const isSubanagrams = (window.lastGameState && window.lastGameState.game_type === 'subanagrams') || (document.body && document.body.classList.contains('is-subanagrams'));
+        if (isMobile && isSubanagrams) {
+            const subTappedEl = document.getElementById('subanagrams-tapped-word');
+            if (subTappedEl) {
+                subTappedEl.textContent = displayWord.toUpperCase();
+            }
+        } else if (isMobile) {
             const statusEl = document.getElementById('word-validation-status');
             if (statusEl && statusEl.classList.contains('status-swiping')) {
                 statusEl.textContent = '';
