@@ -21749,36 +21749,53 @@ body.is-desktop .replay-subheader {
     box-sizing: border-box !important;
 }
 
+body.is-desktop .history-walkthrough-section .replay-subheader,
+body.is-desktop .replay-subheader {
+    gap: 10px !important;
+    padding: 10px 10px !important;
+}
+
 body.is-desktop .history-walkthrough-section .replay-controls,
 body.is-desktop .replay-subheader .replay-controls {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: stretch !important;
-    gap: 8px !important;
+    gap: 6px !important;
     flex: 1 1 auto !important;
     min-width: 0 !important;
 }
 
 body.is-desktop .history-walkthrough-section .replay-watch-btn,
 body.is-desktop .replay-subheader .replay-watch-btn {
-    padding: 6px 10px !important;
+    padding: 6px 8px !important;
     min-width: 0 !important;
-    flex-shrink: 1 !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
+}
+
+body.is-desktop .history-walkthrough-section .replay-controls:has(#skip-replay-btn:not(.hidden)) .replay-watch-btn .replay-btn-title,
+body.is-desktop .replay-subheader .replay-controls:has(#skip-replay-btn:not(.hidden)) .replay-watch-btn .replay-btn-title {
+    font-size: 0.74rem !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
 }
 
 body.is-desktop .history-walkthrough-section .replay-watch-btn .replay-btn-subtext,
 body.is-desktop .replay-subheader .replay-watch-btn .replay-btn-subtext {
-    font-size: 0.58rem !important;
+    font-size: 0.56rem !important;
     letter-spacing: 0.1px !important;
+    white-space: normal !important;
+    line-height: 1.15 !important;
+    max-width: 100% !important;
 }
 
 body.is-desktop .history-walkthrough-section #skip-replay-btn,
 body.is-desktop .replay-subheader #skip-replay-btn {
-    padding: 7px 10px !important;
-    font-size: 0.78rem !important;
+    padding: 6px 9px !important;
+    font-size: 0.74rem !important;
     white-space: nowrap !important;
-    flex: 1 1 auto !important;
+    flex: 0 0 auto !important;
     align-self: stretch !important;
     justify-content: center !important;
     text-align: center !important;
