@@ -4973,8 +4973,10 @@ function applyBoardDrawerDOM() {
     drawer.classList.toggle('open', isOpen);
     if (radarTab) radarTab.classList.toggle('active-tab', boardDrawerOpenTab === 'radar');
     if (unscrTab) unscrTab.classList.toggle('active-tab', boardDrawerOpenTab === 'unscramble');
-    if (radarPane) radarPane.classList.toggle('active', boardDrawerOpenTab === 'radar');
-    if (unscrPane) unscrPane.classList.toggle('active', boardDrawerOpenTab === 'unscramble');
+    if (boardDrawerOpenTab) {
+        if (radarPane) radarPane.classList.toggle('active', boardDrawerOpenTab === 'radar');
+        if (unscrPane) unscrPane.classList.toggle('active', boardDrawerOpenTab === 'unscramble');
+    }
 }
 
 function openBoardBottomTab(tabName, isUserAction = true) {

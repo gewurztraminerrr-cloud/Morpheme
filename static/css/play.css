@@ -32206,11 +32206,13 @@ body.is-subanagrams #board-drawer-pane-unscramble {
     left: 0;
     right: 0;
     width: 100%;
+    display: grid;
+    grid-template-rows: 0fr;
     max-height: 0;
     overflow: hidden;
     opacity: 0;
     pointer-events: none;
-    transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+    transition: grid-template-rows 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), max-height 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.22s ease;
     background: rgba(15, 18, 28, 0.94);
     background: color-mix(in srgb, var(--bg-primary, #0f121c) 94%, transparent);
     background-image: linear-gradient(var(--bg-panel), var(--bg-panel));
@@ -32223,8 +32225,16 @@ body.is-subanagrams #board-drawer-pane-unscramble {
     box-sizing: border-box;
 }
 
+.board-drawer-slide-inner {
+    min-height: 0;
+    overflow: hidden;
+    width: 100%;
+    box-sizing: border-box;
+}
+
 .board-bottom-drawer.open .board-drawer-slide-panel {
-    max-height: 340px;
+    grid-template-rows: 1fr;
+    max-height: 360px;
     opacity: 1;
     pointer-events: auto;
 }
