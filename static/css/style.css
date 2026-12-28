@@ -11175,6 +11175,12 @@ select option,
     .ratings-most-played-section .filter-group {
         align-items: stretch !important;
     }
+    .ratings-filters-divider {
+        height: 2px !important;
+        background: rgba(var(--text-primary-rgb, 255, 255, 255), 0.28) !important;
+        margin: 6px 0 !important;
+        border-radius: 2px !important;
+    }
     .filter-group {
         width: 100% !important;
         display: flex !important;
