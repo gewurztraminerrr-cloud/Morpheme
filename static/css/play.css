@@ -32531,6 +32531,7 @@ body.is-subanagrams #board-drawer-pane-unscramble {
     }
 
     body.unscramble-keyboard-open #board-drawer-slide-panel {
+        bottom: 0 !important;
         border-radius: 12px 12px 0 0 !important;
         margin-bottom: 0 !important;
     }
