@@ -258,10 +258,10 @@
         }
     </script>
     <link rel="preload" href="/music/lobby.mp3" as="fetch" crossorigin>
-    <link rel="preload" href="/css/style.css?v=1795770102" as="style">
+    <link rel="preload" href="/css/style.css?v=1795770103" as="style">
     <link rel="preload" href="/css/lobby.css?v=1795770033" as="style">
     <link rel="preload" href="/css/play.css?v=1795770124" as="style">
-    <link rel="stylesheet" href="/css/style.css?v=1795770102" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/style.css?v=1795770103" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1795770033" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/play.css?v=1795770124" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795770031" onerror="_handleStyleRetry(this)">
@@ -1802,13 +1802,15 @@
                                                     title="Offline"></div>
                                                 <span id="profile-rating-val" class="profile-rating-val"></span>
                                                 <h1 id="profile-username" class="profile-username-large">Player</h1>
-                                                <button id="profile-message-btn"
-                                                    class="message-btn hidden">Message</button>
-                                                <button id="profile-friend-btn" class="friend-action-btn hidden">Add
-                                                    Friend</button>
-                                                <button id="profile-follow-btn"
-                                                    class="follow-btn hidden">Follow</button>
-                                                <button id="profile-refresh-btn" class="profile-refresh-btn" title="Refresh Profile and Round Reviews"><span class="refresh-icon">🔄</span> <span class="refresh-text">Refresh</span></button>
+                                                <div class="profile-action-buttons-row">
+                                                    <button id="profile-message-btn"
+                                                        class="message-btn hidden">Message</button>
+                                                    <button id="profile-friend-btn" class="friend-action-btn hidden">Add
+                                                        Friend</button>
+                                                    <button id="profile-follow-btn"
+                                                        class="follow-btn hidden">Follow</button>
+                                                    <button id="profile-refresh-btn" class="profile-refresh-btn" title="Refresh Profile and Round Reviews"><span class="refresh-icon">🔄</span> <span class="refresh-text">Refresh</span></button>
+                                                </div>
                                                 <input type="hidden" id="profile-current-room" value="">
                                             </div>
 

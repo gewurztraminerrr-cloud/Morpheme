@@ -3598,6 +3598,10 @@ body.theme-white .header {
     margin-bottom: 2px;
 }
 
+.profile-action-buttons-row {
+    display: contents;
+}
+
 .status-indicator {
     width: 12px;
     height: 12px;
@@ -10915,10 +10919,33 @@ select option,
     .profile-username-large {
         font-size: 2.2rem !important;
         text-align: center !important;
+        margin: 0 !important;
+        line-height: 1.15 !important;
     }
     .profile-title-row {
         justify-content: center !important;
         flex-wrap: wrap !important;
+        row-gap: 0 !important;
+        column-gap: 10px !important;
+        margin-bottom: 0 !important;
+    }
+    .profile-action-buttons-row {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: 8px !important;
+        flex-basis: 100% !important;
+        width: 100% !important;
+        padding: 12px 8px !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+    .profile-action-buttons-row .message-btn,
+    .profile-action-buttons-row .friend-action-btn,
+    .profile-action-buttons-row .follow-btn,
+    .profile-action-buttons-row .profile-refresh-btn {
+        margin: 0 !important;
     }
     .profile-full-name {
         text-align: center !important;
