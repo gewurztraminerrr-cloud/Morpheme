@@ -32087,11 +32087,13 @@ body.is-mobile #combo-explorer-explore-btn {
 }
 
 @media (min-width: 993px) {
-    html:has(#page-play.active),
-    body.play-active {
-        overflow: hidden !important;
-        height: 100dvh !important;
-        max-height: 100dvh !important;
+    body.play-active .pages,
+    body:has(#page-play.active) .pages,
+    .pages:has(#page-play.active) {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
     }
 
     #page-play.active,
