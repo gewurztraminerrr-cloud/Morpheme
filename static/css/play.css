@@ -1919,6 +1919,11 @@ body[class*="theme-light-"] .board-panel.low-time-warning {
     vertical-align: middle !important;
 }
 
+.timer-controls-group .rotate-btn.hidden,
+.timer-controls-group .rotate-btn[style*="display: none"] {
+    display: none !important;
+}
+
 .timer-controls-group .rotate-btn:hover,
 .timer-controls-group .rotate-btn:active,
 .timer-controls-group .rotate-btn:focus,
