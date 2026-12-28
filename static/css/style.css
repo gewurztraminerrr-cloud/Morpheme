@@ -10903,9 +10903,10 @@ select option,
 
 .ratings-filters-divider {
     width: 100%;
-    height: 1px;
-    background: rgba(var(--text-primary-rgb, 255, 255, 255), 0.12);
-    margin: 2px 0;
+    height: 2px;
+    background: rgba(var(--text-primary-rgb, 255, 255, 255), 0.28);
+    margin: 6px 0;
+    border-radius: 2px;
 }
 
 .ratings-param-filters-row {
