@@ -260,10 +260,10 @@
     <link rel="preload" href="/music/lobby.mp3" as="fetch" crossorigin>
     <link rel="preload" href="/css/style.css?v=1795770102" as="style">
     <link rel="preload" href="/css/lobby.css?v=1795770033" as="style">
-    <link rel="preload" href="/css/play.css?v=1795770122" as="style">
+    <link rel="preload" href="/css/play.css?v=1795770123" as="style">
     <link rel="stylesheet" href="/css/style.css?v=1795770102" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1795770033" onerror="_handleStyleRetry(this)">
-    <link rel="stylesheet" href="/css/play.css?v=1795770122" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/play.css?v=1795770123" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795770031" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/forum.css?v=1795770049" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/donate.css?v=1791060000" onerror="_handleStyleRetry(this)">
@@ -4082,8 +4082,10 @@
                     </div>
 
                     <div id="game-board" class="game-board"></div>
-                    <div id="subanagrams-tapped-word" class="subanagrams-tapped-word"></div>
-                    <div id="word-validation-status" class="validation-status"></div>
+                    <div class="subanagrams-status-slot">
+                        <div id="subanagrams-tapped-word" class="subanagrams-tapped-word"></div>
+                        <div id="word-validation-status" class="validation-status"></div>
+                    </div>
                     <div class="word-input-section">
                         <button id="submit-word-btn" class="submit-word-btn timer-btn" type="button" onclick="if(window.submitSubanagramsInput)window.submitSubanagramsInput(event);" ontouchend="if(window.submitSubanagramsInput)window.submitSubanagramsInput(event);">Enter</button>
                         <div class="word-input-row" id="word-input-row">
