@@ -4121,15 +4121,20 @@ def get_emergency_fallback_board(dimensions, board_format='Normal', time_limit=6
     is_mania_fmt = ('mania' in str(fmt).lower())
 
     if is_3d:
-        board = [
-            [['S', 'T', 'A'], ['R', 'E', 'D'], ['L', 'I', 'N']],
-            [['E', 'R', 'S'], ['A', 'N', 'T'], ['I', 'C', 'S']],
-            [['T', 'R', 'A'], ['I', 'N', 'S'], ['C', 'A', 'P']],
-            [['P', 'A', 'R'], ['T', 'I', 'E'], ['S', 'E', 'T']],
-            [['S', 'O', 'U'], ['N', 'D', 'S'], ['F', 'A', 'R']],
-            [['W', 'O', 'R'], ['D', 'S', 'E'], ['T', 'S', 'S']]
-        ]
-        bonus_cell = (0, 0, 0) if is_bl_fmt else None
+        from board_generator import LETTER_FREQ_SUPER_DENSITY, LETTER_FREQ_USER
+        if is_chk_fmt:
+            board = bg._create_checkerboard(
+                3, 3, LETTER_FREQ_SUPER_DENSITY if (is_aw or min_accept >= 200) else LETTER_FREQ_USER,
+                depth=6, difficulty=difficulty or 'Easy'
+            )
+        elif (is_aw or min_accept >= 200) and hasattr(bg, '_create_normal_board'):
+            board = bg._create_normal_board(
+                3, 3, LETTER_FREQ_SUPER_DENSITY, depth=6,
+                difficulty=difficulty or 'Easy', dictionary=dictionary, word_count_range=target_range_resolved, use_added_words=use_added_words
+            )
+        else:
+            board = bg._create_cube_board(difficulty=difficulty or 'Medium')
+        bonus_cell = (random.randint(0, 5), random.randint(0, 2), random.randint(0, 2)) if is_bl_fmt else None
     else:
         try:
             rows, cols = map(int, parts[:2])
