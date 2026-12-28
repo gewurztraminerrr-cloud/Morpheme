@@ -32148,7 +32148,7 @@ body.is-subanagrams #board-drawer-pane-unscramble {
     display: none !important;
 }
 
-.board-bottom-drawer.open:has(#board-tab-unscramble.active-tab) #board-tab-radar {
+body.unscramble-keyboard-open .board-bottom-drawer.open:has(#board-tab-unscramble.active-tab) #board-tab-radar {
     display: none !important;
 }
 
