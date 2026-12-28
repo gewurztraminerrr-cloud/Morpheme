@@ -4371,6 +4371,19 @@ body.is-mobile .desktop-only {
 body.is-mobile .mobile-only {
     display: block !important;
 }
+body.is-mobile .mini-username-row {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+}
+body.is-mobile .mini-username {
+    font-size: clamp(0.95rem, 4.2vw, 1.25rem) !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+}
 
 /* Responsive overrides for mini-profile card on mobile devices */
 @media (max-width: 600px) {
@@ -4380,6 +4393,19 @@ body.is-mobile .mobile-only {
         max-height: 94vh !important;
         overflow-y: auto !important;
         -webkit-overflow-scrolling: touch !important;
+    }
+    .mini-username-row {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+    .mini-username {
+        font-size: clamp(0.95rem, 4.2vw, 1.25rem) !important;
+        line-height: 1.15 !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
     }
     .mini-profile-stats {
         display: grid !important;
