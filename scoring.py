@@ -280,12 +280,28 @@ def calculate_word_score(word, bonus_word=None, board_format='Normal', path=None
 
 
 def recompute_global_user_rating(conn, user_id):
-    """Set users.rating to the average rating across all established configs with > 100 rounds (default 1200)."""
+    """Set users.rating to the average rating across all established configs with > 100 multiplayer rounds (default 1200)."""
     rows = conn.execute('''
-        SELECT rating FROM user_ratings
-        WHERE user_id = ?
-          AND COALESCE(is_unrated, 0) = 0
-          AND COALESCE(games_played, 0) > 100
+        SELECT ur.rating
+        FROM user_ratings ur
+        WHERE ur.user_id = ?
+          AND COALESCE(ur.is_unrated, 0) = 0
+          AND (
+              SELECT COUNT(*)
+              FROM round_history rh
+              WHERE rh.user_id = ur.user_id
+                AND (LOWER(rh.game_type) || '|' || LOWER(rh.board_dimensions) || '|' || rh.round_duration) = LOWER(ur.config_key)
+                AND (rh.round_duration IS NULL OR rh.round_duration < 7200)
+                AND (rh.game_type IS NULL OR (LOWER(rh.game_type) != 'subanagrams' AND LOWER(rh.game_type) != '24h'))
+                AND COALESCE(rh.total_score, 0) > 0
+                AND (
+                    SELECT COUNT(*)
+                    FROM round_history rh2
+                    WHERE rh2.room_id = rh.room_id
+                      AND rh2.round_number = rh.round_number
+                      AND rh2.timestamp = rh.timestamp
+                ) >= 2
+          ) > 100
     ''', (user_id,)).fetchall()
     if rows:
         avg_rating = max(400, round(sum(r[0] for r in rows) / len(rows)))

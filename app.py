@@ -4360,18 +4360,25 @@ def init_db():
     except Exception as e:
         print(f"Migration Error (Rating Fix): {e}")
 
-    # MIGRATION: Recompute users.rating as average across configs with > 100 rounds
+    # MIGRATION: Sync user_ratings.games_played to multiplayer round_history and recompute users.rating (> 100 multiplayer rounds)
     try:
         conn.execute('''
             UPDATE user_ratings
-            SET games_played = MAX(
-                COALESCE(games_played, 0),
-                (
-                    SELECT COUNT(*)
-                    FROM round_history rh
-                    WHERE rh.user_id = user_ratings.user_id
-                      AND (LOWER(rh.game_type) || '|' || LOWER(rh.board_dimensions) || '|' || rh.round_duration) = LOWER(user_ratings.config_key)
-                )
+            SET games_played = (
+                SELECT COUNT(*)
+                FROM round_history rh
+                WHERE rh.user_id = user_ratings.user_id
+                  AND (LOWER(rh.game_type) || '|' || LOWER(rh.board_dimensions) || '|' || rh.round_duration) = LOWER(user_ratings.config_key)
+                  AND (rh.round_duration IS NULL OR rh.round_duration < 7200)
+                  AND (rh.game_type IS NULL OR (LOWER(rh.game_type) != 'subanagrams' AND LOWER(rh.game_type) != '24h'))
+                  AND COALESCE(rh.total_score, 0) > 0
+                  AND (
+                      SELECT COUNT(*)
+                      FROM round_history rh2
+                      WHERE rh2.room_id = rh.room_id
+                        AND rh2.round_number = rh.round_number
+                        AND rh2.timestamp = rh.timestamp
+                  ) >= 2
             )
         ''')
         for (uid_row,) in conn.execute('SELECT id FROM users WHERE id > 0').fetchall():
