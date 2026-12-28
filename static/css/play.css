@@ -22178,6 +22178,13 @@ body.is-desktop .word-input-section .timer-controls-group .rotate-btn {
     box-sizing: border-box !important;
 }
 
+body.is-desktop .word-input-section .timer-controls-group .rotate-btn.hidden,
+body.is-desktop .word-input-section .timer-controls-group .rotate-btn[style*="display: none"],
+.word-input-section .timer-controls-group .rotate-btn.hidden,
+.word-input-section .timer-controls-group .rotate-btn[style*="display: none"] {
+    display: none !important;
+}
+
 /* Black border on Rotate & Transpose buttons for white/light themes on desktop */
 body.is-desktop[class*="theme-white"] .timer-controls-group .rotate-btn,
 body.is-desktop[class*="theme-light-"] .timer-controls-group .rotate-btn,
