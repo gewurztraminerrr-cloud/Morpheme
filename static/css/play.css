@@ -11153,42 +11153,10 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
     }
 
     body.is-subanagrams .word-input-row,
-    body.is-subanagrams.is-mobile .word-input-row {
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        align-items: center !important;
-        justify-content: center !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        gap: 6px !important;
-        height: 42px !important;
-        min-height: 42px !important;
-        max-height: 42px !important;
-        flex: 0 0 42px !important;
-        order: 2 !important;
-    }
-
-    /* Word input runs along the exact same horizontal length as the Enter button above it */
+    body.is-subanagrams.is-mobile .word-input-row,
     body.is-subanagrams .word-input-section #word-input,
     body.is-subanagrams.is-mobile .word-input-section #word-input {
-        display: block !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        flex: 1 1 100% !important;
-        min-width: 0 !important;
-        margin: 0 !important;
-        height: 42px !important;
-        padding: 8px 10px !important;
-        font-size: 1.1rem !important;
-        font-weight: 700 !important;
-        letter-spacing: 2px !important;
-        text-align: center !important;
-        text-transform: uppercase !important;
-        box-sizing: border-box !important;
+        display: none !important;
     }
 
     /* Remove Clear button in multiplayer Subanagrams on all platforms */
@@ -22089,28 +22057,12 @@ body.is-subanagrams.is-mobile #submit-word-btn {
 }
 
 body.is-mobile.is-subanagrams .word-input-row,
-body.is-subanagrams.is-mobile .word-input-row {
-    width: 100% !important;
-    max-width: 100% !important;
-    height: 42px !important;
-    min-height: 42px !important;
-    max-height: 42px !important;
-    flex: 0 0 42px !important;
-    box-sizing: border-box !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    order: 2 !important;
-}
-
+body.is-subanagrams.is-mobile .word-input-row,
 body.is-mobile.is-subanagrams .word-input-section #word-input,
 body.is-subanagrams.is-mobile .word-input-section #word-input,
 body.is-subanagrams.is-mobile #word-input,
 body.is-mobile.is-subanagrams #word-input {
-    width: 100% !important;
-    max-width: 100% !important;
-    flex: 1 1 100% !important;
-    box-sizing: border-box !important;
-    margin: 0 !important;
+    display: none !important;
 }
 
 body.is-mobile.is-subanagrams .word-input-section #clear-word-btn,

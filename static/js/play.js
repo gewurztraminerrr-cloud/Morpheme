@@ -12528,6 +12528,10 @@ async function submitWord(wordParam = null, pathParam = null, _quFallback = fals
         c.classList.remove('selected', 'current', 'typing-highlight');
         if (typeof applyDensityToCell === 'function') applyDensityToCell(c);
     });
+    const subTappedEl = document.getElementById('subanagrams-tapped-word');
+    if (subTappedEl) {
+        subTappedEl.textContent = '';
+    }
 
     console.log('[play.js] submitWord entering:', word, 'Room:', roomId);
     if (!word) {
@@ -14864,6 +14868,10 @@ function clearWordInputAndSelection() {
         c.classList.remove('selected', 'current', 'typing-highlight');
         if (typeof applyDensityToCell === 'function') applyDensityToCell(c);
     });
+    const subTappedEl = document.getElementById('subanagrams-tapped-word');
+    if (subTappedEl) {
+        subTappedEl.textContent = '';
+    }
     const isMobile = (window.innerWidth <= 992) || (document.body && document.body.classList.contains('is-mobile')) || /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     if (isMobile) {
         const subTappedEl = document.getElementById('subanagrams-tapped-word');
