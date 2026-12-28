@@ -21620,7 +21620,7 @@ body.is-desktop #page-play.active {
     flex-direction: column !important;
     height: 100vh !important;
     height: 100dvh !important;
-    padding: 10px 10px 2px 10px !important;
+    padding: 10px !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
     width: 100% !important;
@@ -21629,7 +21629,7 @@ body.is-desktop #page-play.active {
 
 @media (min-width: 901px) {
     body:not(.is-mobile) #page-play.active {
-        padding-bottom: 2px !important;
+        padding-bottom: 10px !important;
     }
 }
 
