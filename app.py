@@ -3537,6 +3537,7 @@ def get_rating_configs():
         policy_map = {r[0]: bool(r[1]) for r in pol_cur.fetchall()}
 
         cfg_stats = {}
+        established_users_by_cfg = {}
         seen_user_cfg = set()
         for row in rows:
             raw_cfg, uid, rating, ur_games, is_unr = row[0], row[1], row[2], (row[3] or 0), bool(row[4])
@@ -3565,10 +3566,12 @@ def get_rating_configs():
                 if mp_games >= 50:
                     s['established_1200'] += 1
                     s['established_ratings'].append(rating)
+                    established_users_by_cfg.setdefault(cfg, set()).add(uid)
                 else:
                     s['unestablished_1200'] += 1
             elif mp_games >= 50:
                 s['established_ratings'].append(rating)
+                established_users_by_cfg.setdefault(cfg, set()).add(uid)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
     finally:
@@ -3580,6 +3583,7 @@ def get_rating_configs():
     total_est_1200 = 0
     total_established_count = 0
     total_unrated_placement_configs = 0
+    all_current_established_uids = set()
 
     for k in VALID_CONSTANT_CONFIGS:
         s = cfg_stats.get(k)
@@ -3613,13 +3617,22 @@ def get_rating_configs():
         total_est_1200 += est_1200
         total_established_count += established_cnt
 
-        # Calculate currently playing users for this config
+        # Calculate currently playing users for this config (and how many are established in it)
         playing_set = set(current_players_by_cfg.get(k, set()))
         if k.startswith('3d|'):
             playing_set |= current_players_by_cfg.get(k.replace('3d|', 'cube|', 1), set())
         elif k.startswith('cube|'):
             playing_set |= current_players_by_cfg.get(k.replace('cube|', '3d|', 1), set())
         playing_now = len(playing_set)
+
+        est_user_set = set(established_users_by_cfg.get(k, set()))
+        if k.startswith('3d|'):
+            est_user_set |= established_users_by_cfg.get(k.replace('3d|', 'cube|', 1), set())
+        elif k.startswith('cube|'):
+            est_user_set |= established_users_by_cfg.get(k.replace('cube|', '3d|', 1), set())
+        playing_established_set = playing_set & est_user_set
+        playing_established = len(playing_established_set)
+        all_current_established_uids |= playing_established_set
 
         # Calculate users who played today (completed rounds today + currently playing)
         today_set = set(history_today_by_cfg.get(k, set()))
@@ -3641,6 +3654,7 @@ def get_rating_configs():
             'avg_rating': avg_rating,
             'unrated_placement': unrated_placement,
             'playing_now': playing_now,
+            'playing_established': playing_established,
             'played_today': played_today
         })
 
@@ -3654,6 +3668,7 @@ def get_rating_configs():
             'established_1200': total_est_1200,
             'unrated_placement_configs': total_unrated_placement_configs,
             'total_playing_now': len(all_current_uids),
+            'total_playing_established': len(all_current_established_uids),
             'total_played_today': len(all_today_uids)
         }
     })
