@@ -32050,13 +32050,16 @@ body.is-mobile #combo-explorer-explore-btn {
         grid-column: span 3 !important;
     }
     body:not(.is-mobile) #combo-explorer-section .combo-explorer-label:has(#combo-explorer-direction) {
-        grid-column: span 3 !important;
+        grid-column: span 2 !important;
     }
     body:not(.is-mobile) #combo-explorer-section .combo-explorer-label:has(#combo-explorer-order) {
         grid-column: span 2 !important;
     }
     body:not(.is-mobile) #combo-explorer-section .combo-explorer-label:has(#combo-explorer-maneuver) {
-        grid-column: span 5 !important;
+        grid-column: span 3 !important;
+    }
+    body:not(.is-mobile) #combo-explorer-section .combo-explorer-label:has(#combo-explorer-maneuver-count) {
+        grid-column: span 3 !important;
     }
     body:not(.is-mobile) #combo-explorer-section #combo-explorer-explore-btn {
         grid-column: span 2 !important;

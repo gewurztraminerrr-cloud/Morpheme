@@ -1603,9 +1603,11 @@ function setupComboExplorer() {
         if (!maneuverCountSelect || !maneuverCountLabel) return;
         const mVal = maneuverSelect ? maneuverSelect.value : 'all';
         const mpVal = mpSelect ? mpSelect.value : 'all';
-        const show = (mVal !== 'all' && mVal !== 'already_present' && mpVal !== '0');
-        maneuverCountLabel.style.display = show ? '' : 'none';
-        if (!show) {
+        const enabled = (mVal !== 'all' && mVal !== 'already_present' && mpVal !== '0');
+        maneuverCountLabel.style.display = '';
+        maneuverCountLabel.style.opacity = enabled ? '1' : '0.45';
+        maneuverCountSelect.disabled = !enabled;
+        if (!enabled) {
             maneuverCountSelect.value = 'all';
             return;
         }
