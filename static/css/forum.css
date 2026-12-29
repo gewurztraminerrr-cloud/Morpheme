@@ -3156,6 +3156,16 @@ body.is-mobile #forum-view-create #forum-cancel-create {
     .post-card-meta {
         font-size: 0.8rem !important;
         opacity: 0.7 !important;
+        flex-wrap: wrap !important;
+        gap: 6px 12px !important;
+    }
+
+    .post-card-meta .forum-user-clickable {
+        display: inline-flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 4px !important;
+        white-space: nowrap !important;
     }
     .post-card-excerpt {
         font-size: 0.95rem !important;
