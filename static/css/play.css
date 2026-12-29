@@ -31067,7 +31067,7 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         overflow-x: hidden !important;
         -webkit-overflow-scrolling: touch !important;
         touch-action: pan-y !important;
-        padding: 8px 18px 24px 6px !important;
+        padding: 0 6px 24px 6px !important;
     }
 
     #page-tools #tool-combo:has(#combo-main-pane-explorer.active) .combo-main-tab-panes,
@@ -31080,6 +31080,12 @@ body.is-mobile #subtab-pane-wc-lookup .word-chart-search-bar button#wc-word-sear
         min-height: 0 !important;
         flex: 0 0 auto !important;
         overflow: visible !important;
+    }
+
+    #page-tools #tool-combo:has(#combo-main-pane-explorer.active) #combo-main-pane-explorer,
+    body.is-mobile #tool-combo:has(#combo-main-pane-explorer.active) #combo-main-pane-explorer {
+        padding-right: 12px !important;
+        box-sizing: border-box !important;
     }
 
     #page-tools #tool-combo:has(#combo-main-pane-explorer.active) #combo-scrollbar-track,
