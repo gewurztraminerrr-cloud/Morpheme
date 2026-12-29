@@ -2974,6 +2974,7 @@ body.theme-white .header {
     flex: 1;
     display: flex;
     flex-direction: column;
+    justify-content: center;
 }
 
 .profile-username-large {
@@ -2992,7 +2993,8 @@ body.theme-white .header {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    margin-bottom: 0;
+    width: 100%;
+    margin-bottom: 18px;
 }
 
 .profile-meta-line {
@@ -3000,6 +3002,11 @@ body.theme-white .header {
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
+    width: 100%;
+}
+
+.profile-meta-line .meta-item {
+    flex: 1 1 auto;
 }
 
 .meta-item {
