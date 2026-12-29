@@ -11372,6 +11372,8 @@ main.pages,
     body:not(.is-mobile) .logo-text {
         font-size: 1.45rem !important;
         letter-spacing: 1.2px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
     }
     body:not(.is-mobile) .logo .pronunciation,
     body:not(.is-mobile) .pronunciation {
@@ -11385,10 +11387,13 @@ main.pages,
         flex-shrink: 0 !important;
     }
     body:not(.is-mobile) .nav {
+        display: flex !important;
+        align-items: center !important;
         gap: 3px !important;
         flex-wrap: nowrap !important;
         flex-shrink: 1 !important;
         min-width: 0 !important;
+        margin-left: auto !important;
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch !important;
     }
@@ -11399,6 +11404,7 @@ main.pages,
         padding: 5px 8px !important;
         font-size: 0.75rem !important;
         letter-spacing: -0.01em !important;
+        white-space: nowrap !important;
         flex-shrink: 0 !important;
     }
     body:not(.is-mobile) .user-display:not(.hidden) {
