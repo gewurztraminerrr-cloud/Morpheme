@@ -2305,9 +2305,10 @@ body.theme-white .header {
 }
 
 .logo .pronunciation {
-    display: inline-block !important;
+    display: inline-block;
     font-size: 0.8rem;
-    color: var(--text-primary);
+    color: var(--primary-light, #a78bfa);
+    -webkit-text-fill-color: var(--primary-light, #a78bfa);
     font-style: italic;
     margin-right: 20px;
     margin-bottom: 0;
@@ -11373,7 +11374,6 @@ main.pages,
     body:not(.is-mobile) .pronunciation {
         display: inline-block !important;
         font-size: 0.76rem !important;
-        color: var(--text-primary) !important;
         font-style: italic !important;
         opacity: 0.9 !important;
         margin-right: 8px !important;
