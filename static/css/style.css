@@ -14993,6 +14993,14 @@ body.is-mobile #setting-subpage-allow-invites .invitations-mobile-break {
     flex-shrink: 0;
 }
 
+/* Preserve exact Title Case placeholder text even when the input itself uses text-transform: uppercase */
+input::placeholder,
+textarea::placeholder,
+input::-webkit-input-placeholder,
+textarea::-webkit-input-placeholder {
+    text-transform: none !important;
+}
+
 
 
 
