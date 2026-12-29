@@ -2305,8 +2305,10 @@ body.theme-white .header {
 }
 
 .logo .pronunciation {
+    display: inline-block !important;
     font-size: 0.8rem;
     color: var(--text-primary);
+    -webkit-text-fill-color: var(--text-primary);
     font-style: italic;
     margin-right: 20px;
     margin-bottom: 0;
@@ -11346,39 +11348,122 @@ main.pages,
 }
 
 /* Ensure desktop navbar never overflows horizontally on laptops & small desktop viewports (901px - 1380px) */
-@media (min-width: 901px) and (max-width: 1380px) {
-    .header {
-        padding: 6px 12px !important;
+@media (min-width: 1101px) and (max-width: 1380px) {
+    body:not(.is-mobile) .header {
+        padding: 9px 15px !important;
+        gap: 8px !important;
+        min-height: 52px !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        overflow-x: visible !important;
+    }
+    body:not(.is-mobile) .logo {
+        gap: 10px !important;
+        display: flex !important;
+        align-items: center !important;
+        flex-shrink: 0 !important;
+    }
+    body:not(.is-mobile) .logo-icon {
+        width: 36px !important;
+        height: 36px !important;
+        align-self: center !important;
+        margin: 0 !important;
+    }
+    body:not(.is-mobile) .logo-text {
+        font-size: 1.75rem !important;
+        font-weight: 800 !important;
+        letter-spacing: 1.5px !important;
+        line-height: 1 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+    }
+    body:not(.is-mobile) .logo .pronunciation,
+    body:not(.is-mobile) .pronunciation {
+        display: inline-block !important;
+        font-size: 0.8rem !important;
+        color: var(--text-primary) !important;
+        -webkit-text-fill-color: var(--text-primary) !important;
+        font-style: italic !important;
+        opacity: 0.9 !important;
+        margin: 0 !important;
+        margin-right: 12px !important;
+        align-self: center !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+    }
+    body:not(.is-mobile) .nav {
+        gap: 4px !important;
+        flex-wrap: nowrap !important;
+        flex-shrink: 1 !important;
+        min-width: 0 !important;
+        align-items: center !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    body:not(.is-mobile) .nav::-webkit-scrollbar {
+        display: none !important;
+    }
+    body:not(.is-mobile) .nav-btn {
+        padding: 6px 9px !important;
+        font-size: 0.77rem !important;
+        line-height: 1.2 !important;
+        border-radius: 5px !important;
+        flex-shrink: 0 !important;
+    }
+    body:not(.is-mobile) .user-display:not(.hidden) {
+        gap: 8px !important;
+        margin-left: 6px !important;
+        padding-left: 10px !important;
+        border-left: 1px solid rgba(var(--text-primary-rgb), 0.25) !important;
+        flex-shrink: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+    body:not(.is-mobile) .logout-btn {
+        padding: 4px 9px !important;
+        font-size: 0.73rem !important;
+    }
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+    body:not(.is-mobile) .header {
+        padding: 7px 10px !important;
         gap: 6px !important;
         max-width: 100% !important;
         box-sizing: border-box !important;
         overflow-x: visible !important;
     }
-    .logo {
+    body:not(.is-mobile) .logo {
         gap: 6px !important;
+        display: flex !important;
+        align-items: center !important;
         flex-shrink: 0 !important;
     }
-    .logo-icon {
-        width: 28px !important;
-        height: 28px !important;
+    body:not(.is-mobile) .logo-icon {
+        width: 30px !important;
+        height: 30px !important;
     }
-    .logo-text {
-        font-size: 1.15rem !important;
+    body:not(.is-mobile) .logo-text {
+        font-size: 1.3rem !important;
         letter-spacing: 1px !important;
     }
-    .logo .pronunciation,
-    .pronunciation {
+    body:not(.is-mobile) .logo .pronunciation,
+    body:not(.is-mobile) .pronunciation {
         display: inline-block !important;
-        font-size: 0.72rem !important;
+        font-size: 0.74rem !important;
         color: var(--text-primary) !important;
+        -webkit-text-fill-color: var(--text-primary) !important;
         font-style: italic !important;
-        opacity: 0.85 !important;
+        opacity: 0.9 !important;
         margin-right: 6px !important;
         margin-bottom: 0 !important;
         white-space: nowrap !important;
         flex-shrink: 0 !important;
     }
-    .nav {
+    body:not(.is-mobile) .nav {
         gap: 2.5px !important;
         flex-wrap: nowrap !important;
         flex-shrink: 1 !important;
@@ -11386,16 +11471,15 @@ main.pages,
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch !important;
     }
-    .nav::-webkit-scrollbar {
+    body:not(.is-mobile) .nav::-webkit-scrollbar {
         display: none !important;
     }
-    .nav-btn {
-        padding: 4px 7px !important;
-        font-size: 0.73rem !important;
-        letter-spacing: -0.01em !important;
+    body:not(.is-mobile) .nav-btn {
+        padding: 5px 7px !important;
+        font-size: 0.74rem !important;
         flex-shrink: 0 !important;
     }
-    .user-display:not(.hidden) {
+    body:not(.is-mobile) .user-display:not(.hidden) {
         gap: 6px !important;
         margin-left: 5.5px !important;
         padding-left: 8px !important;
@@ -11404,35 +11488,9 @@ main.pages,
         display: flex !important;
         align-items: center !important;
     }
-    .logout-btn {
+    body:not(.is-mobile) .logout-btn {
         padding: 4px 8px !important;
         font-size: 0.73rem !important;
-    }
-}
-
-@media (min-width: 901px) and (max-width: 1100px) {
-    .header {
-        padding: 5px 8px !important;
-        gap: 4px !important;
-    }
-    .logo {
-        gap: 4px !important;
-    }
-    .logo-text {
-        font-size: 1.08rem !important;
-        letter-spacing: 0.5px !important;
-    }
-    .logo .pronunciation,
-    .pronunciation {
-        font-size: 0.68rem !important;
-        margin-right: 2px !important;
-    }
-    .nav {
-        gap: 2px !important;
-    }
-    .nav-btn {
-        padding: 4px 5px !important;
-        font-size: 0.7rem !important;
     }
 }
 
