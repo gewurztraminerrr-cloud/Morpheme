@@ -14150,50 +14150,22 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
         if target_mp not in (1, 2, 3, 'all'):
             return False
         allowed_diffs = [target_diff] if target_diff is not None else [0, 1, 2, 3]
-        for s in dirs:
-            if target_diff is None or target_diff == 1:
-                for i in range(source_len + 1):
-                    for c in common_chars:
-                        if _matches(s[:i] + c + s[i:]):
-                            return True
-            for d in allowed_diffs:
-                sub_len = source_len - 1 - d
-                if sub_len >= 4:
-                    for start in range(source_len - sub_len + 1):
-                        sub = s[start:start + sub_len]
-                        for i in range(len(sub) + 1):
-                            for c in common_chars:
-                                if _matches(sub[:i] + c + sub[i:]):
-                                    return True
-        if target_mp in (2, 3, 'all'):
+        if maneuver_count in (None, 1):
             for s in dirs:
+                if target_diff is None or target_diff == 1:
+                    for i in range(source_len + 1):
+                        for c in common_chars:
+                            if _matches(s[:i] + c + s[i:]):
+                                return True
                 for d in allowed_diffs:
-                    t_len = source_len - d
-                    if t_len >= 5:
-                        dmap = _get_del1_map(dict_data, t_len)
-                        for start in range(source_len - t_len + 1):
-                            sub = s[start:start + t_len]
-                            for i in range(1, t_len - 1):
-                                rem = sub[:i] + sub[i + 1:]
-                                if rem in dmap and any(_matches(cand) for cand in dmap[rem]):
-                                    return True
-                        if target_mp in (3, 'all') and t_len + 1 <= source_len:
-                            for start in range(source_len - (t_len + 1) + 1):
-                                sub = s[start:start + t_len + 1]
-                                for i in range(1, t_len):
-                                    for j in range(i + 1, t_len):
-                                        rem2 = sub[:i] + sub[i + 1:j] + sub[j + 1:]
-                                        if rem2 in dmap and any(_matches(cand) for cand in dmap[rem2]):
-                                            return True
-                        sub_len2 = t_len - 2
-                        if sub_len2 >= 4:
-                            for start in range(source_len - sub_len2 + 1):
-                                sub = s[start:start + sub_len2]
-                                for i in range(len(sub) + 1):
-                                    for c in common_chars:
-                                        ins1 = sub[:i] + c + sub[i:]
-                                        if ins1 in dmap and any(_matches(cand) for cand in dmap[ins1]):
-                                            return True
+                    sub_len = source_len - 1 - d
+                    if sub_len >= 4:
+                        for start in range(source_len - sub_len + 1):
+                            sub = s[start:start + sub_len]
+                            for i in range(len(sub) + 1):
+                                for c in common_chars:
+                                    if _matches(sub[:i] + c + sub[i:]):
+                                        return True
         if target_mp in (2, 3, 'all') and maneuver_count in (None, 2, 3):
             import numpy as np
             w_mask = 0
@@ -14205,12 +14177,51 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
                 ins_diffs.append(2)
             if target_mp in (3, 'all') and maneuver_count in (None, 3) and (target_diff is None or target_diff == 3):
                 ins_diffs.append(3)
+            len_cache = dict_data.setdefault('_len_slice_cache', {})
             for ins_d in ins_diffs:
                 t_len = source_len + ins_d
-                idxs = np.where((dict_lens_int == t_len) & ((dict_masks & w_mask) == w_mask))[0]
-                for idx in idxs:
-                    if _matches(word_list[idx]):
-                        return True
+                if t_len not in len_cache:
+                    mask_len = (dict_lens_int == t_len)
+                    t_idxs = np.where(mask_len)[0]
+                    len_cache[t_len] = ([word_list[i] for i in t_idxs], dict_masks[mask_len])
+                t_words, t_masks = len_cache[t_len]
+                hit_idxs = np.where((t_masks & w_mask) == w_mask)[0]
+                for hi in hit_idxs:
+                    cand = t_words[hi]
+                    if any(all(ch in it for ch in s) for s in dirs for it in (iter(cand),)):
+                        if _matches(cand):
+                            return True
+        if target_mp in (2, 3, 'all') and maneuver_count in (None, 1, 2):
+            for s in dirs:
+                for d in allowed_diffs:
+                    t_len = source_len - d
+                    if t_len >= 5:
+                        dmap = _get_del1_map(dict_data, t_len)
+                        if maneuver_count in (None, 1):
+                            for start in range(source_len - t_len + 1):
+                                sub = s[start:start + t_len]
+                                for i in range(1, t_len - 1):
+                                    rem = sub[:i] + sub[i + 1:]
+                                    if rem in dmap and any(_matches(cand) for cand in dmap[rem]):
+                                        return True
+                            if target_mp in (3, 'all') and t_len + 1 <= source_len:
+                                for start in range(source_len - (t_len + 1) + 1):
+                                    sub = s[start:start + t_len + 1]
+                                    for i in range(1, t_len):
+                                        for j in range(i + 1, t_len):
+                                            rem2 = sub[:i] + sub[i + 1:j] + sub[j + 1:]
+                                            if rem2 in dmap and any(_matches(cand) for cand in dmap[rem2]):
+                                                return True
+                        if maneuver_count in (None, 2):
+                            sub_len2 = t_len - 2
+                            if sub_len2 >= 4:
+                                for start in range(source_len - sub_len2 + 1):
+                                    sub = s[start:start + sub_len2]
+                                    for i in range(len(sub) + 1):
+                                        for c in common_chars:
+                                            ins1 = sub[:i] + c + sub[i:]
+                                            if ins1 in dmap and any(_matches(cand) for cand in dmap[ins1]):
+                                                return True
         return False
 
     if maneuver == 'removal':
