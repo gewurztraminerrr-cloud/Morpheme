@@ -2148,7 +2148,27 @@ function renderComboExplorerMatches() {
     }
 }
 
-window.selectComboExplorerOutputWord = async function(matchWord, event) {
+async function renderComboMatchExplanation(expEl, sourceWord, matchWord, payload) {
+    if (!expEl || !sourceWord || !matchWord) return;
+    expEl.style.display = 'flex';
+    expEl.innerHTML = `<span style="opacity:0.7;">Analyzing ${sourceWord} → ${matchWord}...</span>`;
+
+    const defLink = `<a href="#" class="clickable-word-link combo-explorer-define-link" onclick="window.lookupWord('${matchWord}', event); return false;" title="View definition of ${matchWord}">Definition</a>`;
+    try {
+        const resp = await fetch('/api/tools/combo/explain', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        const reason = data.explanation || '';
+        expEl.innerHTML = `<span><strong>${sourceWord} → ${matchWord}:</strong> ${reason}</span>${defLink}`;
+    } catch (e) {
+        expEl.innerHTML = `<span><strong>${sourceWord} → ${matchWord}:</strong> Matches selected parameters.</span>${defLink}`;
+    }
+}
+
+window.selectComboExplorerOutputWord = function(matchWord, event) {
     if (event) event.stopPropagation();
     const listEl = document.getElementById('combo-explorer-response-list');
     if (listEl) {
@@ -2168,28 +2188,35 @@ window.selectComboExplorerOutputWord = async function(matchWord, event) {
     const maneuver = maneuverSelect ? maneuverSelect.value : 'all';
     const maneuverCount = (maneuver !== 'all' && maneuver !== 'already_present' && maneuverCountSelect) ? maneuverCountSelect.value : 'all';
 
-    expEl.style.display = 'flex';
-    expEl.innerHTML = `<span style="opacity:0.7;">Analyzing ${_comboExplorerSelectedWord} → ${matchWord}...</span>`;
+    renderComboMatchExplanation(expEl, _comboExplorerSelectedWord, matchWord, {
+        word: _comboExplorerSelectedWord,
+        match: matchWord,
+        mp: mpVal,
+        direction: direction,
+        maneuver: maneuver,
+        maneuver_count: maneuverCount
+    });
+};
 
-    try {
-        const resp = await fetch('/api/tools/combo/explain', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                word: _comboExplorerSelectedWord,
-                match: matchWord,
-                mp: mpVal,
-                direction: direction,
-                maneuver: maneuver,
-                maneuver_count: maneuverCount
-            })
+window.selectComboManualOutputWord = function(matchWord, mpVal, event) {
+    if (event) event.stopPropagation();
+    const mpContainer = document.getElementById('mp-container');
+    if (mpContainer) {
+        mpContainer.querySelectorAll('.group-row').forEach(el => {
+            el.classList.toggle('active', el.getAttribute('data-match') === matchWord && el.getAttribute('data-mp') === String(mpVal));
         });
-        const data = await resp.json();
-        const reason = data.explanation || '';
-        expEl.innerHTML = `<span><strong>${_comboExplorerSelectedWord} → ${matchWord}:</strong> ${reason}</span><a href="#" class="clickable-word-link combo-explorer-define-link" onclick="window.lookupWord('${matchWord}', event); return false;" title="View definition of ${matchWord}">Definition</a>`;
-    } catch (e) {
-        expEl.innerHTML = `<span><strong>${_comboExplorerSelectedWord} → ${matchWord}:</strong> Matches selected MP Explorer parameters.</span><a href="#" class="clickable-word-link combo-explorer-define-link" onclick="window.lookupWord('${matchWord}', event); return false;" title="View definition of ${matchWord}">Definition</a>`;
     }
+    const expEl = document.getElementById('combo-manual-match-explanation');
+    const sourceWord = window._comboManualSearchTerm;
+    if (!expEl || !sourceWord) return;
+
+    renderComboMatchExplanation(expEl, sourceWord, matchWord, {
+        word: sourceWord,
+        match: matchWord,
+        mp: String(mpVal),
+        direction: 'both',
+        maneuver: 'all'
+    });
 };
 
 window.scrollContainerLeft = function(containerId) {
@@ -2217,6 +2244,9 @@ async function runComboSearch() {
     if (inputEl) inputEl.blur(); // Dismiss virtual keyboard before re-rendering results
     const searchTerm = inputEl.value.trim().toUpperCase();
     if (!searchTerm || searchTerm.length < 3) return;
+    window._comboManualSearchTerm = searchTerm;
+    const manualExpEl = document.getElementById('combo-manual-match-explanation');
+    if (manualExpEl) { manualExpEl.style.display = 'none'; manualExpEl.innerHTML = ''; }
 
     const mpContainer = document.getElementById('mp-container');
     const licContainer = document.getElementById('lic-container');
@@ -2290,6 +2320,10 @@ function renderGroups(groupsData, containerId, type) {
         const initialBatch = words.slice(0, 100);
         let renderedCount = initialBatch.length;
 
+        const makeRowHtml = (w) => type === 'MP'
+            ? `<div class="group-row" data-match="${w}" data-mp="${key}" onclick="window.selectComboManualOutputWord('${w}', ${key}, event)" title="Click to see why ${w} is ${key}MP"><span class="clickable-word-link">${w}</span></div>`
+            : `<div class="group-row"><span class="clickable-word-link" onclick="window.lookupWord('${w}', event)">${w}</span></div>`;
+
         const colDiv = document.createElement('div');
         colDiv.className = 'group-column';
         colDiv.innerHTML = `
@@ -2297,7 +2331,7 @@ function renderGroups(groupsData, containerId, type) {
             <div class="list-scroll-area-wrapper" style="position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; width: 100%;">
                 <div class="list-scroll-area group-table-container" id="${colId}-scroll" style="height: 100%; overflow-y: auto; padding: 5px 10px;">
                     <div class="group-word-list" id="${colId}-list">
-                        ${initialBatch.map(w => `<div class="group-row"><span class="clickable-word-link" onclick="window.lookupWord('${w}', event)">${w}</span></div>`).join('')}
+                        ${initialBatch.map(makeRowHtml).join('')}
                     </div>
                 </div>
                 <div class="custom-scrollbar-track" id="${colId}-track">
@@ -2315,7 +2349,7 @@ function renderGroups(groupsData, containerId, type) {
                 if (renderedCount < words.length && scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 350) {
                     const nextBatch = words.slice(renderedCount, renderedCount + 100);
                     renderedCount += nextBatch.length;
-                    const html = nextBatch.map(w => `<div class="group-row"><span class="clickable-word-link" onclick="window.lookupWord('${w}', event)">${w}</span></div>`).join('');
+                    const html = nextBatch.map(makeRowHtml).join('');
                     listEl.insertAdjacentHTML('beforeend', html);
                 }
             }, { passive: true });
