@@ -14016,6 +14016,21 @@ def _get_del1_map(dict_data, target_len):
     return dmap
 
 
+def _get_del2_map(dict_data, target_len):
+    cache = dict_data.setdefault('_del2_cache', {})
+    if target_len in cache:
+        return cache[target_len]
+    dmap = {}
+    for tw in dict_data['words']:
+        if len(tw) == target_len:
+            for i in range(target_len - 1):
+                for j in range(i + 1, target_len):
+                    key = tw[:i] + tw[i+1:j] + tw[j+1:]
+                    dmap.setdefault(key, []).append(tw)
+    cache[target_len] = dmap
+    return dmap
+
+
 def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_matrix, dict_lens_int, dict_masks, word_list, direction='both', base_dict_name='CSW', target_diff=None, maneuver_count=None):
     """Fast check whether word w has at least one valid match for the given maneuver, mp, direction, diff, and maneuver_count."""
     if not maneuver or maneuver == 'all':
@@ -14194,10 +14209,10 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
         if target_mp in (2, 3, 'all') and maneuver_count in (None, 1, 2):
             for s in dirs:
                 for d in allowed_diffs:
-                    t_len = source_len - d
-                    if t_len >= 5:
-                        dmap = _get_del1_map(dict_data, t_len)
-                        if maneuver_count in (None, 1):
+                    if maneuver_count in (None, 1):
+                        t_len = source_len - d
+                        if t_len >= 5:
+                            dmap = _get_del1_map(dict_data, t_len)
                             for start in range(source_len - t_len + 1):
                                 sub = s[start:start + t_len]
                                 for i in range(1, t_len - 1):
@@ -14212,15 +14227,23 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
                                             rem2 = sub[:i] + sub[i + 1:j] + sub[j + 1:]
                                             if rem2 in dmap and any(_matches(cand) for cand in dmap[rem2]):
                                                 return True
-                        if maneuver_count in (None, 2):
-                            sub_len2 = t_len - 2
-                            if sub_len2 >= 4:
-                                for start in range(source_len - sub_len2 + 1):
-                                    sub = s[start:start + sub_len2]
-                                    for i in range(len(sub) + 1):
-                                        for c in common_chars:
-                                            ins1 = sub[:i] + c + sub[i:]
-                                            if ins1 in dmap and any(_matches(cand) for cand in dmap[ins1]):
+                    if maneuver_count in (None, 2):
+                        t_lens_2 = [source_len + d] if d == 0 else [source_len + d, source_len - d]
+                        for t_len2 in t_lens_2:
+                            sub_len2 = t_len2 - 2
+                            if t_len2 >= 5 and sub_len2 >= 4:
+                                d2map = _get_del2_map(dict_data, t_len2)
+                                if sub_len2 <= source_len:
+                                    for start in range(source_len - sub_len2 + 1):
+                                        rem = s[start:start + sub_len2]
+                                        if rem in d2map and any(_matches(cand) for cand in d2map[rem]):
+                                            return True
+                                if target_mp in (3, 'all') and sub_len2 + 1 <= source_len:
+                                    for start in range(source_len - (sub_len2 + 1) + 1):
+                                        sub = s[start:start + sub_len2 + 1]
+                                        for i in range(1, sub_len2):
+                                            rem = sub[:i] + sub[i + 1:]
+                                            if rem in d2map and any(_matches(cand) for cand in d2map[rem]):
                                                 return True
         return False
 
