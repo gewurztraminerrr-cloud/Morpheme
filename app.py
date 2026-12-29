@@ -19264,7 +19264,7 @@ def check_board_config_feasibility(parameters):
             is_unfeasible = True
 
     if is_unfeasible:
-        msg = f"Finding a board that meets these specific criteria (<strong>{dims.upper()}</strong>, <strong>{min_len}-letter minimum</strong>, and <strong>{range_str} words</strong>) takes too long and may not be achievable.<br><br>We recommend adjusting your parameters—such as choosing a slightly lower word count range or a shorter minimum word length—to start your match right away."
+        msg = f"Unable to find a board matching these parameters (<strong>{dims.upper()}</strong>, <strong>{min_len}-letter minimum</strong>, and <strong>{range_str} words</strong>).<br><br>Please modify the board configurations to more-commonly found parameters and try again."
         return False, msg
 
     return True, ""

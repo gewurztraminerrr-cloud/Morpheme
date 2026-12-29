@@ -614,8 +614,8 @@
         if (isUnfeasible) {
             return {
                 feasible: false,
-                title: 'Configuration Notice',
-                message: `Finding a board that meets these specific criteria (<strong>${dims.toUpperCase()}</strong>, <strong>${minLen}-letter minimum</strong>, and <strong>${range} words</strong>) takes too long and may not be achievable.<br><br>We recommend adjusting your parameters—such as choosing a slightly lower word count range or a shorter minimum word length—to start your match right away.`
+                title: 'Board Not Found',
+                message: `Unable to find a board matching these parameters (<strong>${dims.toUpperCase()}</strong>, <strong>${minLen}-letter minimum</strong>, and <strong>${range} words</strong>).<br><br>Please modify the board configurations to more-commonly found parameters and try again.`
             };
         }
 
@@ -747,9 +747,9 @@
             if (typeof window.hideLoadingOverlay === 'function') {
                 window.hideLoadingOverlay(true);
             }
-            const failMsg = 'Could not create the Solo match (server did not respond properly). Please press Start Solo Match again in a moment.';
+            const failMsg = 'Unable to find a board matching these parameters. Please modify the board configurations to more-commonly found parameters and try again.';
             if (window.showAlertModal) {
-                window.showAlertModal('Solo Match Error', failMsg);
+                window.showAlertModal('Board Not Found', failMsg);
             } else {
                 alert(failMsg);
             }

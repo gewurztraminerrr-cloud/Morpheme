@@ -2388,7 +2388,7 @@ async function _doUpdateGameState(incomingState = null) {
                 window.hideLoadingOverlay(true);
             }
             if (window.showAlertModal) {
-                window.showAlertModal('Configuration Notice', state.board_gen_error || 'Finding a board that meets these specific criteria takes too long and may not be achievable.<br><br>We recommend adjusting your parameters—such as choosing a slightly lower word count range or a shorter minimum word length—to start your match right away.');
+                window.showAlertModal('Board Not Found', state.board_gen_error || 'Unable to find a board matching these parameters. Please modify the board configurations to more-commonly found parameters and try again.');
             }
             if (window.showPage) {
                 window.showPage('page-lobby');
