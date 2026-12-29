@@ -14473,6 +14473,173 @@ def tools_combo_explorer():
     })
 
 
+def _explain_directed_pair(source, target, exact_mp=None, maneuver='all', maneuver_count=None):
+    """Return (mp_cost, summary_str) for directed pair source -> target, or None if no match."""
+    if not source or not target:
+        return None
+    if target in source:
+        if exact_mp is not None and exact_mp != 0:
+            return None
+        if maneuver not in ('all', 'already_present'):
+            return None
+        return 0, f"'{target}' is already present in '{source}' (0 MP)"
+
+    limit = exact_mp if isinstance(exact_mp, int) else 3
+    s_len, t_len = len(source), len(target)
+    char_to_s_indices = {}
+    for idx, ch in enumerate(source):
+        char_to_s_indices.setdefault(ch, []).append(idx)
+
+    best_mp = limit + 1
+    best_ops = []
+
+    def backtrack(t_idx, used_mask, m_len, min_s, max_s, tails, pairs):
+        nonlocal best_mp, best_ops
+        if (t_idx - m_len) > best_mp:
+            return
+        if m_len > 0:
+            rel = m_len - len(tails)
+            pdel = (max_s - min_s + 1) - m_len
+            if rel + pdel + (t_idx - m_len) > best_mp:
+                return
+        if t_idx == t_len:
+            if m_len > 0:
+                rel = m_len - len(tails)
+                pdel = (max_s - min_s + 1) - m_len
+                ins = t_len - m_len
+                cost = rel + pdel + ins
+                if cost < best_mp:
+                    best_mp = cost
+                    best_ops = [(rel, pdel, ins, pairs)]
+                elif cost == best_mp:
+                    best_ops.append((rel, pdel, ins, pairs))
+            return
+        ch = target[t_idx]
+        if ch in char_to_s_indices:
+            for s_idx in char_to_s_indices[ch]:
+                if not (used_mask & (1 << s_idx)):
+                    idx_b = bisect.bisect_left(tails, s_idx)
+                    new_tails = tails + (s_idx,) if idx_b == len(tails) else tails[:idx_b] + (s_idx,) + tails[idx_b+1:]
+                    new_min = s_idx if m_len == 0 else (min_s if min_s < s_idx else s_idx)
+                    new_max = s_idx if m_len == 0 else (max_s if max_s > s_idx else s_idx)
+                    backtrack(t_idx + 1, used_mask | (1 << s_idx), m_len + 1, new_min, new_max, new_tails, pairs + ((s_idx, t_idx),))
+        backtrack(t_idx + 1, used_mask, m_len, min_s, max_s, tails, pairs)
+
+    backtrack(0, 0, 0, 99, -1, (), ())
+    if best_mp > limit or (exact_mp is not None and best_mp != exact_mp) or not best_ops:
+        return None
+
+    for rel, pdel, ins, pairs in best_ops:
+        matched_s = {s for s, _ in pairs}
+        matched_t = {t for _, t in pairs}
+        min_s = min(matched_s)
+        max_s = max(matched_s)
+
+        adj_pairs = []
+        for k in range(len(pairs) - 1):
+            s_a, t_a = pairs[k]
+            s_b, t_b = pairs[k + 1]
+            if t_b == t_a + 1 and s_a == s_b + 1:
+                adj_pairs.append(f"{source[s_b]}↔{source[s_a]}")
+        adj_swaps = len(adj_pairs)
+        non_adj_rel = max(0, rel - adj_swaps)
+
+        rep_pairs = []
+        if best_mp == 1 and s_len == t_len and ((pairs[0] == (1, 1) and min_s == 1) or (pairs[-1] == (s_len - 2, t_len - 2) and max_s == s_len - 2)):
+            idx_r = 0 if min_s == 1 else s_len - 1
+            rep_pairs.append(f"{source[idx_r]}→{target[idx_r]}")
+        else:
+            for k in range(len(pairs) - 1):
+                s_a, t_a = pairs[k]
+                s_b, t_b = pairs[k + 1]
+                if s_b - s_a > 1 and t_b - t_a > 1:
+                    s_gaps = [source[s] for s in range(s_a + 1, s_b) if s not in matched_s]
+                    t_gaps = [target[t] for t in range(t_a + 1, t_b) if t not in matched_t]
+                    if s_gaps and t_gaps:
+                        rep_pairs.append(f"{''.join(s_gaps)}→{''.join(t_gaps)}")
+
+        op_counts = {}
+        if ins > 0:
+            op_counts['insertion'] = ins
+        if pdel > 0:
+            op_counts['removal'] = pdel
+        if adj_swaps > 0:
+            op_counts['switch_adjacent'] = adj_swaps
+        if non_adj_rel > 0 and not (rel == 1 and pdel == 0 and ins == 0 and adj_swaps > 0):
+            op_counts['relocation'] = non_adj_rel
+        if rep_pairs:
+            op_counts['switch_replace'] = len(rep_pairs)
+
+        if maneuver != 'all':
+            if maneuver not in op_counts:
+                continue
+            if maneuver_count is not None and op_counts[maneuver] != maneuver_count:
+                continue
+
+        parts = []
+        if ins > 0:
+            ins_letters = [target[t] for t in range(t_len) if t not in matched_t]
+            parts.append(f"{ins} insertion{'s' if ins != 1 else ''} ({', '.join(ins_letters)})")
+        if pdel > 0:
+            rem_letters = [source[s] for s in range(min_s, max_s + 1) if s not in matched_s]
+            parts.append(f"{pdel} removal{'s' if pdel != 1 else ''} ({', '.join(rem_letters)})")
+        if adj_swaps > 0:
+            parts.append(f"{adj_swaps} adjacent switch{'es' if adj_swaps != 1 else ''} ({', '.join(adj_pairs)})")
+        if non_adj_rel > 0:
+            parts.append(f"{non_adj_rel} relocation{'s' if non_adj_rel != 1 else ''}")
+        if rep_pairs and maneuver == 'switch_replace':
+            parts.append(f"{len(rep_pairs)} letter switch{'es' if len(rep_pairs) != 1 else ''} ({', '.join(rep_pairs)})")
+
+        dropped_ext = [source[s] for s in range(s_len) if (s < min_s or s > max_s) and s not in matched_s]
+        if dropped_ext:
+            parts.append(f"drop extremity {''.join(dropped_ext)}")
+
+        summary = ', '.join(parts) if parts else f"{best_mp} MP"
+        return best_mp, summary
+    return None
+
+
+@app.route('/api/tools/combo/explain', methods=['POST'])
+def combo_explorer_explain():
+    data = request.json or {}
+    source = str(data.get('word', '')).strip().upper()
+    target = str(data.get('match', '')).strip().upper()
+    direction = str(data.get('direction', 'both')).strip().lower()
+    mp_raw = str(data.get('mp', 'all')).strip().lower()
+    exact_mp = int(mp_raw) if mp_raw in ('0', '1', '2', '3') else None
+    maneuver = str(data.get('maneuver', 'all')).strip().lower()
+    mc_raw = str(data.get('maneuver_count', 'all')).strip().lower()
+    maneuver_count = int(mc_raw) if (maneuver not in ('all', 'already_present') and mc_raw in ('1', '2', '3')) else None
+
+    if not source or not target:
+        return jsonify({'error': 'Missing word or match'}), 400
+
+    diff_val = abs(len(source) - len(target))
+    res_dir = None
+    res_info = None
+    if direction in ('forwards', 'both'):
+        res_info = _explain_directed_pair(source, target, exact_mp=exact_mp, maneuver=maneuver, maneuver_count=maneuver_count)
+        if res_info:
+            res_dir = 'Forwards'
+    if not res_info and direction in ('backwards', 'both'):
+        res_info = _explain_directed_pair(source, target[::-1], exact_mp=exact_mp, maneuver=maneuver, maneuver_count=maneuver_count)
+        if res_info:
+            res_dir = 'Backwards'
+
+    if not res_info:
+        return jsonify({'explanation': f"{source} → {target}: Diff {diff_val}."})
+
+    mp_cost, summary = res_info
+    return jsonify({
+        'word': source,
+        'match': target,
+        'mp': mp_cost,
+        'difference': diff_val,
+        'direction': res_dir,
+        'explanation': f"{mp_cost} MP, Diff {diff_val}, {res_dir}: {summary}."
+    })
+
+
 LISTS_CACHE = {}
 
 @app.route('/api/tools/lists', methods=['GET'])

@@ -2116,6 +2116,8 @@ function renderComboExplorerMatches() {
     if (!listEl) return;
 
     if (!_comboExplorerDisplayMatches || _comboExplorerDisplayMatches.length === 0) {
+        const expEl = document.getElementById('combo-explorer-match-explanation');
+        if (expEl) { expEl.style.display = 'none'; expEl.innerHTML = ''; }
         listEl.innerHTML = `
             <div style="padding: 24px; text-align: center; color: #64748b; font-size: 0.85rem;">
                 ${_comboExplorerSelectedWord ? `No non-plural, non-inflection${dirPhrase}${diffPhrase} ${mpLabel} words found for <span class="clickable-word-link combo-explorer-title-word" onclick="window.lookupWord('${_comboExplorerSelectedWord}', event)" title="Click to view definition">${_comboExplorerSelectedWord}</span>.` : 'Select an input word <span class="combo-explorer-dir-desktop">on the left</span><span class="combo-explorer-dir-mobile">above</span> to display its matching MP words.'}
@@ -2129,10 +2131,13 @@ function renderComboExplorerMatches() {
 
     if (countBadge) countBadge.textContent = _comboExplorerDisplayMatches.length.toLocaleString();
 
+    const expEl = document.getElementById('combo-explorer-match-explanation');
+    if (expEl) { expEl.style.display = 'none'; expEl.innerHTML = ''; }
+
     listEl.innerHTML = `
         <div class="combo-explorer-match-grid">
             ${_comboExplorerDisplayMatches.map(m => `
-                <div class="combo-explorer-match-item" onclick="window.lookupWord('${m}', event)" title="Click to view definition">
+                <div class="combo-explorer-match-item" data-match="${m}" onclick="window.selectComboExplorerOutputWord('${m}', event)" title="Click to see why ${m} matches">
                     <span class="clickable-word-link">${m}</span>
                 </div>
             `).join('')}
@@ -2142,6 +2147,50 @@ function renderComboExplorerMatches() {
         listEl._updateCustomScrollbar();
     }
 }
+
+window.selectComboExplorerOutputWord = async function(matchWord, event) {
+    if (event) event.stopPropagation();
+    const listEl = document.getElementById('combo-explorer-response-list');
+    if (listEl) {
+        listEl.querySelectorAll('.combo-explorer-match-item').forEach(el => {
+            el.classList.toggle('active', el.getAttribute('data-match') === matchWord);
+        });
+    }
+    const expEl = document.getElementById('combo-explorer-match-explanation');
+    if (!expEl || !_comboExplorerSelectedWord) return;
+
+    const mpSelect = document.getElementById('combo-explorer-mp');
+    const dirSelect = document.getElementById('combo-explorer-direction');
+    const maneuverSelect = document.getElementById('combo-explorer-maneuver');
+    const maneuverCountSelect = document.getElementById('combo-explorer-maneuver-count');
+    const mpVal = mpSelect ? mpSelect.value : 'all';
+    const direction = dirSelect ? dirSelect.value : 'both';
+    const maneuver = maneuverSelect ? maneuverSelect.value : 'all';
+    const maneuverCount = (maneuver !== 'all' && maneuver !== 'already_present' && maneuverCountSelect) ? maneuverCountSelect.value : 'all';
+
+    expEl.style.display = 'block';
+    expEl.innerHTML = `<span style="opacity:0.7;">Analyzing ${_comboExplorerSelectedWord} → ${matchWord}...</span>`;
+
+    try {
+        const resp = await fetch('/api/tools/combo/explain', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                word: _comboExplorerSelectedWord,
+                match: matchWord,
+                mp: mpVal,
+                direction: direction,
+                maneuver: maneuver,
+                maneuver_count: maneuverCount
+            })
+        });
+        const data = await resp.json();
+        const reason = data.explanation || '';
+        expEl.innerHTML = `<strong>${_comboExplorerSelectedWord} → <span class="clickable-word-link" onclick="window.lookupWord('${matchWord}', event)" title="Click to view definition">${matchWord}</span>:</strong> ${reason}`;
+    } catch (e) {
+        expEl.innerHTML = `<strong>${_comboExplorerSelectedWord} → ${matchWord}:</strong> Matches selected MP Explorer parameters.`;
+    }
+};
 
 window.scrollContainerLeft = function(containerId) {
     const el = document.getElementById(containerId);
