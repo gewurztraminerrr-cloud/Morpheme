@@ -2102,7 +2102,7 @@ async function loadRatingConfigs() {
         if (stat1200El) stat1200El.textContent = totals.count_1200 ?? '--';
         if (stat1200BreakdownEl) {
             stat1200BreakdownEl.textContent = totals.count_1200 !== undefined
-                ? `(${totals.unestablished_1200 || 0} provisional ≤10 games, ${totals.established_1200 || 0} established >10 games)`
+                ? `(${totals.unestablished_1200 || 0} provisional <50 games, ${totals.established_1200 || 0} established ≥50 games)`
                 : '';
         }
         if (statUnratedPoliciesEl) statUnratedPoliciesEl.textContent = totals.unrated_placement_configs ?? '0';
@@ -2187,7 +2187,7 @@ async function loadRatingConfigs() {
                             <span style="color: ${hasUsers ? '#60a5fa' : 'inherit'}; font-weight: ${hasUsers ? '600' : 'normal'};">
                                 ${estCount} established${avgText}
                             </span>
-                            <span style="color: ${c1200 > 0 ? '#c084fc' : 'inherit'}; font-weight: ${c1200 > 0 ? '600' : 'normal'}; flex-shrink: 0;" title="${c.unestablished_1200 || 0} provisional (≤10 games), ${c.established_1200 || 0} established (>10 games)">
+                            <span style="color: ${c1200 > 0 ? '#c084fc' : 'inherit'}; font-weight: ${c1200 > 0 ? '600' : 'normal'}; flex-shrink: 0;" title="${c.unestablished_1200 || 0} provisional (<50 multiplayer games), ${c.established_1200 || 0} established (≥50 multiplayer games)">
                                 ${c1200} @ 1200
                             </span>
                         </div>

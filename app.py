@@ -3441,11 +3441,18 @@ def get_rating_configs():
 
     conn = get_db_connection()
     try:
-        # 1. Total games played per user/config in round_history
+        # 1. Total multiplayer games played per user/config in round_history (at least 1 other player)
         rh_cur = conn.execute('''
-            SELECT user_id, LOWER(game_type), LOWER(board_dimensions), round_duration, COUNT(*)
-            FROM round_history
-            GROUP BY user_id, LOWER(game_type), LOWER(board_dimensions), round_duration
+            SELECT rh.user_id, LOWER(rh.game_type), LOWER(rh.board_dimensions), rh.round_duration, COUNT(DISTINCT rh.id)
+            FROM round_history rh
+            WHERE EXISTS (
+                SELECT 1 FROM round_history rh2
+                WHERE rh2.room_id = rh.room_id
+                  AND rh2.round_number = rh.round_number
+                  AND rh2.timestamp = rh.timestamp
+                  AND rh2.user_id != rh.user_id
+            )
+            GROUP BY rh.user_id, LOWER(rh.game_type), LOWER(rh.board_dimensions), rh.round_duration
         ''')
         rh_counts = {}
         for r_uid, r_gt, r_dims, r_dur, r_cnt in rh_cur.fetchall():
@@ -3538,7 +3545,7 @@ def get_rating_configs():
                 continue
             seen_user_cfg.add((uid, cfg))
 
-            games = max(ur_games, rh_counts.get((uid, cfg.lower()), 0))
+            mp_games = rh_counts.get((uid, cfg.lower()), 0)
 
             if cfg not in cfg_stats:
                 cfg_stats[cfg] = {
@@ -3555,12 +3562,12 @@ def get_rating_configs():
                 s['unrated_users'] += 1
             elif rating == 1200:
                 s['count_1200'] += 1
-                if games > 10:
+                if mp_games >= 50:
                     s['established_1200'] += 1
                     s['established_ratings'].append(rating)
                 else:
                     s['unestablished_1200'] += 1
-            else:
+            elif mp_games >= 50:
                 s['established_ratings'].append(rating)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
@@ -3709,20 +3716,21 @@ def adjust_ratings_by_config():
                 SET rating = MAX(1, rating + ?)
                 WHERE config_key = ?
                   AND COALESCE(is_unrated, 0) = 0
-                  AND NOT (
-                      rating = 1200
-                      AND MAX(
-                          COALESCE(user_ratings.games_played, 0),
-                          (
-                              SELECT COUNT(*)
-                              FROM round_history rh
-                              WHERE rh.user_id = user_ratings.user_id
-                                AND LOWER(rh.game_type) IN (?, ?)
-                                AND LOWER(rh.board_dimensions) = ?
-                                AND rh.round_duration = ?
-                          )
-                      ) <= 10
-                  )
+                  AND (
+                      SELECT COUNT(DISTINCT rh.id)
+                      FROM round_history rh
+                      WHERE rh.user_id = user_ratings.user_id
+                        AND LOWER(rh.game_type) IN (?, ?)
+                        AND LOWER(rh.board_dimensions) = ?
+                        AND rh.round_duration = ?
+                        AND EXISTS (
+                            SELECT 1 FROM round_history rh2
+                            WHERE rh2.room_id = rh.room_id
+                              AND rh2.round_number = rh.round_number
+                              AND rh2.timestamp = rh.timestamp
+                              AND rh2.user_id != rh.user_id
+                        )
+                  ) >= 50
             ''', (delta, cfg, gt_1, gt_2, dims_raw, dur_raw))
             total_users_affected += cur.rowcount
 
