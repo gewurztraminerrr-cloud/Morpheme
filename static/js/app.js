@@ -2509,6 +2509,7 @@ window.showPage = showPage;
     }
 
     if (pageId === 'page-play') {
+        if (typeof window.resetIdleTimer === 'function') window.resetIdleTimer();
         const chatInput = document.getElementById('chat-input');
         if (chatInput && !window.chatFocusTimeout) {
             if (chatInput.placeholder && chatInput.placeholder.startsWith('Chat disabled')) {

@@ -1139,6 +1139,7 @@ function resetIdleTimer() {
         try { sessionStorage.removeItem('morpheme_suppress_inactivity_notice'); } catch(e) {}
     }
 }
+window.resetIdleTimer = resetIdleTimer;
 
 function isOnPlayPage() {
     const playPage = document.getElementById('page-play');
@@ -1592,6 +1593,7 @@ window.bailoutToLobby = function() {
 
 function clearGameUIAndCache() {
     console.log('[play.js] Clearing Game UI and Caches from previous match');
+    resetIdleTimer();
     
     const tripleMusic = document.getElementById('triple-music');
     if (tripleMusic && !tripleMusic.paused) {
