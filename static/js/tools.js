@@ -1573,6 +1573,8 @@ function setupComboExplorer() {
     const dirSelect = document.getElementById('combo-explorer-direction');
     const orderSelect = document.getElementById('combo-explorer-order');
     const maneuverSelect = document.getElementById('combo-explorer-maneuver');
+    const maneuverCountSelect = document.getElementById('combo-explorer-maneuver-count');
+    const maneuverCountLabel = document.getElementById('combo-explorer-maneuver-count-label');
     const randomBtn = document.getElementById('combo-explorer-random-btn');
     const azBtn = document.getElementById('combo-explorer-az-btn') || document.getElementById('combo-explorer-sort-btn');
     const expDictSelect = document.getElementById('combo-explorer-dict');
@@ -1596,6 +1598,55 @@ function setupComboExplorer() {
             _comboExplorerMatchesCache.clear();
         });
     }
+
+    const syncManeuverCountDropdown = () => {
+        if (!maneuverCountSelect || !maneuverCountLabel) return;
+        const mVal = maneuverSelect ? maneuverSelect.value : 'all';
+        const mpVal = mpSelect ? mpSelect.value : 'all';
+        const show = (mVal !== 'all' && mVal !== 'already_present' && mpVal !== '0');
+        maneuverCountLabel.style.display = show ? '' : 'none';
+        if (!show) {
+            maneuverCountSelect.value = 'all';
+            return;
+        }
+        const maxMp = (mpVal === '1' || mpVal === '2' || mpVal === '3') ? parseInt(mpVal, 10) : 3;
+        Array.from(maneuverCountSelect.options).forEach(opt => {
+            if (opt.value === 'all') {
+                opt.hidden = false;
+                opt.disabled = false;
+            } else {
+                const n = parseInt(opt.value, 10);
+                const allowed = n <= maxMp;
+                opt.hidden = !allowed;
+                opt.disabled = !allowed;
+            }
+        });
+        if (maneuverCountSelect.value !== 'all' && parseInt(maneuverCountSelect.value, 10) > maxMp) {
+            maneuverCountSelect.value = 'all';
+        }
+    };
+
+    if (maneuverSelect) {
+        maneuverSelect.addEventListener('change', () => {
+            syncManeuverCountDropdown();
+            _comboExplorerWordsCache.clear();
+            _comboExplorerMatchesCache.clear();
+        });
+    }
+    if (mpSelect) {
+        mpSelect.addEventListener('change', () => {
+            syncManeuverCountDropdown();
+            _comboExplorerWordsCache.clear();
+            _comboExplorerMatchesCache.clear();
+        });
+    }
+    if (maneuverCountSelect) {
+        maneuverCountSelect.addEventListener('change', () => {
+            _comboExplorerWordsCache.clear();
+            _comboExplorerMatchesCache.clear();
+        });
+    }
+    syncManeuverCountDropdown();
 
     if (orderSelect) {
         orderSelect.addEventListener('change', () => {
@@ -1758,6 +1809,8 @@ async function loadComboExplorerWords(preserveWord = null) {
     const difference = diffSelect ? diffSelect.value : 'all';
     const maneuverSelect = document.getElementById('combo-explorer-maneuver');
     const maneuver = maneuverSelect ? maneuverSelect.value : 'all';
+    const maneuverCountSelect = document.getElementById('combo-explorer-maneuver-count');
+    const maneuverCount = (maneuver !== 'all' && maneuver !== 'already_present' && maneuverCountSelect) ? maneuverCountSelect.value : 'all';
 
     const diffTitle = (difference !== 'all') ? `, DIFF ${difference}` : '';
     const dirTitle = (direction === 'forwards') ? ' (FORWARDS)' : ((direction === 'backwards') ? ' (BACKWARDS)' : '');
@@ -1834,6 +1887,7 @@ async function loadComboExplorerWords(preserveWord = null) {
                     direction: direction,
                     difference: difference,
                     maneuver: maneuver,
+                    maneuver_count: maneuverCount,
                     custom_words: eligibleOfLen
                 })
             });
@@ -1851,7 +1905,7 @@ async function loadComboExplorerWords(preserveWord = null) {
             }
         }
     } else {
-        const cacheKey = `${dictionary}_${length}_${mpVal}_${direction}_${difference}_${maneuver}`;
+        const cacheKey = `${dictionary}_${length}_${mpVal}_${direction}_${difference}_${maneuver}_${maneuverCount}`;
         if (_comboExplorerWordsCache.has(cacheKey)) {
             words = _comboExplorerWordsCache.get(cacheKey);
         } else {
@@ -1866,7 +1920,8 @@ async function loadComboExplorerWords(preserveWord = null) {
                         mp: mpVal,
                         direction: direction,
                         difference: difference,
-                        maneuver: maneuver
+                        maneuver: maneuver,
+                        maneuver_count: maneuverCount
                     })
                 });
                 const data = await resp.json();
@@ -1970,6 +2025,8 @@ window.selectComboExplorerWord = async function(word) {
     const difference = diffSelect ? diffSelect.value : 'all';
     const maneuverSelect = document.getElementById('combo-explorer-maneuver');
     const maneuver = maneuverSelect ? maneuverSelect.value : 'all';
+    const maneuverCountSelect = document.getElementById('combo-explorer-maneuver-count');
+    const maneuverCount = (maneuver !== 'all' && maneuver !== 'already_present' && maneuverCountSelect) ? maneuverCountSelect.value : 'all';
     const safeWord = String(word).trim().toUpperCase();
 
     const diffLabel = (difference !== 'all') ? ` (DIFF ${difference})` : '';
@@ -1979,7 +2036,7 @@ window.selectComboExplorerWord = async function(word) {
     if (respCount) respCount.textContent = '...';
     if (respList) respList.innerHTML = '<div style="padding: 20px; text-align: center; color: #64748b; font-size: 0.85rem;">Loading matches...</div>';
 
-    const cacheKey = `${dictionary}_${word}_${mpVal}_${direction}_${difference}_${maneuver}`;
+    const cacheKey = `${dictionary}_${word}_${mpVal}_${direction}_${difference}_${maneuver}_${maneuverCount}`;
     let matches = [];
 
     if (_comboExplorerMatchesCache.has(cacheKey)) {
@@ -1996,7 +2053,8 @@ window.selectComboExplorerWord = async function(word) {
                     word: word,
                     direction: direction,
                     difference: difference,
-                    maneuver: maneuver
+                    maneuver: maneuver,
+                    maneuver_count: maneuverCount
                 })
             });
             const data = await resp.json();
