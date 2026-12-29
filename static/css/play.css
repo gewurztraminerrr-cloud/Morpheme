@@ -31953,6 +31953,10 @@ body[class*="theme-light-"] #tally-examples-dict,
 }
 
 .combo-explorer-match-explanation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
     margin-top: 8px;
     padding: 8px 12px;
     border-radius: 8px;
@@ -31961,6 +31965,12 @@ body[class*="theme-light-"] #tally-examples-dict,
     color: var(--text-primary);
     font-size: 0.84rem;
     line-height: 1.35;
+}
+
+.combo-explorer-define-link {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-weight: 700;
 }
 
 [class*="theme-white"] .combo-explorer-match-explanation,
@@ -32034,6 +32044,10 @@ body.is-mobile #combo-explorer-explore-btn {
 }
 
 .combo-explorer-match-explanation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
     margin-top: 8px;
     padding: 8px 12px;
     border-radius: 8px;
@@ -32042,6 +32056,12 @@ body.is-mobile #combo-explorer-explore-btn {
     color: var(--text-primary);
     font-size: 0.84rem;
     line-height: 1.35;
+}
+
+.combo-explorer-define-link {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-weight: 700;
 }
 
 [class*="theme-white"] .combo-explorer-match-explanation,
@@ -32085,6 +32105,10 @@ body.is-mobile #combo-explorer-explore-btn {
 }
 
 .combo-explorer-match-explanation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
     margin-top: 8px;
     padding: 8px 12px;
     border-radius: 8px;
@@ -32093,6 +32117,12 @@ body.is-mobile #combo-explorer-explore-btn {
     color: var(--text-primary);
     font-size: 0.84rem;
     line-height: 1.35;
+}
+
+.combo-explorer-define-link {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-weight: 700;
 }
 
 [class*="theme-white"] .combo-explorer-match-explanation,

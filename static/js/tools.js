@@ -2168,7 +2168,7 @@ window.selectComboExplorerOutputWord = async function(matchWord, event) {
     const maneuver = maneuverSelect ? maneuverSelect.value : 'all';
     const maneuverCount = (maneuver !== 'all' && maneuver !== 'already_present' && maneuverCountSelect) ? maneuverCountSelect.value : 'all';
 
-    expEl.style.display = 'block';
+    expEl.style.display = 'flex';
     expEl.innerHTML = `<span style="opacity:0.7;">Analyzing ${_comboExplorerSelectedWord} → ${matchWord}...</span>`;
 
     try {
@@ -2186,9 +2186,9 @@ window.selectComboExplorerOutputWord = async function(matchWord, event) {
         });
         const data = await resp.json();
         const reason = data.explanation || '';
-        expEl.innerHTML = `<strong>${_comboExplorerSelectedWord} → <span class="clickable-word-link" onclick="window.lookupWord('${matchWord}', event)" title="Click to view definition">${matchWord}</span>:</strong> ${reason}`;
+        expEl.innerHTML = `<span><strong>${_comboExplorerSelectedWord} → ${matchWord}:</strong> ${reason}</span><a href="#" class="clickable-word-link combo-explorer-define-link" onclick="window.lookupWord('${matchWord}', event); return false;" title="View definition of ${matchWord}">Definition</a>`;
     } catch (e) {
-        expEl.innerHTML = `<strong>${_comboExplorerSelectedWord} → ${matchWord}:</strong> Matches selected MP Explorer parameters.`;
+        expEl.innerHTML = `<span><strong>${_comboExplorerSelectedWord} → ${matchWord}:</strong> Matches selected MP Explorer parameters.</span><a href="#" class="clickable-word-link combo-explorer-define-link" onclick="window.lookupWord('${matchWord}', event); return false;" title="View definition of ${matchWord}">Definition</a>`;
     }
 };
 
