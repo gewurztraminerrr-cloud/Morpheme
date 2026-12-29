@@ -2109,7 +2109,7 @@ async function loadRatingConfigs() {
         if (statPlayingNowEl) {
             const pNow = totals.total_playing_now ?? 0;
             const pEst = totals.total_playing_established ?? 0;
-            statPlayingNowEl.textContent = pNow > 0 ? `${pNow} (${pEst} est.)` : '0';
+            statPlayingNowEl.textContent = `${pNow} (${pEst} est.)`;
         }
         if (statPlayedTodayEl) statPlayedTodayEl.textContent = totals.total_played_today ?? '0';
 
@@ -2179,7 +2179,7 @@ async function loadRatingConfigs() {
                             <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0; font-size: 0.72rem;">
                                 <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 10px; font-weight: 600; background: ${playingNow > 0 ? 'rgba(34, 197, 94, 0.18)' : 'rgba(255, 255, 255, 0.05)'}; color: ${playingNow > 0 ? '#22c55e' : 'var(--text-secondary)'}; border: 1px solid ${playingNow > 0 ? 'rgba(34, 197, 94, 0.4)' : 'rgba(255, 255, 255, 0.1)'};" title="${playingNow} user${playingNow === 1 ? '' : 's'} playing currently in these parameters (${playingEst} established)">
                                     <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: ${playingNow > 0 ? '#22c55e' : 'var(--text-40)'}; ${playingNow > 0 ? 'box-shadow: 0 0 6px rgba(34, 197, 94, 0.6);' : ''}"></span>
-                                    ${playingNow} playing${playingNow > 0 ? ` (${playingEst} est.)` : ''}
+                                    ${playingNow} playing (${playingEst} est.)
                                 </span>
                                 <span style="display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 10px; font-weight: 600; background: ${playedToday > 0 ? 'rgba(56, 189, 248, 0.18)' : 'rgba(255, 255, 255, 0.05)'}; color: ${playedToday > 0 ? '#38bdf8' : 'var(--text-secondary)'}; border: 1px solid ${playedToday > 0 ? 'rgba(56, 189, 248, 0.4)' : 'rgba(255, 255, 255, 0.1)'};" title="${playedToday} user${playedToday === 1 ? '' : 's'} have played in these parameters total today">
                                     📅 ${playedToday} today
