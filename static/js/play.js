@@ -2649,10 +2649,10 @@ async function _doUpdateGameState(incomingState = null) {
                     if (!chatInput.hasAttribute('data-original-placeholder') || (chatInput.placeholder && !chatInput.placeholder.startsWith('Chat disabled'))) {
                         chatInput.setAttribute('data-original-placeholder', (chatInput.placeholder && !chatInput.placeholder.startsWith('Chat disabled')) ? chatInput.placeholder : 'Say something...');
                     }
-                    const defaultPlaceholder = chatInput.getAttribute('data-original-placeholder') || 'Say something...';
+                    const defaultPlaceholder = chatInput.getAttribute('data-original-placeholder') || 'Say Something...';
 
                     chatInput.disabled = true;
-                    chatInput.placeholder = "Chat disabled for 2 seconds...";
+                    chatInput.placeholder = "Chat Disabled For 2 Seconds...";
                     if (chatInput.value && chatInput.value.startsWith('Chat disabled')) {
                         chatInput.value = '';
                     }
@@ -2676,7 +2676,7 @@ async function _doUpdateGameState(incomingState = null) {
             if (wordInput) {
                 wordInput.value = '';
                 wordInput.disabled = true;
-                wordInput.placeholder = "Waiting for next round...";
+                wordInput.placeholder = "Waiting For Next Round...";
                 wordInput.blur();
             }
 
@@ -3500,7 +3500,7 @@ async function _doUpdateGameState(incomingState = null) {
                 const chatInput = document.getElementById('chat-input');
                 if (chatInput) {
                     chatInput.disabled = false;
-                    const defaultPlaceholder = chatInput.getAttribute('data-original-placeholder') || 'Say something...';
+                    const defaultPlaceholder = chatInput.getAttribute('data-original-placeholder') || 'Say Something...';
                     chatInput.placeholder = defaultPlaceholder;
                     if (chatInput.value && chatInput.value.startsWith('Chat disabled')) {
                         chatInput.value = '';
@@ -6385,7 +6385,7 @@ function initPlayDOMElements() {
         }
         if (chatInput.placeholder && chatInput.placeholder.startsWith('Chat disabled')) {
             chatInput.disabled = false;
-            chatInput.placeholder = chatInput.getAttribute('data-original-placeholder') || 'Say something...';
+            chatInput.placeholder = chatInput.getAttribute('data-original-placeholder') || 'Say Something...';
         }
         if (chatInput.value && chatInput.value.startsWith('Chat disabled')) {
             chatInput.value = '';
@@ -9115,7 +9115,7 @@ function updateLocalTimer() {
             if (wordInput) {
                 wordInput.value = '';
                 wordInput.disabled = true;
-                wordInput.placeholder = "Waiting for next round...";
+                wordInput.placeholder = "Waiting For Next Round...";
                 wordInput.blur();
             }
             // Reset mouse selection state if it was active

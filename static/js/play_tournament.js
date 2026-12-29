@@ -196,7 +196,7 @@ function flashMessage(msg, type = 'error') {
     input.placeholder = msg;
     input.style.borderColor = type === 'error' ? 'red' : 'lime';
     setTimeout(() => {
-        input.placeholder = "TYPE OR DRAG";
+        input.placeholder = "Type Or Drag...";
         input.style.borderColor = 'rgba(255,255,255,0.2)';
     }, 1500);
 }

@@ -2514,7 +2514,7 @@ window.showPage = showPage;
         if (chatInput && !window.chatFocusTimeout) {
             if (chatInput.placeholder && chatInput.placeholder.startsWith('Chat disabled')) {
                 chatInput.disabled = false;
-                chatInput.placeholder = chatInput.getAttribute('data-original-placeholder') || 'Say something...';
+                chatInput.placeholder = chatInput.getAttribute('data-original-placeholder') || 'Say Something...';
             }
             if (chatInput.value && chatInput.value.startsWith('Chat disabled')) {
                 chatInput.value = '';

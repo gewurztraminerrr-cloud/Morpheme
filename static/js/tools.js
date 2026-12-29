@@ -3057,7 +3057,7 @@ function setupProfileTool() {
             if (name && name.startsWith('Guest_')) {
                 if (input) {
                     input.value = '';
-                    input.placeholder = "Log in to view profiles...";
+                    input.placeholder = "Log In To View Profiles...";
                 }
                 document.getElementById('profile-display-container').classList.add('hidden');
                 return;
@@ -3068,7 +3068,7 @@ function setupProfileTool() {
 
                 if (force || !currentDisplay || currentDisplay === 'Player' || currentDisplay !== name) {
                     input.value = name;
-                    input.placeholder = "Enter username...";
+                    input.placeholder = "Enter Username...";
                     performProfileSearch(name);
                 }
             }
@@ -5557,7 +5557,7 @@ function renderRatingsGrid(configRatings, user = null) {
         });
         candidates.sort((a, b) => b.timeSpent - a.timeSpent);
         const top8 = candidates.slice(0, 8);
-        mostPlayedSelect.innerHTML = '<option value="">Select a configuration...</option>';
+        mostPlayedSelect.innerHTML = '<option value="">Select A Configuration...</option>';
         if (top8.length === 0) {
             const emptyOpt = document.createElement('option');
             emptyOpt.value = '';
@@ -11408,7 +11408,7 @@ async function startNewUnscramble(keepFound = false) {
             if (display) display.innerText = "Error";
             if (info) info.innerText = '';
             if (input) {
-                input.placeholder = "Select another length";
+                input.placeholder = "Select Another Length...";
                 input.disabled = true;
             }
             return;
@@ -11434,7 +11434,7 @@ async function startNewUnscramble(keepFound = false) {
         renderUnscrambleFound();
 
         if (input) {
-            input.placeholder = "Type here...";
+            input.placeholder = "Type Here...";
             input.disabled = false;
             input.focus();
         }
