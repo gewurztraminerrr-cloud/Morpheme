@@ -584,35 +584,29 @@
         let isUnfeasible = false;
 
         if (dims === '6x8' || dims === '3x3x3') {
-            if (minLen >= 8 && ['300-400', '400-500', '500+'].includes(range)) {
+            if (minLen >= 8 && ['400-500', '500+'].includes(range)) {
                 isUnfeasible = true;
-            } else if (minLen >= 7 && ['400-500', '500+'].includes(range)) {
-                isUnfeasible = true;
-            } else if (minLen >= 6 && !isAw && range === '500+') {
+            } else if (minLen >= 7 && range === '500+' && !isAw) {
                 isUnfeasible = true;
             }
         } else if (dims === '5x7') {
-            if (minLen >= 7 && ['200-300', '300-400', '400-500', '500+'].includes(range)) {
+            if (minLen >= 7 && ['400-500', '500+'].includes(range)) {
                 isUnfeasible = true;
-            } else if (minLen >= 6 && ['300-400', '400-500', '500+'].includes(range)) {
-                isUnfeasible = true;
-            } else if (minLen >= 5 && range === '500+') {
+            } else if (minLen >= 6 && range === '500+' && !isAw) {
                 isUnfeasible = true;
             }
         } else if (dims === '4x6') {
-            if (minLen >= 6 && ['200-300', '300-400', '400-500', '500+'].includes(range)) {
+            if (minLen >= 6 && ['400-500', '500+'].includes(range)) {
                 isUnfeasible = true;
-            } else if (minLen >= 5 && ['300-400', '400-500', '500+'].includes(range)) {
-                isUnfeasible = true;
-            } else if (minLen >= 4 && range === '500+') {
+            } else if (minLen >= 4 && range === '500+' && !isAw) {
                 isUnfeasible = true;
             }
         } else if (dims === '4x4') {
-            if (minLen >= 5 && ['200-300', '300-400', '400-500', '500+'].includes(range)) {
+            if (minLen >= 5 && ['400-500', '500+'].includes(range)) {
                 isUnfeasible = true;
-            } else if (minLen >= 4 && ['300-400', '400-500', '500+'].includes(range)) {
+            } else if (minLen >= 4 && ['400-500', '500+'].includes(range) && !isAw) {
                 isUnfeasible = true;
-            } else if (range === '500+') {
+            } else if (range === '500+' && !isAw) {
                 isUnfeasible = true;
             }
         }
