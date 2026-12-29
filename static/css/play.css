@@ -31974,6 +31974,24 @@ body[class*="theme-light-"] #tally-examples-dict,
     font-weight: 700;
 }
 
+@media (max-width: 900px), (pointer: coarse) {
+    .combo-explorer-match-explanation {
+        font-size: 0.72rem !important;
+        line-height: 1.25 !important;
+        padding: 6px 9px !important;
+        gap: 8px !important;
+        margin-top: 6px !important;
+    }
+}
+
+body.is-mobile .combo-explorer-match-explanation {
+    font-size: 0.72rem !important;
+    line-height: 1.25 !important;
+    padding: 6px 9px !important;
+    gap: 8px !important;
+    margin-top: 6px !important;
+}
+
 [class*="theme-white"] .combo-explorer-match-explanation,
 [class*="theme-light-"] .combo-explorer-match-explanation {
     background: #f8fafc !important;
@@ -32066,6 +32084,24 @@ body.is-mobile #combo-explorer-explore-btn {
     font-weight: 700;
 }
 
+@media (max-width: 900px), (pointer: coarse) {
+    .combo-explorer-match-explanation {
+        font-size: 0.72rem !important;
+        line-height: 1.25 !important;
+        padding: 6px 9px !important;
+        gap: 8px !important;
+        margin-top: 6px !important;
+    }
+}
+
+body.is-mobile .combo-explorer-match-explanation {
+    font-size: 0.72rem !important;
+    line-height: 1.25 !important;
+    padding: 6px 9px !important;
+    gap: 8px !important;
+    margin-top: 6px !important;
+}
+
 [class*="theme-white"] .combo-explorer-match-explanation,
 [class*="theme-light-"] .combo-explorer-match-explanation {
     background: #f8fafc !important;
@@ -32126,6 +32162,24 @@ body.is-mobile #combo-explorer-explore-btn {
     flex-shrink: 0;
     white-space: nowrap;
     font-weight: 700;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+    .combo-explorer-match-explanation {
+        font-size: 0.72rem !important;
+        line-height: 1.25 !important;
+        padding: 6px 9px !important;
+        gap: 8px !important;
+        margin-top: 6px !important;
+    }
+}
+
+body.is-mobile .combo-explorer-match-explanation {
+    font-size: 0.72rem !important;
+    line-height: 1.25 !important;
+    padding: 6px 9px !important;
+    gap: 8px !important;
+    margin-top: 6px !important;
 }
 
 [class*="theme-white"] .combo-explorer-match-explanation,
