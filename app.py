@@ -14586,7 +14586,33 @@ def _explain_directed_pair(source, target, exact_mp=None, maneuver='all', maneuv
         if adj_swaps > 0:
             parts.append(f"{adj_swaps} adjacent switch{'es' if adj_swaps != 1 else ''} ({', '.join(adj_pairs)})")
         if non_adj_rel > 0:
-            parts.append(f"{non_adj_rel} relocation{'s' if non_adj_rel != 1 else ''}")
+            s_seq = [s for s, _ in pairs]
+            n_seq = len(s_seq)
+            dp = [1] * n_seq
+            prev = [-1] * n_seq
+            for idx_i in range(n_seq):
+                for idx_j in range(idx_i):
+                    if s_seq[idx_j] < s_seq[idx_i] and dp[idx_j] + 1 > dp[idx_i]:
+                        dp[idx_i] = dp[idx_j] + 1
+                        prev[idx_i] = idx_j
+            lis_idx = set()
+            if n_seq > 0:
+                cur = max(range(n_seq), key=lambda k: dp[k])
+                while cur != -1:
+                    lis_idx.add(s_seq[cur])
+                    cur = prev[cur]
+            adj_s_set = set()
+            for k in range(len(pairs) - 1):
+                s_a, t_a = pairs[k]
+                s_b, t_b = pairs[k + 1]
+                if t_b == t_a + 1 and s_a == s_b + 1:
+                    adj_s_set.add(s_a)
+                    adj_s_set.add(s_b)
+            rel_letters = [source[s] for s in s_seq if s not in lis_idx and s not in adj_s_set]
+            if rel_letters:
+                parts.append(f"{non_adj_rel} relocation{'s' if non_adj_rel != 1 else ''} ({', '.join(rel_letters)})")
+            else:
+                parts.append(f"{non_adj_rel} relocation{'s' if non_adj_rel != 1 else ''}")
         if rep_pairs and maneuver == 'switch_replace':
             parts.append(f"{len(rep_pairs)} letter switch{'es' if len(rep_pairs) != 1 else ''} ({', '.join(rep_pairs)})")
 
