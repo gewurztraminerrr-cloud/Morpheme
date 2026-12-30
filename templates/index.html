@@ -260,10 +260,10 @@
     <link rel="preload" href="/music/lobby.mp3" as="fetch" crossorigin>
     <link rel="preload" href="/css/style.css?v=1795770116" as="style">
     <link rel="preload" href="/css/lobby.css?v=1795770033" as="style">
-    <link rel="preload" href="/css/play.css?v=1795770136" as="style">
+    <link rel="preload" href="/css/play.css?v=1795770137" as="style">
     <link rel="stylesheet" href="/css/style.css?v=1795770116" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1795770033" onerror="_handleStyleRetry(this)">
-    <link rel="stylesheet" href="/css/play.css?v=1795770136" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/play.css?v=1795770137" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795770031" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/forum.css?v=1795770050" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/donate.css?v=1791060000" onerror="_handleStyleRetry(this)">
@@ -4058,7 +4058,10 @@
                     <div id="game-color-bar" class="global-rating-bar" style="display: none;"></div>
 
                     <div class="players-panel">
-                        <h3 id="players-heading" style="text-align: center; margin: 0 0 10px 0;">Players</h3>
+                        <div class="players-header-row">
+                            <h3 id="players-heading" style="margin: 0;">Players</h3>
+                            <button id="stand-up-btn" type="button" class="stand-up-btn hidden" title="Switch to Spectating mode">Stand Up</button>
+                        </div>
                         <div class="player-actions-row">
                             <button id="find-me-btn" class="find-me-btn" style="display:none;">Find Me</button>
                             <button id="find-friends-btn" class="find-me-btn" style="display:none;">View Friends</button>
@@ -11448,7 +11451,7 @@ Achievements Tables (Top to Bottom):
     <script src="/js/forum.js?v=1795770046"></script>
     <script src="/js/app.js?v=1796250008"></script>
     <script src="/js/lobby.js?v=1796250005"></script>
-    <script src="/js/play.js?v=1796250019"></script>
+    <script src="/js/play.js?v=1796250020"></script>
     <script src="/js/tournaments.js?v=1795770012"></script>
     <script src="/js/leaderboard.js?v=1793464011"></script>
     <script src="/js/mobile_scroller.js?v=1794073000"></script>

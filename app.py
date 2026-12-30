@@ -8362,6 +8362,42 @@ def leave_room(room_id):
     
     return jsonify({'success': True})
 
+@app.route('/api/room/<room_id>/stand-up', methods=['POST'])
+def stand_up_room(room_id):
+    if 'user_id' not in session:
+        return jsonify({'success': False, 'error': 'Not logged in'}), 401
+
+    user_id = session['user_id']
+    room = room_manager.get_room(room_id)
+    if not room:
+        return jsonify({'success': False, 'error': 'Room not found'}), 404
+
+    base_gt = str(getattr(room, 'game_type', '') or '').replace('solo_', '').lower()
+    if base_gt not in ('fcfs', 'split', 'split_points', '3d') or getattr(room, 'is_solo', False) or getattr(room, 'time_limit', 0) >= 7200:
+        return jsonify({'success': False, 'error': 'Stand Up is only available in FCFS, Split Points, and Cube rooms.'}), 400
+
+    # If already spectating, return current state cleanly
+    if room.get_spectator(user_id):
+        return jsonify({'success': True, 'role': 'spectator', 'state': room.get_state(user_id)})
+
+    # Require at least one other human player to remain in the room
+    other_humans = [p for p in room.players if not getattr(p, 'is_ai', False) and str(p.user_id) != str(user_id)]
+    if not other_humans:
+        return jsonify({'success': False, 'error': 'Cannot stand up when you are the only player in the room.'}), 400
+
+    player = room.get_player(user_id)
+    rating = getattr(player, 'rating', 1200) if player else 1200
+    if player:
+        apply_leave_penalty(user_id, room)
+        room.remove_player(user_id, force=True)
+
+    added = room.add_spectator(user_id, session.get('username', 'Player'), rating)
+    if not added and not room.get_spectator(user_id):
+        return jsonify({'success': False, 'error': 'Unable to enter spectator mode.'}), 400
+
+    room_manager.update_presence(user_id)
+    return jsonify({'success': True, 'role': 'spectator', 'state': room.get_state(user_id)})
+
 @app.route('/api/room/<room_id>/instant-board', methods=['POST'])
 def force_instant_board_route(room_id):
     if 'user_id' in session:

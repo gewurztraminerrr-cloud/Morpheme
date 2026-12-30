@@ -2980,6 +2980,20 @@ async function _doUpdateGameState(incomingState = null) {
             window.isSpectatorMode = !amIPlayer;
         }
 
+        const standUpBtn = document.getElementById('stand-up-btn');
+        if (standUpBtn) {
+            const baseGt = String(state.game_type || '').replace('solo_', '').toLowerCase();
+            const isStandUpMode = (baseGt === 'fcfs' || baseGt === 'split' || baseGt === 'split_points' || baseGt === '3d') && !state.is_solo && !(state.time_limit >= 7200);
+            const otherHumans = (state.players && Array.isArray(state.players))
+                ? state.players.filter(p => !p.is_ai && p.username && (!currentUsername || p.username.toLowerCase() !== currentUsername.toLowerCase()))
+                : [];
+            if (amIPlayer && isStandUpMode && otherHumans.length > 0) {
+                standUpBtn.classList.remove('hidden');
+            } else {
+                standUpBtn.classList.add('hidden');
+            }
+        }
+
         if (!amIPlayer) {
             // I am a spectator
             if (wordInputSection) wordInputSection.style.display = 'none';
@@ -17506,4 +17520,39 @@ window.closeNotepadPopup = function() {
         window.hideWordDefinitionPopup();
     }
 };
+
+document.addEventListener('DOMContentLoaded', () => {
+    const standUpBtn = document.getElementById('stand-up-btn');
+    if (standUpBtn) {
+        standUpBtn.addEventListener('click', async () => {
+            const roomId = (typeof getCurrentRoomId === 'function' ? getCurrentRoomId() : window.currentRoomId) || (window.lastGameState && window.lastGameState.room_id);
+            if (!roomId || standUpBtn.disabled) return;
+            standUpBtn.disabled = true;
+            try {
+                const resp = await fetch(`/api/room/${roomId}/stand-up`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await resp.json();
+                if (data && data.success) {
+                    window.isSpectatorMode = true;
+                    if (typeof clearWordInputAndSelection === 'function') {
+                        clearWordInputAndSelection();
+                    }
+                    standUpBtn.classList.add('hidden');
+                    if (data.state && typeof updateGameState === 'function') {
+                        updateGameState(data.state);
+                    }
+                } else {
+                    alert((data && data.error) || 'Unable to stand up right now.');
+                }
+            } catch (err) {
+                console.error('[play.js] Stand Up error:', err);
+                alert('Network error while switching to Spectator mode.');
+            } finally {
+                standUpBtn.disabled = false;
+            }
+        });
+    }
+});
 
