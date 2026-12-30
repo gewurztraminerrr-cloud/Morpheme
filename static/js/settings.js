@@ -291,10 +291,6 @@ function debounce(func, wait) {
                 document.documentElement.style.setProperty('--cube-face-size', `${size}px`);
                 document.documentElement.style.setProperty('--cube-half-size', `${size / 2}px`);
                 document.documentElement.style.setProperty('--cube-container-size', `${size * 1.45}px`);
-                const mobileFace = Math.round(size * 0.75);
-                document.documentElement.style.setProperty('--cube-mobile-face-size', `${mobileFace}px`);
-                document.documentElement.style.setProperty('--cube-mobile-half-size', `${mobileFace / 2}px`);
-                document.documentElement.style.setProperty('--cube-mobile-container-size', `${Math.round(mobileFace * 1.43)}px`);
                 
                 const slider = document.getElementById('setting-cube-size');
                 if (slider) slider.value = size;
@@ -900,10 +896,6 @@ function debounce(func, wait) {
             document.documentElement.style.setProperty('--cube-face-size', `${val}px`);
             document.documentElement.style.setProperty('--cube-half-size', `${val / 2}px`);
             document.documentElement.style.setProperty('--cube-container-size', `${val * 1.45}px`);
-            const mobileFace = Math.round(val * 0.75);
-            document.documentElement.style.setProperty('--cube-mobile-face-size', `${mobileFace}px`);
-            document.documentElement.style.setProperty('--cube-mobile-half-size', `${mobileFace / 2}px`);
-            document.documentElement.style.setProperty('--cube-mobile-container-size', `${Math.round(mobileFace * 1.43)}px`);
             const label = document.getElementById('setting-cube-size-val');
             if (label) label.textContent = `${val}px`;
             if (!window.userSettings) window.userSettings = getDefaultSettings();
@@ -1703,11 +1695,12 @@ function debounce(func, wait) {
         }
     }
 
-    // Mobile settings visibility (3D Cube Scale is now adjustable on mobile devices too)
+    // Check mobile settings visibility (hide 3D Cube Scale on mobile devices)
     function applyMobileSettingsVisibility() {
+        const isMobile = (window.innerWidth <= 900) || /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
         const cubeScalePanel = document.getElementById('setting-panel-cube-scale');
         if (cubeScalePanel) {
-            cubeScalePanel.style.display = '';
+            cubeScalePanel.style.display = isMobile ? 'none' : '';
         }
     }
     window.addEventListener('resize', applyMobileSettingsVisibility);

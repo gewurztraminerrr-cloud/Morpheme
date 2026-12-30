@@ -258,12 +258,12 @@
         }
     </script>
     <link rel="preload" href="/music/lobby.mp3" as="fetch" crossorigin>
-    <link rel="preload" href="/css/style.css?v=1795770117" as="style">
+    <link rel="preload" href="/css/style.css?v=1795770116" as="style">
     <link rel="preload" href="/css/lobby.css?v=1795770033" as="style">
-    <link rel="preload" href="/css/play.css?v=1795770143" as="style">
-    <link rel="stylesheet" href="/css/style.css?v=1795770117" onerror="_handleStyleRetry(this)">
+    <link rel="preload" href="/css/play.css?v=1795770136" as="style">
+    <link rel="stylesheet" href="/css/style.css?v=1795770116" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/lobby.css?v=1795770033" onerror="_handleStyleRetry(this)">
-    <link rel="stylesheet" href="/css/play.css?v=1795770143" onerror="_handleStyleRetry(this)">
+    <link rel="stylesheet" href="/css/play.css?v=1795770136" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/howtoplay.css?v=1795770031" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/forum.css?v=1795770050" onerror="_handleStyleRetry(this)">
     <link rel="stylesheet" href="/css/donate.css?v=1791060000" onerror="_handleStyleRetry(this)">
@@ -4103,12 +4103,6 @@
                     </div>
                     <div class="word-input-section">
                         <button id="submit-word-btn" class="submit-word-btn timer-btn" type="button" onclick="if(window.submitSubanagramsInput)window.submitSubanagramsInput(event);" ontouchend="if(window.submitSubanagramsInput)window.submitSubanagramsInput(event);">Enter</button>
-                        <div id="cube-arrow-pad" class="cube-arrow-pad" aria-label="Rotate Cube">
-                            <button type="button" class="cube-arrow-btn cube-arrow-up" aria-label="Rotate Up" onclick="if(window.rotateGameCube)window.rotateGameCube('up', event);" ontouchend="if(window.rotateGameCube)window.rotateGameCube('up', event);">▲</button>
-                            <button type="button" class="cube-arrow-btn cube-arrow-left" aria-label="Rotate Left" onclick="if(window.rotateGameCube)window.rotateGameCube('left', event);" ontouchend="if(window.rotateGameCube)window.rotateGameCube('left', event);">◀</button>
-                            <button type="button" class="cube-arrow-btn cube-arrow-down" aria-label="Rotate Down" onclick="if(window.rotateGameCube)window.rotateGameCube('down', event);" ontouchend="if(window.rotateGameCube)window.rotateGameCube('down', event);">▼</button>
-                            <button type="button" class="cube-arrow-btn cube-arrow-right" aria-label="Rotate Right" onclick="if(window.rotateGameCube)window.rotateGameCube('right', event);" ontouchend="if(window.rotateGameCube)window.rotateGameCube('right', event);">▶</button>
-                        </div>
                         <div class="word-input-row" id="word-input-row">
                             <input type="search" id="word-input" name="boggle-word" placeholder="Enter Word..." autocomplete="one-time-code" autocorrect="off" autocapitalize="characters" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="go">
                             <button id="shuffle-board-btn" class="shuffle-btn timer-btn" type="button" onclick="if(window.shuffleSubanagramsBoard)window.shuffleSubanagramsBoard(event);" ontouchend="if(window.shuffleSubanagramsBoard)window.shuffleSubanagramsBoard(event);">Shuffle</button>
@@ -7267,7 +7261,7 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                                 <div class="settings-subnav-title">Board Size</div>
                                 <div class="settings-subnav-desc">Configure tile sizes for 4x4, 4x6, 5x7, and 6x8 grids</div>
                             </button>
-                            <button class="settings-subnav-btn" type="button" onclick="window.showSettingSubTab('appearance', 'cube-scale')">
+                            <button class="settings-subnav-btn desktop-only-setting" type="button" onclick="window.showSettingSubTab('appearance', 'cube-scale')">
                                 <div class="settings-subnav-title">Cube Scale (3D)</div>
                                 <div class="settings-subnav-desc">Adjust the size of the 3D game board</div>
                             </button>
@@ -7458,7 +7452,7 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                         </div>
 
                         <!-- 3. Subpage: Cube Scale (3D) -->
-                        <div id="setting-subpage-cube-scale" class="setting-subpage" style="display: none;">
+                        <div id="setting-subpage-cube-scale" class="setting-subpage desktop-only-setting" style="display: none;">
                             <div class="setting-subpage-header">
                                 <button class="setting-subpage-back-btn" type="button" onclick="window.backToSettingSubMenu('appearance')">← Back</button>
                                 <h3 class="setting-subpage-title">Cube Scale (3D)</h3>
@@ -11450,11 +11444,11 @@ Achievements Tables (Top to Bottom):
         </div>
     </div>
     <!-- Core Scripts -->
-    <script src="/js/settings.js?v=1795700002"></script>
+    <script src="/js/settings.js?v=1795700001"></script>
     <script src="/js/forum.js?v=1795770046"></script>
-    <script src="/js/app.js?v=1796250009"></script>
+    <script src="/js/app.js?v=1796250007"></script>
     <script src="/js/lobby.js?v=1796250005"></script>
-    <script src="/js/play.js?v=1796250020"></script>
+    <script src="/js/play.js?v=1796250018"></script>
     <script src="/js/tournaments.js?v=1795770012"></script>
     <script src="/js/leaderboard.js?v=1793464011"></script>
     <script src="/js/mobile_scroller.js?v=1794073000"></script>

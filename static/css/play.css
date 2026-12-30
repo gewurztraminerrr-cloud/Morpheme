@@ -2178,13 +2178,8 @@ body.is-subanagrams .timer-display #transpose-board-btn {
     display: none;
 }
 
-.cube-arrow-pad {
-    display: none;
-}
-
 @media (max-width: 992px) {
-    body.is-subanagrams .subanagrams-status-slot,
-    body.is-cube-room .subanagrams-status-slot {
+    body.is-subanagrams .subanagrams-status-slot {
         position: relative !important;
         display: flex !important;
         align-items: center !important;
@@ -2193,17 +2188,14 @@ body.is-subanagrams .timer-display #transpose-board-btn {
         min-height: 28px !important;
         flex-shrink: 0 !important;
     }
-    body.is-subanagrams .subanagrams-status-slot #word-validation-status,
-    body.is-cube-room .subanagrams-status-slot #word-validation-status {
+    body.is-subanagrams .subanagrams-status-slot #word-validation-status {
         margin-bottom: 0 !important;
         width: 100% !important;
     }
-    body.is-subanagrams .subanagrams-status-slot:has(#subanagrams-tapped-word:not(:empty)) #word-validation-status,
-    body.is-cube-room .subanagrams-status-slot:has(#subanagrams-tapped-word:not(:empty)) #word-validation-status {
+    body.is-subanagrams .subanagrams-status-slot:has(#subanagrams-tapped-word:not(:empty)) #word-validation-status {
         opacity: 0 !important;
     }
-    body.is-subanagrams .subanagrams-tapped-word,
-    body.is-cube-room .subanagrams-tapped-word {
+    body.is-subanagrams .subanagrams-tapped-word {
         position: absolute !important;
         inset: 0 !important;
         z-index: 2 !important;
@@ -2222,121 +2214,6 @@ body.is-subanagrams .timer-display #transpose-board-btn {
         box-sizing: border-box !important;
         white-space: nowrap !important;
         overflow: hidden !important;
-    }
-    body.is-cube-room #cube-rotate-hint {
-        display: none !important;
-    }
-    body.is-cube-room #play-panel-board,
-    body.is-cube-room .board-panel {
-        --cube-face-size: var(--cube-mobile-face-size, 165px) !important;
-        --cube-half-size: var(--cube-mobile-half-size, 82.5px) !important;
-        --cube-container-size: var(--cube-mobile-container-size, 236px) !important;
-        --cube-cell-font-size: calc(var(--cube-mobile-face-size, 165px) * 0.16) !important;
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
-        padding: 8px 10px 0 10px !important;
-        gap: 6px !important;
-        overflow: hidden !important;
-    }
-    body.is-cube-room #game-board.is-3d-view {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        width: 100% !important;
-        margin: 0 auto !important;
-        padding: 0 !important;
-        flex: 0 0 auto !important;
-    }
-    body.is-cube-room .cube-container {
-        width: var(--cube-container-size) !important;
-        height: var(--cube-container-size) !important;
-        margin: 0 auto !important;
-        transform: none !important;
-        flex-shrink: 0 !important;
-    }
-    body.is-cube-room .cube-cell,
-    body.is-cube-room .cube-face .board-cell {
-        width: 100% !important;
-        height: 100% !important;
-        min-width: 0 !important;
-        min-height: 0 !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        aspect-ratio: auto !important;
-        line-height: 1 !important;
-        touch-action: manipulation !important;
-        cursor: pointer !important;
-    }
-    body.is-cube-room .word-input-section {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        width: 100% !important;
-        gap: 10px !important;
-        flex: 0 0 auto !important;
-        min-height: 0 !important;
-        margin-bottom: 6px !important;
-    }
-    body.is-cube-room .word-input-section #submit-word-btn,
-    body.is-cube-room.is-mobile .word-input-section #submit-word-btn {
-        flex: 1 1 auto !important;
-        width: auto !important;
-        max-width: none !important;
-        height: 76px !important;
-        min-height: 76px !important;
-        max-height: 76px !important;
-        line-height: normal !important;
-        padding: 0 14px !important;
-        font-size: 1.3rem !important;
-        font-weight: 800 !important;
-        letter-spacing: 1px !important;
-        box-sizing: border-box !important;
-        margin: 0 !important;
-        touch-action: manipulation !important;
-    }
-    body.is-cube-room .cube-arrow-pad,
-    body.is-cube-room.is-mobile .cube-arrow-pad {
-        display: grid !important;
-        grid-template-columns: repeat(3, 40px) !important;
-        grid-template-rows: repeat(2, 36px) !important;
-        gap: 4px !important;
-        align-content: center !important;
-        flex-shrink: 0 !important;
-    }
-    body.is-cube-room .cube-arrow-btn {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        padding: 0 !important;
-        border-radius: 8px !important;
-        border: 1.5px solid rgba(var(--text-primary-rgb), 0.25) !important;
-        background: rgba(var(--text-primary-rgb), 0.12) !important;
-        color: var(--text-primary) !important;
-        font-size: 1rem !important;
-        font-weight: 800 !important;
-        cursor: pointer !important;
-        touch-action: manipulation !important;
-        user-select: none !important;
-        -webkit-tap-highlight-color: transparent !important;
-    }
-    body.is-cube-room .cube-arrow-btn:active {
-        background: rgba(var(--text-primary-rgb), 0.28) !important;
-        transform: scale(0.95) !important;
-    }
-    body.is-cube-room .cube-arrow-up { grid-column: 2; grid-row: 1; }
-    body.is-cube-room .cube-arrow-left { grid-column: 1; grid-row: 2; }
-    body.is-cube-room .cube-arrow-down { grid-column: 2; grid-row: 2; }
-    body.is-cube-room .cube-arrow-right { grid-column: 3; grid-row: 2; }
-    body.is-cube-room .word-input-row,
-    body.is-cube-room.is-mobile .word-input-row,
-    body.is-cube-room .word-input-section #word-input,
-    body.is-cube-room.is-mobile .word-input-section #word-input,
-    body.is-cube-room .word-input-section #clear-word-btn,
-    body.is-cube-room.is-mobile .word-input-section #clear-word-btn {
-        display: none !important;
     }
     body.is-subanagrams .word-input-section {
         gap: 8px !important;
@@ -10579,11 +10456,7 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
    a child of a CSS 3D face can produce z-fighting / geometry distortion.
 ───────────────────────────────────────────────────────────────────────────── */
 .cube-face .board-cell.typing-highlight,
-.cube-cell.typing-highlight,
-.cube-face .board-cell.selected,
-.cube-face .board-cell.current,
-.cube-cell.selected,
-.cube-cell.current {
+.cube-cell.typing-highlight {
     background: var(--highlight-typing-color, #ffcc00) !important;
     color: var(--highlight-typing-text-color, #000) !important;
     filter: brightness(1.05);
@@ -10591,13 +10464,6 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
     transform: none !important;    /* no scale — keeps face geometry intact */
     z-index: 3;
     transition: background 0.1s ease;
-}
-
-.cube-face .board-cell.selected[data-letter],
-.cube-face .board-cell.current[data-letter],
-.cube-cell.selected[data-letter],
-.cube-cell.current[data-letter] {
-    color: var(--highlight-typing-text-color, #000) !important;
 }
 
 .cube-face .board-cell.review-highlight,
@@ -13198,11 +13064,11 @@ body.theme-white .m-scroller-thumb.dragging {
         gap: 6px !important;
     }
 
-    .board-panel .game-board:not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board):not(.split-notepads-container):not(.is-3d-view),
-    .board-panel.full-bleed-mobile .game-board:not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board):not(.split-notepads-container):not(.is-3d-view),
-    #game-board:not(.split-notepads-container):not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board):not(.is-3d-view),
-    .board-panel #game-board:not(.split-notepads-container):not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board):not(.is-3d-view),
-    .board-panel .game-board:not(.split-notepads-container):not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board):not(.is-3d-view) {
+    .board-panel .game-board:not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board):not(.split-notepads-container),
+    .board-panel.full-bleed-mobile .game-board:not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board):not(.split-notepads-container),
+    #game-board:not(.split-notepads-container):not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board),
+    .board-panel #game-board:not(.split-notepads-container):not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board),
+    .board-panel .game-board:not(.split-notepads-container):not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board) {
         width: max-content !important;
         max-width: 100vw !important;
         padding: 0 !important;
@@ -13275,8 +13141,8 @@ body.theme-white .m-scroller-thumb.dragging {
         margin: 0 !important;
     }
 
-    .board-panel .game-board:not(.is-subanagrams-board):not(.is-3d-view) .board-cell:not(.cube-cell),
-    .board-panel.full-bleed-mobile .game-board:not(.is-subanagrams-board):not(.is-3d-view) .board-cell:not(.cube-cell) {
+    .board-panel .game-board:not(.is-subanagrams-board) .board-cell,
+    .board-panel.full-bleed-mobile .game-board:not(.is-subanagrams-board) .board-cell {
         width: var(--cell-size, 50px) !important;
         height: var(--cell-size, 50px) !important;
         aspect-ratio: 1 / 1 !important;
@@ -19313,7 +19179,8 @@ body.theme-white .find-count-division-badge,
         }
     }
 
-    /* Hide desktop-only setting panels on mobile devices */
+    /* Hide 3D Cube Scale setting panel on mobile devices */
+    #setting-panel-cube-scale,
     .desktop-only-setting {
         display: none !important;
     }
@@ -19922,6 +19789,7 @@ body.theme-white .find-count-division-badge,
     }
 }
 
+body.is-mobile #setting-panel-cube-scale,
 body.is-mobile .desktop-only-setting {
     display: none !important;
 }
@@ -32989,156 +32857,4 @@ body.unscramble-keyboard-open .board-bottom-drawer.open:has(#board-tab-unscrambl
     background: rgba(34, 197, 94, 0.22) !important;
     color: #052e16 !important;
     border-left: 3px solid #16a34a !important;
-}
-
-/* ==========================================================================
-   MOBILE 3D CUBE ROOM OVERRIDES (FINAL AUTHORITY)
-   ========================================================================== */
-@media (max-width: 992px) {
-    body.is-cube-room #timer-controls-group,
-    body.is-cube-room #rotate-board-btn,
-    body.is-cube-room #transpose-board-btn,
-    body.is-cube-room .timer-display #rotate-board-btn,
-    body.is-cube-room .timer-display #transpose-board-btn,
-    body.is-cube-room #cube-rotate-hint,
-    body.is-cube-room .word-input-row,
-    body.is-cube-room .word-input-section #word-input,
-    body.is-cube-room .word-input-section #clear-word-btn {
-        display: none !important;
-    }
-
-    body.is-cube-room #play-panel-board,
-    body.is-cube-room .board-panel {
-        --cube-face-size: var(--cube-mobile-face-size, 165px) !important;
-        --cube-half-size: var(--cube-mobile-half-size, 82.5px) !important;
-        --cube-container-size: var(--cube-mobile-container-size, 236px) !important;
-        --cube-cell-font-size: calc(var(--cube-mobile-face-size, 165px) * 0.16) !important;
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        padding: 8px 10px 0 10px !important;
-        gap: 6px !important;
-        overflow: hidden !important;
-    }
-
-    body.is-cube-room .timer-display {
-        flex: 0 0 auto !important;
-        width: 100% !important;
-        margin-bottom: 2px !important;
-        z-index: 2 !important;
-    }
-
-    body.is-cube-room .board-panel #game-board.is-3d-view,
-    body.is-cube-room #game-board.is-3d-view {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        justify-content: center !important;
-        grid-template-columns: none !important;
-        grid-template-rows: none !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        height: auto !important;
-        flex: 1 1 auto !important;
-        min-height: 0 !important;
-        margin: 0 auto !important;
-        padding: 0 !important;
-    }
-
-    body.is-cube-room .board-panel #game-board.is-3d-view .cube-container,
-    body.is-cube-room .cube-container {
-        width: var(--cube-container-size) !important;
-        height: var(--cube-container-size) !important;
-        margin: 0 auto !important;
-        transform: none !important;
-        flex-shrink: 0 !important;
-    }
-
-    body.is-cube-room .board-panel #game-board.is-3d-view .cube-face,
-    body.is-cube-room .cube-face {
-        width: var(--cube-face-size) !important;
-        height: var(--cube-face-size) !important;
-        left: calc((100% - var(--cube-face-size)) / 2) !important;
-        top: calc((100% - var(--cube-face-size)) / 2) !important;
-        display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
-        gap: 5px !important;
-        padding: 7px !important;
-        box-sizing: border-box !important;
-    }
-
-    body.is-cube-room .board-panel #game-board.is-3d-view .cube-face .cube-cell.board-cell,
-    body.is-cube-room .cube-cell,
-    body.is-cube-room .cube-face .board-cell {
-        width: 100% !important;
-        height: 100% !important;
-        min-width: 0 !important;
-        min-height: 0 !important;
-        max-width: none !important;
-        max-height: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        aspect-ratio: auto !important;
-        font-size: var(--cube-cell-font-size, 26px) !important;
-        line-height: 1 !important;
-        touch-action: manipulation !important;
-        cursor: pointer !important;
-    }
-
-    body.is-cube-room .subanagrams-status-slot {
-        flex: 0 0 auto !important;
-        width: 100% !important;
-        min-height: 26px !important;
-        margin: 0 !important;
-    }
-
-    body.is-cube-room .word-input-section {
-        flex: 0 0 auto !important;
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        width: 100% !important;
-        gap: 10px !important;
-        margin: 0 0 4px 0 !important;
-    }
-
-    body.is-cube-room .word-input-section #submit-word-btn {
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        flex: 1 1 auto !important;
-        width: auto !important;
-        max-width: none !important;
-        height: 76px !important;
-        min-height: 76px !important;
-        max-height: 76px !important;
-        margin: 0 !important;
-        padding: 0 14px !important;
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-radius: 8px !important;
-        font-size: 1.3rem !important;
-        font-weight: 800 !important;
-        letter-spacing: 1px !important;
-        cursor: pointer !important;
-        touch-action: manipulation !important;
-    }
-
-    body.is-cube-room .word-input-section #submit-word-btn:disabled {
-        opacity: 0.5 !important;
-        cursor: not-allowed !important;
-    }
-
-    body.is-cube-room .cube-arrow-pad {
-        display: grid !important;
-        grid-template-columns: repeat(3, 40px) !important;
-        grid-template-rows: repeat(2, 36px) !important;
-        gap: 4px !important;
-        align-content: center !important;
-        flex-shrink: 0 !important;
-    }
 }
