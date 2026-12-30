@@ -2980,18 +2980,8 @@ async function _doUpdateGameState(incomingState = null) {
             window.isSpectatorMode = !amIPlayer;
         }
 
-        const standUpBtn = document.getElementById('stand-up-btn');
-        if (standUpBtn) {
-            const baseGt = String(state.game_type || '').replace('solo_', '').toLowerCase();
-            const isStandUpMode = (baseGt === 'fcfs' || baseGt === 'split' || baseGt === 'split_points' || baseGt === '3d') && !state.is_solo && !(state.time_limit >= 7200);
-            const otherHumans = (state.players && Array.isArray(state.players))
-                ? state.players.filter(p => !p.is_ai && p.username && (!currentUsername || p.username.toLowerCase() !== currentUsername.toLowerCase()))
-                : [];
-            if (amIPlayer && isStandUpMode && otherHumans.length > 0) {
-                standUpBtn.classList.remove('hidden');
-            } else {
-                standUpBtn.classList.add('hidden');
-            }
+        if (typeof updateStandUpButtonVisibility === 'function') {
+            updateStandUpButtonVisibility(state, currentUsername, amIPlayer);
         }
 
         if (!amIPlayer) {
@@ -5597,12 +5587,20 @@ function renderPlayers(players, currentUser = null, state = null) {
 
         if (isTournament) {
             if (headingEl) headingEl.style.setProperty('display', 'none', 'important');
+            const standUpBtn = document.getElementById('stand-up-btn');
+            if (standUpBtn) standUpBtn.classList.add('hidden');
             if (playerActionsRow) playerActionsRow.style.setProperty('display', 'none', 'important');
             if (findMeBtn) findMeBtn.style.setProperty('display', 'none', 'important');
             if (findFriendsBtn) findFriendsBtn.style.setProperty('display', 'none', 'important');
             if (showEveryoneBtn) showEveryoneBtn.style.setProperty('display', 'none', 'important');
         } else {
             if (headingEl) headingEl.style.removeProperty('display');
+            if (state && typeof updateStandUpButtonVisibility === 'function') {
+                const cu = currentUser || state.your_username || window.currentUser || localStorage.getItem('morpheme_username');
+                const cuLower = cu ? String(cu).toLowerCase().trim() : '';
+                const amIPlayerNow = Array.isArray(players) && cuLower ? players.some(p => p.username && p.username.toLowerCase().trim() === cuLower) : false;
+                updateStandUpButtonVisibility(state, cu, amIPlayerNow);
+            }
             let activePlayerCount = 0;
             if (state && (state.state === 'intermission' || state.intermission === true)) {
                 // Intermission: Count only players who actively participated (did not DNP)
@@ -17520,6 +17518,22 @@ window.closeNotepadPopup = function() {
         window.hideWordDefinitionPopup();
     }
 };
+
+function updateStandUpButtonVisibility(state, currentUsername, amIPlayer) {
+    const standUpBtn = document.getElementById('stand-up-btn');
+    if (!standUpBtn || !state) return;
+    const baseGt = String(state.game_type || '').replace('solo_', '').toLowerCase();
+    const isStandUpMode = (baseGt === 'fcfs' || baseGt === 'split' || baseGt === 'split_points' || baseGt === '3d') && !state.is_solo && !(state.time_limit >= 7200);
+    const cuLower = currentUsername ? String(currentUsername).toLowerCase().trim() : '';
+    const otherHumans = (state.players && Array.isArray(state.players))
+        ? state.players.filter(p => !p.is_ai && p.username && (!cuLower || p.username.toLowerCase().trim() !== cuLower))
+        : [];
+    if (amIPlayer && isStandUpMode && otherHumans.length > 0) {
+        standUpBtn.classList.remove('hidden');
+    } else {
+        standUpBtn.classList.add('hidden');
+    }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     const standUpBtn = document.getElementById('stand-up-btn');
