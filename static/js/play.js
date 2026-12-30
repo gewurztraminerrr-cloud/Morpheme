@@ -1450,10 +1450,10 @@ setInterval(() => {
     const roomId = typeof getCurrentRoomId === 'function' ? getCurrentRoomId() : window.currentRoomId;
     if (!roomId) return;
 
-    // EXEMPTION: No idle limit for 24h rooms
+    // EXEMPTION: No idle limit for 24h rooms or spectators
     const rStr = String(roomId || (window.lastGameState && window.lastGameState.room_id) || '');
     const is24h = rStr.includes('24h') || rStr.includes('86400') || (window.lastGameState && ((window.lastGameState.time_limit >= 7200) || window.lastGameState.game_type === '24h'));
-    if (is24h) return;
+    if (is24h || window.isSpectatorMode) return;
 
     const idleMs = Date.now() - lastGameInteractionTime;
     if (idleMs >= 10 * 60 * 1000) { // 10 minutes
@@ -1873,8 +1873,8 @@ function handleResumeWakeUp(source) {
         const rStr = String(activeRoomId || (window.lastGameState && window.lastGameState.room_id) || '');
         const is24h = rStr.includes('24h') || rStr.includes('86400') || (window.lastGameState && ((window.lastGameState.time_limit >= 7200) || window.lastGameState.game_type === '24h'));
 
-        // IDLE EVICTION ON RETURN: If idle for >= 10m while in a non-24h game room, eject immediately to lobby!
-        if (activeRoomId && !is24h && idleGap >= 10 * 60 * 1000) {
+        // IDLE EVICTION ON RETURN: If idle for >= 10m while in a non-24h game room (and not a spectator), eject immediately to lobby!
+        if (activeRoomId && !is24h && !window.isSpectatorMode && idleGap >= 10 * 60 * 1000) {
             console.warn('[play.js] Wake-up after ' + Math.round(idleGap / 1000) + 's (>= 10m). Ejecting to lobby for inactivity.');
             ejectToLobby("inactivity");
             return;

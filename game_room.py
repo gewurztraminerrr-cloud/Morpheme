@@ -934,30 +934,9 @@ class GameRoom:
             self.evicted_users[str(uid)] = 'inactivity'
             players_removed = True
 
-        # Check spectators
-        active_spectators = []
-        specs_removed = False
-        for p in self.spectators:
-            last_interacted = getattr(p, 'user_last_interacted', getattr(p, 'last_active', now))
-            human_idle_age = now - last_interacted
-            network_age = now - getattr(p, 'last_active', now)
-            age = max(human_idle_age, network_age)
-            # Spectators get a longer timeout (default 10-30 mins depending on call)
-            # PERSISTENCE: No idle limit for 24h rooms
-            if age < spec_timeout or is_daily:
-                active_spectators.append(p)
-            else:
-                log_msg = f"[GameRoom] Removing inactive spectator {p.username} (ID={p.user_id}) in room {self.room_id} (inactive for {age:.1f}s)\n"
-                print(log_msg.strip())
-                with open('inactivity_debug.log', 'a') as f:
-                    f.write(f"{datetime.datetime.now()} {log_msg}")
-                self.evicted_users[str(p.user_id)] = 'inactivity'
-                specs_removed = True
-                
-        if specs_removed:
-            self.spectators = active_spectators
-            
-        return players_removed or specs_removed
+        # Spectators can stay in the room indefinitely; they are only removed
+        # when they leave or when the last playing human leaves the room.
+        return players_removed
     
     def get_player(self, user_id):
         """Get player by ID or username"""

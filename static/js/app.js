@@ -4672,7 +4672,7 @@ function handleAppVisibilityChange() {
                 const is24h = roomStr.includes('24h') || roomStr.includes('86400') || (window.lastGameState && (window.lastGameState.time_limit >= 7200 || window.lastGameState.game_type === '24h'));
 
                 if (wasOnPlayPage && hasRoom) {
-                    if (!is24h) {
+                    if (!is24h && !window.isSpectatorMode) {
                         console.log('[app.js] User returned to non-24h room after >= 10m idle. Invoking ejectToLobby.');
                         if (typeof window.ejectToLobby === 'function') {
                             window.ejectToLobby("inactivity");
@@ -4680,11 +4680,11 @@ function handleAppVisibilityChange() {
                             window.navigateToPage("lobby");
                         }
                     } else {
-                        console.log('[app.js] User returned to 24h room after >= 10m idle. Exempting from inactivity ejection.');
+                        console.log('[app.js] User returned to 24h room or as spectator after >= 10m idle. Exempting from inactivity ejection.');
                     }
                 } else {
                     // Stale background session cleanup when not actively in a room
-                    if (!is24h) {
+                    if (!is24h && !window.isSpectatorMode) {
                         if (hasRoom && typeof window.leaveCurrentRoom === 'function') {
                             window.leaveCurrentRoom().catch(() => {});
                         }
