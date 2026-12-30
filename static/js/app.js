@@ -2407,6 +2407,29 @@ window.showPage = showPage;
         if (typeof updateTopMenuHeight === 'function') {
             updateTopMenuHeight();
         }
+        if (targetPage.id === 'page-lobby') {
+            const isMobSnap = (window.innerWidth <= 900) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            const _snapLobbyMain = () => {
+                if (!isMobSnap || window._lobbySnapCancelled || window._isUserTouching) return;
+                if (window._currentLobbyPanel && window._currentLobbyPanel !== 'main') return;
+                const lobbyGrid = document.querySelector('.lobby-grid');
+                const mainPanel = document.getElementById('mobile-panel-main');
+                if (lobbyGrid && mainPanel) {
+                    const soloPanel = document.getElementById('mobile-panel-solo') || lobbyGrid.firstElementChild;
+                    const targetLeft = (mainPanel.offsetLeft > 0) ? mainPanel.offsetLeft : (soloPanel ? (soloPanel.offsetWidth || lobbyGrid.clientWidth) : lobbyGrid.clientWidth);
+                    if (targetLeft > 0) lobbyGrid.scrollLeft = targetLeft;
+                }
+            };
+            _snapLobbyMain();
+            requestAnimationFrame(() => {
+                if (typeof updateTopMenuHeight === 'function') updateTopMenuHeight();
+                _snapLobbyMain();
+            });
+            setTimeout(() => {
+                if (typeof updateTopMenuHeight === 'function') updateTopMenuHeight();
+                _snapLobbyMain();
+            }, 150);
+        }
         const layout = targetPage.querySelector('.tools-split-layout');
         if (layout && !window._navigatingViaDefPopup) {
             layout.scrollLeft = 0;
