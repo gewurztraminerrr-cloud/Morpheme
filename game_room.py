@@ -11348,10 +11348,11 @@ class RoomManager:
                     best_word_text = best_w_entry['word'] if best_w_entry else None
                     best_word_val = _get_u_base_score(best_w_entry) if best_w_entry else 0
 
-                    # Calculate WPM (Words Per Minute)
+                    # Calculate WPM (Words Per Minute) — exclude penalty/negative-point entries
+                    valid_wpm_entries = [w for w in words_data if (w.get('points', 0) or 0) > 0]
                     final_wpm = 0.0
-                    if len(words_data) >= 5:
-                        sorted_entries = sorted(words_data, key=lambda x: x['timestamp'])
+                    if len(valid_wpm_entries) >= 5:
+                        sorted_entries = sorted(valid_wpm_entries, key=lambda x: x['timestamp'])
                         if len(sorted_entries) >= 20:
                             peak_wpm = 0.0
                             for i in range(len(sorted_entries) - 19):

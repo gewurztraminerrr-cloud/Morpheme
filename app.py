@@ -7573,7 +7573,8 @@ def get_room_achievements(username, game_type, board_dimensions, time_limit):
     
     for row in global_matching:
         try:
-            words = json.loads(row[0])
+            raw_words = json.loads(row[0])
+            words = [w for w in raw_words if not (isinstance(w, dict) and (w.get('is_penalty') or w.get('points', 0) <= 0))] if isinstance(raw_words, list) else []
             score = row[1]
             b_fmt = row[10] if len(row) > 10 else 'Normal'
             is_valued = 'valued' in str(b_fmt).lower()
@@ -7589,7 +7590,8 @@ def get_room_achievements(username, game_type, board_dimensions, time_limit):
             global_stats["total_words"] += len(words)
             if len(words) > global_stats["max_words"]: global_stats["max_words"] = len(words)
             for w in words:
-                if len(w['word']) > len(global_stats["longest_word"]): global_stats["longest_word"] = w['word']
+                w_text = w.get('word', '') if isinstance(w, dict) else str(w)
+                if len(w_text) > len(global_stats["longest_word"]): global_stats["longest_word"] = w_text
         except: continue
 
     # 2. Filter by Period for the lists - Enforce Calendar Day logic
@@ -7643,7 +7645,8 @@ def get_room_achievements(username, game_type, board_dimensions, time_limit):
     seen_rounds = set()
     
     for row in period_matching:
-        words = json.loads(row[0])
+        raw_words = json.loads(row[0])
+        words = [w for w in raw_words if not (isinstance(w, dict) and (w.get('is_penalty') or w.get('points', 0) <= 0))] if isinstance(raw_words, list) else []
         my_score = row[1]
         ts = row[2]
         r_id = row[3]
@@ -7664,8 +7667,6 @@ def get_room_achievements(username, game_type, board_dimensions, time_limit):
         if not is_valued:
             total_period_score += my_score
             for w in words:
-                if isinstance(w, dict) and (w.get('is_penalty') or w.get('points', 0) <= 0):
-                    continue
                 w_copy = dict(w) if isinstance(w, dict) else {'word': str(w)}
                 w_copy.update({'timestamp': format_chicago_to_utc(ts), 'room_id': r_id, 'round_number': r_num, 'game_id': g_id})
                 all_period_words.append(w_copy)
@@ -18842,7 +18843,8 @@ def get_leaderboard_data():
             d = dict(r)
             user = d['username']
             try:
-                words_list = json.loads(d.get('words_json', '[]'))
+                raw_words = json.loads(d.get('words_json', '[]'))
+                words_list = [w for w in raw_words if not (isinstance(w, dict) and (w.get('is_penalty') or w.get('points', 0) <= 0))]
                 twa = d.get('total_words_avail', 0)
                 pct = len(words_list) / twa if twa > 0 else 0
                 if user not in user_pcts:
