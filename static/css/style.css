@@ -10444,9 +10444,6 @@ select option,
 
 /* Mobile and Tablet (<= 900px) responsive overrides */
 @media (max-width: 900px) {
-    .matrix-3d {
-        display: none !important;
-    }
     .mini-profile-metadata {
         display: flex !important;
         flex-direction: column !important;
