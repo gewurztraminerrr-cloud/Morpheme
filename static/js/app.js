@@ -1714,7 +1714,7 @@ async function checkSession() {
                 }
             } catch (e) { console.warn('Error checking current room', e); }
 
-        } else {
+        } else if (!currentUser && !window.currentUser) {
             currentUser = null;
             window.currentUser = null;
             window.currentUserIsGuest = false;
@@ -2880,7 +2880,6 @@ async function handleSignIn() {
         if (data.success) {
             sessionStorage.removeItem('morpheme_logged_out');
             localStorage.removeItem('morpheme_logged_out');
-            sessionStorage.setItem('morpheme_guest_session_active', 'true');
 
             localStorage.setItem('morpheme_logged_in', 'true');
             if (data.auth_token) {
