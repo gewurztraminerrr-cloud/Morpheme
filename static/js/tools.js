@@ -4066,8 +4066,11 @@ async function renderProfile(user) {
 
         // Only show follow button if online, in a room, and not viewing self
         if (currentRoom && !isOwner) {
+            const isSpectating = Boolean(user.status && user.status.session && user.status.session.is_spectator);
+            followBtn.textContent = isSpectating ? 'Follow (Spectating)' : 'Follow';
             followBtn.classList.remove('hidden');
         } else {
+            followBtn.textContent = 'Follow';
             followBtn.classList.add('hidden');
         }
     }
