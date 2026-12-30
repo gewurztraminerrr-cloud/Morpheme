@@ -3462,8 +3462,11 @@ function setupAuth() {
             const vv = window.visualViewport;
             const vvTop = vv ? vv.offsetTop : 0;
             const vvHeight = vv ? vv.height : window.innerHeight;
-            // Keep CAPTCHA near the upper portion of the visible area so the bottom keyboard never covers it
-            const topMargin = Math.max(16, Math.min(48, Math.round((vvHeight - rect.height) * 0.15)));
+            const topBar = document.getElementById('top-menu-bar') || document.querySelector('.header');
+            const headerOffset = (topBar && topBar.offsetHeight > 0) ? (topBar.offsetHeight + 12) : 16;
+            const availHeight = Math.max(80, vvHeight - headerOffset);
+            // Keep CAPTCHA comfortably visible between the top bar and the mobile virtual keyboard
+            const topMargin = headerOffset + Math.max(8, Math.min(28, Math.round((availHeight - rect.height) * 0.25)));
             const targetY = window.scrollY + rect.top - vvTop - topMargin;
             window.scrollTo({
                 top: Math.max(0, targetY),
