@@ -191,6 +191,7 @@ async function enterLobbyRoom(rawBtn) {
             }
             if (data.state && (data.state.board || data.state.state === 'intermission' || data.state.state === 'loading' || data.state.state === 'waiting')) {
                 window._isEnteringRoom = false;
+                window._isCreatingRoom = false;
                 if (typeof window.hideLoadingOverlay === 'function') window.hideLoadingOverlay(true);
             }
 
@@ -274,9 +275,13 @@ window.handleLobbyButtonClickCore = handleLobbyButtonClickCore;
 window.handleLobbyButtonClick = handleLobbyButtonClickCore;
 
 async function createRoom(config, minRating, maxRating) {
-    if (window._lobbyEnterCooldown) return;
+    if (window._lobbyEnterCooldown) {
+        if (typeof window.hideLoadingOverlay === 'function') window.hideLoadingOverlay(true);
+        return;
+    }
     if (window._isCreatingRoom) {
         console.warn('[createRoom] Room creation already in progress, ignoring duplicate call');
+        if (typeof window.hideLoadingOverlay === 'function') window.hideLoadingOverlay(true);
         return;
     }
     if (typeof window.showLoadingOverlay === 'function') window.showLoadingOverlay('Loading...', 120000);
@@ -405,6 +410,7 @@ async function createRoom(config, minRating, maxRating) {
             }
             if (data.state && (data.state.board || data.state.state === 'intermission' || data.state.state === 'loading' || data.state.state === 'waiting')) {
                 window._isEnteringRoom = false;
+                window._isCreatingRoom = false;
                 if (typeof window.hideLoadingOverlay === 'function') window.hideLoadingOverlay(true);
             }
 
