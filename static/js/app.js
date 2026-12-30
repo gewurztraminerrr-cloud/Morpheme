@@ -1812,7 +1812,6 @@ async function checkForumActivity() {
 window.checkForumActivity = checkForumActivity;
 
 function filterCubeOnMobile() {
-function filterCubeOnMobile() {
     // 3D Cube is now playable on mobile devices (tap-to-spell + arrow rotation pad).
 }
 window.filterCubeOnMobile = filterCubeOnMobile;
