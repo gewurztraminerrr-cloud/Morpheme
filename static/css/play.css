@@ -2178,8 +2178,13 @@ body.is-subanagrams .timer-display #transpose-board-btn {
     display: none;
 }
 
+.cube-arrow-pad {
+    display: none;
+}
+
 @media (max-width: 992px) {
-    body.is-subanagrams .subanagrams-status-slot {
+    body.is-subanagrams .subanagrams-status-slot,
+    body.is-cube-room .subanagrams-status-slot {
         position: relative !important;
         display: flex !important;
         align-items: center !important;
@@ -2188,14 +2193,17 @@ body.is-subanagrams .timer-display #transpose-board-btn {
         min-height: 28px !important;
         flex-shrink: 0 !important;
     }
-    body.is-subanagrams .subanagrams-status-slot #word-validation-status {
+    body.is-subanagrams .subanagrams-status-slot #word-validation-status,
+    body.is-cube-room .subanagrams-status-slot #word-validation-status {
         margin-bottom: 0 !important;
         width: 100% !important;
     }
-    body.is-subanagrams .subanagrams-status-slot:has(#subanagrams-tapped-word:not(:empty)) #word-validation-status {
+    body.is-subanagrams .subanagrams-status-slot:has(#subanagrams-tapped-word:not(:empty)) #word-validation-status,
+    body.is-cube-room .subanagrams-status-slot:has(#subanagrams-tapped-word:not(:empty)) #word-validation-status {
         opacity: 0 !important;
     }
-    body.is-subanagrams .subanagrams-tapped-word {
+    body.is-subanagrams .subanagrams-tapped-word,
+    body.is-cube-room .subanagrams-tapped-word {
         position: absolute !important;
         inset: 0 !important;
         z-index: 2 !important;
@@ -2214,6 +2222,80 @@ body.is-subanagrams .timer-display #transpose-board-btn {
         box-sizing: border-box !important;
         white-space: nowrap !important;
         overflow: hidden !important;
+    }
+    body.is-cube-room #cube-rotate-hint {
+        display: none !important;
+    }
+    body.is-cube-room .word-input-section {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        margin-bottom: 10px !important;
+    }
+    body.is-cube-room .word-input-section #submit-word-btn,
+    body.is-cube-room.is-mobile .word-input-section #submit-word-btn {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        max-width: none !important;
+        height: 100% !important;
+        min-height: 76px !important;
+        max-height: none !important;
+        line-height: normal !important;
+        padding: 0 14px !important;
+        font-size: 1.3rem !important;
+        font-weight: 800 !important;
+        letter-spacing: 1px !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+        touch-action: manipulation !important;
+    }
+    body.is-cube-room .cube-arrow-pad,
+    body.is-cube-room.is-mobile .cube-arrow-pad {
+        display: grid !important;
+        grid-template-columns: repeat(3, 42px) !important;
+        grid-template-rows: repeat(2, 36px) !important;
+        gap: 4px !important;
+        align-content: center !important;
+        flex-shrink: 0 !important;
+    }
+    body.is-cube-room .cube-arrow-btn {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        border-radius: 8px !important;
+        border: 1.5px solid rgba(var(--text-primary-rgb), 0.25) !important;
+        background: rgba(var(--text-primary-rgb), 0.12) !important;
+        color: var(--text-primary) !important;
+        font-size: 1rem !important;
+        font-weight: 800 !important;
+        cursor: pointer !important;
+        touch-action: manipulation !important;
+        user-select: none !important;
+        -webkit-tap-highlight-color: transparent !important;
+    }
+    body.is-cube-room .cube-arrow-btn:active {
+        background: rgba(var(--text-primary-rgb), 0.28) !important;
+        transform: scale(0.95) !important;
+    }
+    body.is-cube-room .cube-arrow-up { grid-column: 2; grid-row: 1; }
+    body.is-cube-room .cube-arrow-left { grid-column: 1; grid-row: 2; }
+    body.is-cube-room .cube-arrow-down { grid-column: 2; grid-row: 2; }
+    body.is-cube-room .cube-arrow-right { grid-column: 3; grid-row: 2; }
+    body.is-cube-room .word-input-row,
+    body.is-cube-room.is-mobile .word-input-row,
+    body.is-cube-room .word-input-section #word-input,
+    body.is-cube-room.is-mobile .word-input-section #word-input,
+    body.is-cube-room .word-input-section #clear-word-btn,
+    body.is-cube-room.is-mobile .word-input-section #clear-word-btn {
+        display: none !important;
+    }
+    body.is-cube-room .cube-cell {
+        touch-action: manipulation !important;
+        cursor: pointer !important;
     }
     body.is-subanagrams .word-input-section {
         gap: 8px !important;

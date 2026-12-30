@@ -9481,6 +9481,7 @@ function renderBoard(board, grayed = false, is3D = false, state = null) {
     }
 
     // Toggle 3D hint below word input
+    document.body.classList.toggle('is-cube-room', !!is3D);
     const rotateHint = document.getElementById('cube-rotate-hint');
     if (rotateHint) {
         const showHint = is3D && window.lastGameState && window.lastGameState.state === 'active';
@@ -12037,16 +12038,14 @@ function initWordSubmission() {
             }
         }
         const isSub = (window.lastGameState && window.lastGameState.game_type === 'subanagrams') || document.body.classList.contains('is-subanagrams');
-        if (isSub && typeof mouseState !== 'undefined' && mouseState && mouseState.selectedPath && mouseState.selectedPath.length > 0) {
+        const isMobileCube = isMobileCubeTapMode();
+        if ((isSub || isMobileCube) && typeof mouseState !== 'undefined' && mouseState && mouseState.selectedPath && mouseState.selectedPath.length > 0) {
             const path = mouseState.selectedPath;
             const word = path.map((p, i) => getLetterFromPathIndex(path, i, false)).join('');
-            const serverPath = path.map(p => {
-                if (p.face !== null && p.face !== undefined) {
-                    return [p.face, p.row, p.col];
-                }
-                return [p.row, p.col];
-            });
-            console.log('[play.js] Subanagrams Enter clicked:', word, serverPath);
+            const serverPath = isSub
+                ? path.map(p => (p.face !== null && p.face !== undefined) ? [p.face, p.row, p.col] : [p.row, p.col])
+                : null;
+            console.log('[play.js] Tap Enter clicked:', word, serverPath);
             submitWord(word, serverPath);
         } else if (wordInputEl) {
             const val = wordInputEl.value;
@@ -13693,6 +13692,7 @@ async function leaveCurrentRoom() {
     }
     window.subanagramsCustomBoard = null;
     document.body.classList.remove('is-subanagrams');
+    document.body.classList.remove('is-cube-room');
     if (typeof adjustPlayHeaderForDevice === 'function') {
         adjustPlayHeaderForDevice();
     }
@@ -15020,7 +15020,7 @@ function updateWordInputFromPath() {
 
         const isMobile = (window.innerWidth <= 992) || (document.body && document.body.classList.contains('is-mobile')) || /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
         const isSubanagrams = (window.lastGameState && window.lastGameState.game_type === 'subanagrams') || (document.body && document.body.classList.contains('is-subanagrams'));
-        if (isMobile && isSubanagrams) {
+        if (isMobile && (isSubanagrams || isCubeBoard())) {
             const subTappedEl = document.getElementById('subanagrams-tapped-word');
             if (subTappedEl) {
                 subTappedEl.textContent = displayWord.toUpperCase();
@@ -15110,7 +15110,6 @@ function handleIntermissionTilePress(cell, r, c, f, letter) {
 }
 
 // Returns true when the active game board is a 3D cube (3×3×3).
-// On cube boards, tile interaction is disabled — words must be typed in the textbox.
 function isCubeBoard() {
     const gs = window.lastGameState;
     if (!gs) return false;
@@ -15119,8 +15118,16 @@ function isCubeBoard() {
     return Array.isArray(b) && b.length === 6 && Array.isArray(b[0]) && Array.isArray(b[0][0]);
 }
 
+function isMobileViewportForBoard() {
+    return (window.innerWidth <= 992) || (document.body && document.body.classList.contains('is-mobile')) || /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+}
+
+function isMobileCubeTapMode() {
+    return isCubeBoard() && isMobileViewportForBoard();
+}
+
 function handleCellMouseDown(e) {
-    if (isCubeBoard()) return; // Cube: typing-only, no mouse tile selection
+    if (isCubeBoard() && !isMobileCubeTapMode()) return; // Desktop Cube: typing-only, no mouse tile selection
     if (window.isPopupVisible) return;
     if (e.button !== 0) return; // Only left click
     if (Date.now() - lastTouchTime < 1500) return; // Ignore simulated mouse events on touch devices
@@ -15156,7 +15163,7 @@ function handleCellMouseDown(e) {
     const key = f !== null ? `${f},${r},${c}` : `${r},${c}`;
 
     const isSubanagrams = (window.lastGameState && window.lastGameState.game_type === 'subanagrams') || document.body.classList.contains('is-subanagrams');
-    if (isSubanagrams) {
+    if (isSubanagrams || isMobileCubeTapMode()) {
         handleSubanagramsTileClick(cell, r, c, f, letter, key);
         return;
     }
@@ -15261,7 +15268,7 @@ function handleCellTouchStart(e) {
         }
     }
 
-    if (isCubeBoard()) return; // Cube: typing-only, no touch tile selection
+    if (isCubeBoard() && !isMobileCubeTapMode()) return; // Desktop Cube: typing-only, no touch tile selection
 
     const touch = e.changedTouches ? e.changedTouches[0] : e.touches[0];
     let cell = e.target.closest('.board-cell');
@@ -15286,7 +15293,7 @@ function handleCellTouchStart(e) {
     window._playedCurrentRound = true;
 
     const isSubanagrams = (window.lastGameState && window.lastGameState.game_type === 'subanagrams') || document.body.classList.contains('is-subanagrams');
-    if (isSubanagrams) {
+    if (isSubanagrams || isMobileCubeTapMode()) {
         if (cell && !cell.classList.contains('grayed')) {
             const f = cell.dataset.f !== undefined ? parseInt(cell.dataset.f) : null;
             const r = parseInt(cell.dataset.r || cell.dataset.row);
@@ -15327,7 +15334,7 @@ function handleCellTouchMove(e) {
         e.preventDefault();
     }
 
-    if (isCubeBoard()) return; // Cube: typing-only, no touch tile selection
+    if (isCubeBoard() && !isMobileCubeTapMode()) return; // Desktop Cube: typing-only, no touch tile selection
     const isSubanagrams = (window.lastGameState && window.lastGameState.game_type === 'subanagrams') || document.body.classList.contains('is-subanagrams');
     if (isSubanagrams) return;
     if (!mouseState.isDown) return;
@@ -15361,7 +15368,7 @@ function handleCellTouchMove(e) {
 
 function finishDragSelection(e) {
     const isSubanagrams = (window.lastGameState && window.lastGameState.game_type === 'subanagrams') || document.body.classList.contains('is-subanagrams');
-    if (isSubanagrams) {
+    if (isSubanagrams || isMobileCubeTapMode()) {
         mouseState.isDown = false;
         return;
     }
@@ -15431,7 +15438,7 @@ function finishDragSelection(e) {
     } else {
         const isMobile = (window.innerWidth <= 992) || (document.body && document.body.classList.contains('is-mobile')) || /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
         const isSubanagrams = (window.lastGameState && window.lastGameState.game_type === 'subanagrams') || (document.body && document.body.classList.contains('is-subanagrams'));
-        if (isMobile && isSubanagrams) {
+        if (isMobile && (isSubanagrams || isCubeBoard())) {
             const subTappedEl = document.getElementById('subanagrams-tapped-word');
             if (subTappedEl) {
                 subTappedEl.textContent = displayWord.toUpperCase();
@@ -16920,6 +16927,56 @@ function updateCubeFaceCulling(rotX, rotY) {
     });
 }
 
+let _lastCubeRotateTapTime = 0;
+window.rotateGameCube = function(dir, e) {
+    if (e) {
+        const now = Date.now();
+        if (e.type === 'click' && now - _lastCubeRotateTapTime < 300) {
+            e.preventDefault();
+            return;
+        }
+        if (e.type === 'touchend') {
+            _lastCubeRotateTapTime = now;
+            if (e.cancelable !== false) e.preventDefault();
+            e.stopPropagation();
+        }
+    }
+    const cube = document.getElementById('game-cube');
+    if (!cube) return;
+
+    const step = 90;
+    let changed = false;
+
+    if (window.cubeRotationX === undefined) window.cubeRotationX = -25;
+    if (window.cubeRotationY === undefined) window.cubeRotationY = 45;
+
+    if (dir === 'up') {
+        window.cubeRotationX = -30;
+        changed = true;
+    } else if (dir === 'down') {
+        window.cubeRotationX = 30;
+        changed = true;
+    } else if (dir === 'left') {
+        window.cubeRotationY -= step;
+        changed = true;
+    } else if (dir === 'right') {
+        window.cubeRotationY += step;
+        changed = true;
+    }
+
+    if (changed) {
+        cube.style.transform = `rotateX(${window.cubeRotationX}deg) rotateY(${window.cubeRotationY}deg)`;
+        cube.querySelectorAll('.cube-face').forEach(face => {
+            face.style.display = 'grid';
+            face.style.visibility = 'visible';
+        });
+        if (window._cubeCullTimeout) clearTimeout(window._cubeCullTimeout);
+        window._cubeCullTimeout = setTimeout(() => {
+            updateCubeFaceCulling(window.cubeRotationX, window.cubeRotationY);
+        }, 600);
+    }
+};
+
 function setupCubeRotation() {
     // We bind a global keydown for arrows to rotate the current active cube
     // This listener is idempotent; only one global listener is needed.
@@ -16936,44 +16993,15 @@ function setupCubeRotation() {
         const cube = document.getElementById('game-cube');
         if (!cube) return;
 
-        const step = 90;
-        let changed = false;
+        let dir = null;
+        if (e.key === 'ArrowUp') dir = 'up';
+        else if (e.key === 'ArrowDown') dir = 'down';
+        else if (e.key === 'ArrowLeft') dir = 'left';
+        else if (e.key === 'ArrowRight') dir = 'right';
 
-        // Initialize if first time
-        if (window.cubeRotationX === undefined) window.cubeRotationX = -25;
-        if (window.cubeRotationY === undefined) window.cubeRotationY = 45;
-
-        if (e.key === 'ArrowUp') { 
-            // Up Arrow -> Tilted Top View
-            window.cubeRotationX = -30;
-            changed = true;
-        }
-        else if (e.key === 'ArrowDown') { 
-            // Down Arrow -> Tilted Bottom View
-            window.cubeRotationX = 30;
-            changed = true;
-        }
-        else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { 
-            // Left/Right -> Rotate sides while maintaining tilt
-            const dir = (e.key === 'ArrowLeft') ? -1 : 1;
-            window.cubeRotationY += (dir * step);
-            changed = true; 
-        }
-
-        if (changed) {
+        if (dir) {
             e.preventDefault();
-            cube.style.transform = `rotateX(${window.cubeRotationX}deg) rotateY(${window.cubeRotationY}deg)`;
-            
-            // Allow all faces to remain visible during the 0.6s CSS transition so rotating faces never flash/blink
-            cube.querySelectorAll('.cube-face').forEach(face => {
-                face.style.display = 'grid';
-                face.style.visibility = 'visible';
-            });
-
-            if (window._cubeCullTimeout) clearTimeout(window._cubeCullTimeout);
-            window._cubeCullTimeout = setTimeout(() => {
-                updateCubeFaceCulling(window.cubeRotationX, window.cubeRotationY);
-            }, 600);
+            window.rotateGameCube(dir);
         }
     });
 }
