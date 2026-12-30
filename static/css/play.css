@@ -10579,7 +10579,11 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
    a child of a CSS 3D face can produce z-fighting / geometry distortion.
 ───────────────────────────────────────────────────────────────────────────── */
 .cube-face .board-cell.typing-highlight,
-.cube-cell.typing-highlight {
+.cube-cell.typing-highlight,
+.cube-face .board-cell.selected,
+.cube-face .board-cell.current,
+.cube-cell.selected,
+.cube-cell.current {
     background: var(--highlight-typing-color, #ffcc00) !important;
     color: var(--highlight-typing-text-color, #000) !important;
     filter: brightness(1.05);
@@ -10587,6 +10591,13 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
     transform: none !important;    /* no scale — keeps face geometry intact */
     z-index: 3;
     transition: background 0.1s ease;
+}
+
+.cube-face .board-cell.selected[data-letter],
+.cube-face .board-cell.current[data-letter],
+.cube-cell.selected[data-letter],
+.cube-cell.current[data-letter] {
+    color: var(--highlight-typing-text-color, #000) !important;
 }
 
 .cube-face .board-cell.review-highlight,
