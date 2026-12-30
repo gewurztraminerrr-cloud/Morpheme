@@ -6198,6 +6198,8 @@ def register():
         
         # Automatically log the user in!
         auth_token = uuid.uuid4().hex
+        conn.execute('CREATE TABLE IF NOT EXISTS user_auth_tokens (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at REAL NOT NULL)')
+        conn.execute('INSERT INTO user_auth_tokens (token, user_id, created_at) VALUES (?, ?, ?)', (auth_token, user[0], time.time()))
         conn.execute('UPDATE users SET auth_token = ? WHERE id = ?', (auth_token, user[0]))
         conn.commit()
 
@@ -6337,6 +6339,8 @@ def login():
         country_flag = user[4] or '🏳️'
         auth_token = uuid.uuid4().hex
         client_ip = get_client_ip()
+        conn.execute('CREATE TABLE IF NOT EXISTS user_auth_tokens (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at REAL NOT NULL)')
+        conn.execute('INSERT INTO user_auth_tokens (token, user_id, created_at) VALUES (?, ?, ?)', (auth_token, user[0], time.time()))
         conn.execute('UPDATE users SET auth_token = ?, last_ip = ? WHERE id = ?', (auth_token, client_ip, user[0]))
         conn.commit()
         conn.close()
@@ -6374,8 +6378,15 @@ def auto_login():
             return jsonify({'success': False, 'error': 'Token missing'}), 200
             
         conn = sqlite3.connect(DB_PATH, timeout=30)
-        cursor = conn.execute('SELECT id, username, email, rating, country_flag FROM users WHERE auth_token = ?', (token,))
+        conn.execute('CREATE TABLE IF NOT EXISTS user_auth_tokens (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at REAL NOT NULL)')
+        cursor = conn.execute(
+            'SELECT u.id, u.username, u.email, u.rating, u.country_flag FROM user_auth_tokens t JOIN users u ON u.id = t.user_id WHERE t.token = ?',
+            (token,)
+        )
         user = cursor.fetchone()
+        if not user:
+            cursor = conn.execute('SELECT id, username, email, rating, country_flag FROM users WHERE auth_token = ?', (token,))
+            user = cursor.fetchone()
         
         if user:
             client_ip = get_client_ip()
@@ -6386,13 +6397,17 @@ def auto_login():
         if not user:
             return jsonify({'success': False, 'error': 'Invalid or expired token'}), 200
             
+        is_guest_user = str(user[1]).startswith('Guest_')
         session['user_id'] = user[0]
         session['username'] = user[1]
         session['email'] = user[2]
-        session.pop('is_guest', None)
+        if is_guest_user:
+            session['is_guest'] = True
+        else:
+            session.pop('is_guest', None)
         session['_morpheme_login_time'] = time.time()
         session.permanent = True
-        track_daily_login(user[0], username=user[1], is_guest=0)
+        track_daily_login(user[0], username=user[1], is_guest=1 if is_guest_user else 0)
         
         return jsonify({
             'success': True,
@@ -6401,7 +6416,8 @@ def auto_login():
             'email': user[2],
             'rating': user[3],
             'country_flag': user[4] or '🏳️',
-            'is_mod': is_mod(user[1])
+            'is_guest': is_guest_user,
+            'is_mod': False if is_guest_user else is_mod(user[1])
         })
     except Exception as e:
         print(f"[AutoLoginError] {e}")
@@ -6525,12 +6541,22 @@ def logout():
         username = session.get('username')
         is_guest = session.get('is_guest', False) or (username and str(username).startswith('Guest_'))
         
+        req_data = request.get_json(silent=True) or {}
+        req_token = req_data.get('auth_token')
         if user_id:
             if is_guest:
+                with get_db() as conn:
+                    conn.execute('CREATE TABLE IF NOT EXISTS user_auth_tokens (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at REAL NOT NULL)')
+                    conn.execute('DELETE FROM user_auth_tokens WHERE user_id = ?', (user_id,))
                 purge_guest_user(user_id, username)
             else:
                 with get_db() as conn:
-                    conn.execute('UPDATE users SET auth_token = NULL WHERE id = ?', (user_id,))
+                    conn.execute('CREATE TABLE IF NOT EXISTS user_auth_tokens (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at REAL NOT NULL)')
+                    if req_token:
+                        conn.execute('DELETE FROM user_auth_tokens WHERE token = ? AND user_id = ?', (req_token, user_id))
+                        conn.execute('UPDATE users SET auth_token = NULL WHERE id = ? AND auth_token = ?', (user_id, req_token))
+                    else:
+                        conn.execute('UPDATE users SET auth_token = NULL WHERE id = ?', (user_id,))
     except Exception as e:
         print(f"[LogoutError] Error during logout: {e}")
     finally:
@@ -6690,6 +6716,10 @@ def guest_login():
             for key, val in default_settings:
                 conn.execute('INSERT INTO user_settings (user_id, setting_key, setting_value) VALUES (?, ?, ?)', (new_user_id, key, val))
 
+            auth_token = uuid.uuid4().hex
+            conn.execute('CREATE TABLE IF NOT EXISTS user_auth_tokens (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at REAL NOT NULL)')
+            conn.execute('INSERT INTO user_auth_tokens (token, user_id, created_at) VALUES (?, ?, ?)', (auth_token, new_user_id, time.time()))
+            conn.execute('UPDATE users SET auth_token = ? WHERE id = ?', (auth_token, new_user_id))
             conn.commit()
             
             session['user_id'] = new_user_id
@@ -6699,7 +6729,7 @@ def guest_login():
             session.permanent = True
             track_daily_login(new_user_id, username=guest_username, is_guest=1)
             
-            return jsonify({'success': True, 'username': guest_username})
+            return jsonify({'success': True, 'username': guest_username, 'auth_token': auth_token})
         except Exception as e:
             if 'UNIQUE' in str(e) and attempt < max_attempts - 1:
                 continue

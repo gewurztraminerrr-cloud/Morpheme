@@ -1592,14 +1592,9 @@ async function checkSession() {
         let data = await response.json();
 
         const isLoggedOutExplicitly = (sessionStorage.getItem('morpheme_logged_out') === 'true' || localStorage.getItem('morpheme_logged_out') === 'true');
-        const isStaleGuestSession = Boolean(
-            data.authenticated &&
-            (data.is_guest || (data.username && String(data.username).startsWith('Guest_'))) &&
-            sessionStorage.getItem('morpheme_guest_session_active') !== 'true'
-        );
 
-        if (isLoggedOutExplicitly || isStaleGuestSession) {
-            // User explicitly logged out or reopened app/browser with a stale Guest session — clear it.
+        if (isLoggedOutExplicitly) {
+            // User explicitly logged out — respect logout intent unconditionally.
             if (data.authenticated) {
                 // Server session was still active; kill it now
                 try {
@@ -1638,7 +1633,7 @@ async function checkSession() {
                             username: autoLoginData.username,
                             email: autoLoginData.email,
                             rating: autoLoginData.rating,
-                            is_guest: false,
+                            is_guest: Boolean(autoLoginData.is_guest),
                             is_mod: autoLoginData.is_mod
                         };
                     } else {
@@ -3104,9 +3099,12 @@ async function handleGuestLogin() {
         if (data.success) {
             sessionStorage.removeItem('morpheme_logged_out');
             localStorage.removeItem('morpheme_logged_out');
-            sessionStorage.setItem('morpheme_guest_session_active', 'true');
 
             localStorage.setItem('morpheme_logged_in', 'true');
+            if (data.auth_token) {
+                localStorage.setItem('morpheme_auth_token', data.auth_token);
+            }
+            localStorage.setItem('morpheme_username', data.username);
             currentUser = data.username;
             window.currentUser = currentUser;
             window.currentUserIsGuest = true;
@@ -3251,6 +3249,8 @@ async function handleLogout() {
         logoutBtn.disabled = true;
     }
 
+    const tokenToRevoke = localStorage.getItem('morpheme_auth_token');
+
     // 1. ALWAYS and UNCONDITIONALLY complete local logout synchronously first
     try {
         console.info('[Auth] Logout initiated (instant local purge)...');
@@ -3337,7 +3337,12 @@ async function handleLogout() {
 
     // 2. Notify server of logout
     try {
-        await fetch('/api/logout', { method: 'POST', credentials: 'include' });
+        await fetch('/api/logout', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ auth_token: tokenToRevoke || null })
+        });
     } catch (error) {
         console.warn('[Auth] Error notifying server of logout:', error);
     } finally {
