@@ -1592,9 +1592,14 @@ async function checkSession() {
         let data = await response.json();
 
         const isLoggedOutExplicitly = (sessionStorage.getItem('morpheme_logged_out') === 'true' || localStorage.getItem('morpheme_logged_out') === 'true');
+        const isStaleGuestSession = Boolean(
+            data.authenticated &&
+            (data.is_guest || (data.username && String(data.username).startsWith('Guest_'))) &&
+            sessionStorage.getItem('morpheme_guest_session_active') !== 'true'
+        );
 
-        if (isLoggedOutExplicitly) {
-            // User explicitly logged out — respect logout intent unconditionally.
+        if (isLoggedOutExplicitly || isStaleGuestSession) {
+            // User explicitly logged out or reopened app/browser with a stale Guest session — clear it.
             if (data.authenticated) {
                 // Server session was still active; kill it now
                 try {
@@ -2875,6 +2880,7 @@ async function handleSignIn() {
         if (data.success) {
             sessionStorage.removeItem('morpheme_logged_out');
             localStorage.removeItem('morpheme_logged_out');
+            sessionStorage.setItem('morpheme_guest_session_active', 'true');
 
             localStorage.setItem('morpheme_logged_in', 'true');
             if (data.auth_token) {
@@ -3076,6 +3082,7 @@ async function handleGuestLogin() {
         if (data.success) {
             sessionStorage.removeItem('morpheme_logged_out');
             localStorage.removeItem('morpheme_logged_out');
+            sessionStorage.setItem('morpheme_guest_session_active', 'true');
 
             localStorage.setItem('morpheme_logged_in', 'true');
             currentUser = data.username;
