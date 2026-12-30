@@ -26583,17 +26583,17 @@ body[class*="theme-light-"] #tool-combo .group-row,
     border-bottom: 1px solid #f1f5f9 !important;
 }
 
-body.theme-white #tool-combo .group-row:nth-child(even),
-[class*="theme-white"] #tool-combo .group-row:nth-child(even),
-body[class*="theme-light-"] #tool-combo .group-row:nth-child(even),
-[class*="theme-light-"] #tool-combo .group-row:nth-child(even) {
+body.theme-white #tool-combo .group-row:nth-child(even):not(.active),
+[class*="theme-white"] #tool-combo .group-row:nth-child(even):not(.active),
+body[class*="theme-light-"] #tool-combo .group-row:nth-child(even):not(.active),
+[class*="theme-light-"] #tool-combo .group-row:nth-child(even):not(.active) {
     background: #f8fafc !important;
 }
 
-body.theme-white #tool-combo .group-row:hover,
-[class*="theme-white"] #tool-combo .group-row:hover,
-body[class*="theme-light-"] #tool-combo .group-row:hover,
-[class*="theme-light-"] #tool-combo .group-row:hover {
+body.theme-white #tool-combo .group-row:hover:not(.active),
+[class*="theme-white"] #tool-combo .group-row:hover:not(.active),
+body[class*="theme-light-"] #tool-combo .group-row:hover:not(.active),
+[class*="theme-light-"] #tool-combo .group-row:hover:not(.active) {
     background: #ede9fe !important;
 }
 
