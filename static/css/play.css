@@ -2228,10 +2228,10 @@ body.is-subanagrams .timer-display #transpose-board-btn {
     }
     body.is-cube-room #play-panel-board,
     body.is-cube-room .board-panel {
-        --cube-face-size: 165px !important;
-        --cube-half-size: 82.5px !important;
-        --cube-container-size: 236px !important;
-        --cube-cell-font-size: 28px !important;
+        --cube-face-size: var(--cube-mobile-face-size, 165px) !important;
+        --cube-half-size: var(--cube-mobile-half-size, 82.5px) !important;
+        --cube-container-size: var(--cube-mobile-container-size, 236px) !important;
+        --cube-cell-font-size: calc(var(--cube-mobile-face-size, 165px) * 0.16) !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
@@ -2250,8 +2250,8 @@ body.is-subanagrams .timer-display #transpose-board-btn {
         flex: 0 0 auto !important;
     }
     body.is-cube-room .cube-container {
-        width: 236px !important;
-        height: 236px !important;
+        width: var(--cube-container-size) !important;
+        height: var(--cube-container-size) !important;
         margin: 0 auto !important;
         transform: none !important;
         flex-shrink: 0 !important;
@@ -19313,8 +19313,7 @@ body.theme-white .find-count-division-badge,
         }
     }
 
-    /* Hide 3D Cube Scale setting panel on mobile devices */
-    #setting-panel-cube-scale,
+    /* Hide desktop-only setting panels on mobile devices */
     .desktop-only-setting {
         display: none !important;
     }
@@ -19923,7 +19922,6 @@ body.theme-white .find-count-division-badge,
     }
 }
 
-body.is-mobile #setting-panel-cube-scale,
 body.is-mobile .desktop-only-setting {
     display: none !important;
 }
@@ -33011,10 +33009,10 @@ body.unscramble-keyboard-open .board-bottom-drawer.open:has(#board-tab-unscrambl
 
     body.is-cube-room #play-panel-board,
     body.is-cube-room .board-panel {
-        --cube-face-size: 165px !important;
-        --cube-half-size: 82.5px !important;
-        --cube-container-size: 236px !important;
-        --cube-cell-font-size: 26px !important;
+        --cube-face-size: var(--cube-mobile-face-size, 165px) !important;
+        --cube-half-size: var(--cube-mobile-half-size, 82.5px) !important;
+        --cube-container-size: var(--cube-mobile-container-size, 236px) !important;
+        --cube-cell-font-size: calc(var(--cube-mobile-face-size, 165px) * 0.16) !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
@@ -33050,8 +33048,8 @@ body.unscramble-keyboard-open .board-bottom-drawer.open:has(#board-tab-unscrambl
 
     body.is-cube-room .board-panel #game-board.is-3d-view .cube-container,
     body.is-cube-room .cube-container {
-        width: 236px !important;
-        height: 236px !important;
+        width: var(--cube-container-size) !important;
+        height: var(--cube-container-size) !important;
         margin: 0 auto !important;
         transform: none !important;
         flex-shrink: 0 !important;
@@ -33059,10 +33057,10 @@ body.unscramble-keyboard-open .board-bottom-drawer.open:has(#board-tab-unscrambl
 
     body.is-cube-room .board-panel #game-board.is-3d-view .cube-face,
     body.is-cube-room .cube-face {
-        width: 165px !important;
-        height: 165px !important;
-        left: calc((100% - 165px) / 2) !important;
-        top: calc((100% - 165px) / 2) !important;
+        width: var(--cube-face-size) !important;
+        height: var(--cube-face-size) !important;
+        left: calc((100% - var(--cube-face-size)) / 2) !important;
+        top: calc((100% - var(--cube-face-size)) / 2) !important;
         display: grid !important;
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
@@ -33083,7 +33081,7 @@ body.unscramble-keyboard-open .board-bottom-drawer.open:has(#board-tab-unscrambl
         padding: 0 !important;
         margin: 0 !important;
         aspect-ratio: auto !important;
-        font-size: 26px !important;
+        font-size: var(--cube-cell-font-size, 26px) !important;
         line-height: 1 !important;
         touch-action: manipulation !important;
         cursor: pointer !important;
