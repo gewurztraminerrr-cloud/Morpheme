@@ -14793,10 +14793,34 @@ if (submittedWordsListEl) {
     });
 }
 
-// NOTE: Avoid sending automated /leave on beforeunload because tab freezing / switching in Safari
-// and Chromium can fire beforeunload prematurely, falsely evicting active players.
-// Inactivity timeout (10m) and explicit "Leave Room" buttons handle room departures safely.
-window.addEventListener('beforeunload', () => {});
+let _sentCloseLeaveBeacon = false;
+function _handleBrowserCloseRoomLeave(e) {
+    if (e && e.persisted) return;
+    if (_sentCloseLeaveBeacon) return;
+    const roomId = (typeof getCurrentRoomId === 'function' ? getCurrentRoomId() : window.currentRoomId)
+        || (window.lastGameState && window.lastGameState.room_id)
+        || localStorage.getItem('last_joined_room');
+    if (!roomId) return;
+    _sentCloseLeaveBeacon = true;
+    try { localStorage.removeItem('last_joined_room'); } catch (err) {}
+    const url = `/api/room/${roomId}/leave`;
+    if (navigator.sendBeacon) {
+        try {
+            const blob = new Blob(['{}'], { type: 'application/json' });
+            if (navigator.sendBeacon(url, blob)) return;
+        } catch (err) {}
+    }
+    try {
+        fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: '{}',
+            keepalive: true
+        }).catch(() => {});
+    } catch (err) {}
+}
+window.addEventListener('beforeunload', _handleBrowserCloseRoomLeave);
+window.addEventListener('pagehide', _handleBrowserCloseRoomLeave);
 
 function createSpectatorPanel() {
     const panel = document.createElement('div');
