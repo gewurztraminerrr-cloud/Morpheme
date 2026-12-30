@@ -2322,7 +2322,7 @@
                     var gb = document.getElementById('btn-enter-lobby-gateway');
                     var lb = document.getElementById('btn-login-gateway');
                     if (gb && lb) {
-                        if (isLoggedOutExplicitly || (isDesktop && !activeUser)) {
+                        if (isLoggedOutExplicitly || !activeUser) {
                             gb.style.display = 'none';
                             lb.style.display = '';
                             lb.textContent = 'LOGIN';
