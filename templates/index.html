@@ -4018,7 +4018,7 @@
                                 <!-- Messages will be rendered here -->
                             </div>
                             <form id="lobby-chat-form" class="lobby-chat-form" onsubmit="window.handleLobbyChatSubmit(event)">
-                                <input type="search" id="lobby-chat-input" name="lobby-chat" class="lobby-chat-input" placeholder="Type Lobby Message..." maxlength="1000" autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="send">
+                                <input type="search" id="lobby-chat-input" name="lobby-chat" class="lobby-chat-input" placeholder="Type Lobby Message..." maxlength="1000" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="send">
                                 <span id="lobby-chat-counter" class="chat-input-char-counter" style="font-size: 0.72rem; font-weight: 600; color: var(--text-secondary, #94a3b8); flex-shrink: 0; white-space: nowrap; line-height: 1; padding: 0 2px;">1000</span>
                                 <button type="submit" id="lobby-chat-send-btn" class="lobby-chat-send-btn">Send</button>
                             </form>
@@ -4079,7 +4079,7 @@
                             <p class="placeholder">No messages yet</p>
                         </div>
                         <div class="chat-input-section" style="display: flex; align-items: center; gap: 6px;">
-                            <input type="search" id="chat-input" name="game-chat" placeholder="Say Something..." maxlength="1000" autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="send">
+                            <input type="search" id="chat-input" name="game-chat" placeholder="Say Something..." maxlength="1000" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="send">
                             <span id="room-chat-counter" class="chat-input-char-counter" style="font-size: 0.72rem; font-weight: 600; color: var(--text-secondary, #94a3b8); flex-shrink: 0; white-space: nowrap; line-height: 1; padding: 0 2px;">1000</span>
                         </div>
                     </div>
@@ -4107,7 +4107,7 @@
                     <div class="word-input-section">
                         <button id="submit-word-btn" class="submit-word-btn timer-btn" type="button" onclick="if(window.submitSubanagramsInput)window.submitSubanagramsInput(event);" ontouchend="if(window.submitSubanagramsInput)window.submitSubanagramsInput(event);">Enter</button>
                         <div class="word-input-row" id="word-input-row">
-                            <input type="search" id="word-input" name="boggle-word" placeholder="Enter Word..." autocomplete="one-time-code" autocorrect="off" autocapitalize="characters" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="go">
+                            <input type="search" id="word-input" name="boggle-word" placeholder="Enter Word..." autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="go">
                             <button id="shuffle-board-btn" class="shuffle-btn timer-btn" type="button" onclick="if(window.shuffleSubanagramsBoard)window.shuffleSubanagramsBoard(event);" ontouchend="if(window.shuffleSubanagramsBoard)window.shuffleSubanagramsBoard(event);">Shuffle</button>
                             <button id="clear-word-btn" class="clear-btn timer-btn" type="button" style="display: none !important;">Clear</button>
                         </div>
@@ -4141,7 +4141,7 @@
                                             <div id="unscramble-answer-reveal" class="unscramble-answer-reveal" style="display: none;"></div>
                                             <div id="unscramble-dict-badges" class="unscramble-dict-badges" style="display: none;"></div>
                                             <form id="unscramble-guess-form" class="unscramble-guess-form" onsubmit="window.handleUnscrambleGuessSubmit(event)" style="display: none;">
-                                                <input type="search" id="unscramble-guess-input" class="unscramble-guess-input" placeholder="Type Word..." maxlength="15" autocomplete="one-time-code" autocorrect="off" autocapitalize="characters" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="go" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();window.handleUnscrambleGuessSubmit(event);}">
+                                                <input type="search" id="unscramble-guess-input" class="unscramble-guess-input" placeholder="Type Word..." maxlength="15" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="go" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();window.handleUnscrambleGuessSubmit(event);}">
                                                 <button type="submit" id="unscramble-guess-btn" class="unscramble-guess-btn" ontouchend="event.preventDefault(); event.stopPropagation(); window.handleUnscrambleGuessSubmit(event);" style="touch-action: manipulation;">Go</button>
                                             </form>
                                             <div id="unscramble-feedback" class="unscramble-feedback"></div>
@@ -9362,7 +9362,7 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                     <!-- Messages injected here -->
                 </div>
                 <div class="chat-modal-input-area">
-                    <input type="search" id="pm-input" name="pm-chat" placeholder="Type A Message..." maxlength="100" autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="send">
+                    <input type="search" id="pm-input" name="pm-chat" placeholder="Type A Message..." maxlength="100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" enterkeyhint="send">
                     <button id="pm-send-btn">Send</button>
                 </div>
             </div>
