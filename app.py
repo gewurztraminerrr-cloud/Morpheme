@@ -8391,10 +8391,12 @@ def stand_up_room(room_id):
         apply_leave_penalty(user_id, room)
         room.remove_player(user_id, force=True)
 
-    added = room.add_spectator(user_id, session.get('username', 'Player'), rating)
+    uname = session.get('username') or (getattr(player, 'username', None) if player else None) or 'Player'
+    added = room.add_spectator(user_id, uname, rating)
     if not added and not room.get_spectator(user_id):
         return jsonify({'success': False, 'error': 'Unable to enter spectator mode.'}), 400
 
+    room.add_chat_message("System", f"{uname} has stood up.", is_system=True)
     room_manager.update_presence(user_id)
     return jsonify({'success': True, 'role': 'spectator', 'state': room.get_state(user_id)})
 
