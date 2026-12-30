@@ -8392,7 +8392,7 @@ def stand_up_room(room_id):
         room.remove_player(user_id, force=True)
 
     uname = session.get('username') or (getattr(player, 'username', None) if player else None) or 'Player'
-    added = room.add_spectator(user_id, uname, rating)
+    added = room.add_spectator(user_id, uname, rating, announce=False)
     if not added and not room.get_spectator(user_id):
         return jsonify({'success': False, 'error': 'Unable to enter spectator mode.'}), 400
 

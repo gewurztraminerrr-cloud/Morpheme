@@ -746,7 +746,7 @@ class GameRoom:
             self._trigger_wake_if_needed(is_ai, username)
             return True # Success
 
-    def add_spectator(self, user_id, username, rating):
+    def add_spectator(self, user_id, username, rating, announce=True):
         """Add spectator to room"""
         if user_id or username:
             try:
@@ -788,7 +788,8 @@ class GameRoom:
         self.spectators.append(spec)
         
         # System Notice
-        self.add_chat_message("System", f"{username} has entered the room.", is_system=True)
+        if announce:
+            self.add_chat_message("System", f"{username} has entered the room.", is_system=True)
         return True
     
     def _get_wc_tuple(self, wc_range):
