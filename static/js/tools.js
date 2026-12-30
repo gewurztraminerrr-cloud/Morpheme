@@ -2622,6 +2622,12 @@ window.showMiniProfile = async function (username) {
         }
 
         // Populate Modal Basic Info
+        const miniStatusDot = document.getElementById('mini-profile-status-indicator');
+        if (miniStatusDot) {
+            const isOnlineNow = Boolean(data.status && data.status.is_online);
+            miniStatusDot.className = `status-indicator ${isOnlineNow ? 'online' : 'offline'}`;
+            miniStatusDot.title = isOnlineNow ? 'Online' : 'Offline';
+        }
         const miniRatingVal = (data.rating !== undefined && data.rating !== null && data.rating > 0) ? Math.round(data.rating) : 1200;
         const miniRatingColor = window.getRatingColor ? window.getRatingColor(miniRatingVal) : '#0044ff';
         const miniRatingEl = document.getElementById('mini-profile-rating-val');
