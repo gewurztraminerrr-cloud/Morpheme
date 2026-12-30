@@ -13187,11 +13187,11 @@ body.theme-white .m-scroller-thumb.dragging {
         gap: 6px !important;
     }
 
-    .board-panel .game-board:not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board):not(.split-notepads-container),
-    .board-panel.full-bleed-mobile .game-board:not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board):not(.split-notepads-container),
-    #game-board:not(.split-notepads-container):not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board),
-    .board-panel #game-board:not(.split-notepads-container):not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board),
-    .board-panel .game-board:not(.split-notepads-container):not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board) {
+    .board-panel .game-board:not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board):not(.split-notepads-container):not(.is-3d-view),
+    .board-panel.full-bleed-mobile .game-board:not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board):not(.split-notepads-container):not(.is-3d-view),
+    #game-board:not(.split-notepads-container):not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board):not(.is-3d-view),
+    .board-panel #game-board:not(.split-notepads-container):not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board):not(.is-3d-view),
+    .board-panel .game-board:not(.split-notepads-container):not(.game-board-loading):not(:has(.loading-container)):not(.is-subanagrams-board):not(.is-3d-view) {
         width: max-content !important;
         max-width: 100vw !important;
         padding: 0 !important;
@@ -13264,8 +13264,8 @@ body.theme-white .m-scroller-thumb.dragging {
         margin: 0 !important;
     }
 
-    .board-panel .game-board:not(.is-subanagrams-board) .board-cell,
-    .board-panel.full-bleed-mobile .game-board:not(.is-subanagrams-board) .board-cell {
+    .board-panel .game-board:not(.is-subanagrams-board):not(.is-3d-view) .board-cell:not(.cube-cell),
+    .board-panel.full-bleed-mobile .game-board:not(.is-subanagrams-board):not(.is-3d-view) .board-cell:not(.cube-cell) {
         width: var(--cell-size, 50px) !important;
         height: var(--cell-size, 50px) !important;
         aspect-ratio: 1 / 1 !important;
@@ -32986,6 +32986,7 @@ body.unscramble-keyboard-open .board-bottom-drawer.open:has(#board-tab-unscrambl
    MOBILE 3D CUBE ROOM OVERRIDES (FINAL AUTHORITY)
    ========================================================================== */
 @media (max-width: 992px) {
+    body.is-cube-room #timer-controls-group,
     body.is-cube-room #rotate-board-btn,
     body.is-cube-room #transpose-board-btn,
     body.is-cube-room .timer-display #rotate-board-btn,
@@ -33007,7 +33008,7 @@ body.unscramble-keyboard-open .board-bottom-drawer.open:has(#board-tab-unscrambl
         flex-direction: column !important;
         align-items: center !important;
         justify-content: space-between !important;
-        padding: 8px 10px 30px 10px !important;
+        padding: 8px 10px 0 10px !important;
         gap: 6px !important;
         overflow: hidden !important;
     }
@@ -33019,17 +33020,24 @@ body.unscramble-keyboard-open .board-bottom-drawer.open:has(#board-tab-unscrambl
         z-index: 2 !important;
     }
 
+    body.is-cube-room .board-panel #game-board.is-3d-view,
     body.is-cube-room #game-board.is-3d-view {
         display: flex !important;
+        flex-direction: column !important;
         align-items: center !important;
         justify-content: center !important;
+        grid-template-columns: none !important;
+        grid-template-rows: none !important;
         width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
         flex: 1 1 auto !important;
         min-height: 0 !important;
         margin: 0 auto !important;
         padding: 0 !important;
     }
 
+    body.is-cube-room .board-panel #game-board.is-3d-view .cube-container,
     body.is-cube-room .cube-container {
         width: 236px !important;
         height: 236px !important;
@@ -33038,6 +33046,7 @@ body.unscramble-keyboard-open .board-bottom-drawer.open:has(#board-tab-unscrambl
         flex-shrink: 0 !important;
     }
 
+    body.is-cube-room .board-panel #game-board.is-3d-view .cube-face,
     body.is-cube-room .cube-face {
         width: 165px !important;
         height: 165px !important;
@@ -33051,6 +33060,7 @@ body.unscramble-keyboard-open .board-bottom-drawer.open:has(#board-tab-unscrambl
         box-sizing: border-box !important;
     }
 
+    body.is-cube-room .board-panel #game-board.is-3d-view .cube-face .cube-cell.board-cell,
     body.is-cube-room .cube-cell,
     body.is-cube-room .cube-face .board-cell {
         width: 100% !important;
@@ -33087,6 +33097,9 @@ body.unscramble-keyboard-open .board-bottom-drawer.open:has(#board-tab-unscrambl
     }
 
     body.is-cube-room .word-input-section #submit-word-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
         flex: 1 1 auto !important;
         width: auto !important;
         max-width: none !important;
@@ -33094,9 +33107,21 @@ body.unscramble-keyboard-open .board-bottom-drawer.open:has(#board-tab-unscrambl
         min-height: 76px !important;
         max-height: 76px !important;
         margin: 0 !important;
+        padding: 0 14px !important;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 8px !important;
         font-size: 1.3rem !important;
         font-weight: 800 !important;
+        letter-spacing: 1px !important;
+        cursor: pointer !important;
         touch-action: manipulation !important;
+    }
+
+    body.is-cube-room .word-input-section #submit-word-btn:disabled {
+        opacity: 0.5 !important;
+        cursor: not-allowed !important;
     }
 
     body.is-cube-room .cube-arrow-pad {
