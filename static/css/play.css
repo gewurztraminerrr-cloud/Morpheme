@@ -2226,23 +2226,68 @@ body.is-subanagrams .timer-display #transpose-board-btn {
     body.is-cube-room #cube-rotate-hint {
         display: none !important;
     }
+    body.is-cube-room #play-panel-board,
+    body.is-cube-room .board-panel {
+        --cube-face-size: 165px !important;
+        --cube-half-size: 82.5px !important;
+        --cube-container-size: 236px !important;
+        --cube-cell-font-size: 28px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        padding: 8px 10px 0 10px !important;
+        gap: 6px !important;
+        overflow: hidden !important;
+    }
+    body.is-cube-room #game-board.is-3d-view {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        flex: 0 0 auto !important;
+    }
+    body.is-cube-room .cube-container {
+        width: 236px !important;
+        height: 236px !important;
+        margin: 0 auto !important;
+        transform: none !important;
+        flex-shrink: 0 !important;
+    }
+    body.is-cube-room .cube-cell,
+    body.is-cube-room .cube-face .board-cell {
+        width: 100% !important;
+        height: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        aspect-ratio: auto !important;
+        line-height: 1 !important;
+        touch-action: manipulation !important;
+        cursor: pointer !important;
+    }
     body.is-cube-room .word-input-section {
         display: flex !important;
         flex-direction: row !important;
-        align-items: stretch !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
         gap: 10px !important;
-        flex: 1 1 auto !important;
+        flex: 0 0 auto !important;
         min-height: 0 !important;
-        margin-bottom: 10px !important;
+        margin-bottom: 6px !important;
     }
     body.is-cube-room .word-input-section #submit-word-btn,
     body.is-cube-room.is-mobile .word-input-section #submit-word-btn {
         flex: 1 1 auto !important;
         width: auto !important;
         max-width: none !important;
-        height: 100% !important;
+        height: 76px !important;
         min-height: 76px !important;
-        max-height: none !important;
+        max-height: 76px !important;
         line-height: normal !important;
         padding: 0 14px !important;
         font-size: 1.3rem !important;
@@ -2255,7 +2300,7 @@ body.is-subanagrams .timer-display #transpose-board-btn {
     body.is-cube-room .cube-arrow-pad,
     body.is-cube-room.is-mobile .cube-arrow-pad {
         display: grid !important;
-        grid-template-columns: repeat(3, 42px) !important;
+        grid-template-columns: repeat(3, 40px) !important;
         grid-template-rows: repeat(2, 36px) !important;
         gap: 4px !important;
         align-content: center !important;
@@ -2292,10 +2337,6 @@ body.is-subanagrams .timer-display #transpose-board-btn {
     body.is-cube-room .word-input-section #clear-word-btn,
     body.is-cube-room.is-mobile .word-input-section #clear-word-btn {
         display: none !important;
-    }
-    body.is-cube-room .cube-cell {
-        touch-action: manipulation !important;
-        cursor: pointer !important;
     }
     body.is-subanagrams .word-input-section {
         gap: 8px !important;
