@@ -1592,6 +1592,15 @@ async function checkSession() {
         let data = await response.json();
 
         const isLoggedOutExplicitly = (sessionStorage.getItem('morpheme_logged_out') === 'true' || localStorage.getItem('morpheme_logged_out') === 'true');
+        const storedUsername = localStorage.getItem('morpheme_username');
+        const storedToken = localStorage.getItem('morpheme_auth_token');
+        const cookieMismatch = Boolean(
+            data.authenticated &&
+            storedUsername &&
+            storedToken &&
+            data.username &&
+            String(data.username).toLowerCase() !== String(storedUsername).toLowerCase()
+        );
 
         if (isLoggedOutExplicitly) {
             // User explicitly logged out — respect logout intent unconditionally.
@@ -1611,12 +1620,12 @@ async function checkSession() {
             localStorage.removeItem('morpheme_auth_token');
             updateAuthUI();
             return;
-        } else if (data.authenticated) {
+        } else if (data.authenticated && !cookieMismatch) {
             sessionStorage.removeItem('morpheme_logged_out');
             localStorage.removeItem('morpheme_logged_out');
-        } else if (!data.authenticated) {
-            // Not logged out intentionally, but no server session — try auto-login
-            const token = localStorage.getItem('morpheme_auth_token');
+        } else if (!data.authenticated || cookieMismatch) {
+            // Not logged out intentionally, but no server session or stale WebView cookie — try auto-login
+            const token = storedToken;
             if (token) {
                 console.info('[Auth] Session empty. Attempting auto-login via stored token...');
                 try {
