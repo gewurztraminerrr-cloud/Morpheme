@@ -1837,7 +1837,7 @@ async function loadComboExplorerWords(preserveWord = null) {
         _comboExplorerSelectedWord = null;
         _comboExplorerMatches = [];
         _comboExplorerDisplayMatches = [];
-        if (respTitle) respTitle.textContent = 'MP CONNECTIONS';
+        if (respTitle) respTitle.textContent = 'MP Connections';
         if (respCount) respCount.textContent = '0';
         if (respList) {
             respList.innerHTML = `
