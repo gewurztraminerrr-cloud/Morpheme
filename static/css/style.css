@@ -10734,42 +10734,52 @@ select option,
 }
 
 
-/* PC/Desktop Login Layout — sit higher up and fit cleanly without vertical scrolling */
+/* PC/Desktop Login Layout — comfortable spacing, sits cleanly on screen with zero vertical scrolling */
 @media (min-width: 901px) {
+    body.login-active {
+        overflow-y: hidden !important;
+    }
     .pages:has(#page-login.active) {
         padding-top: 0 !important;
         padding-bottom: 0 !important;
     }
-    #page-login {
-        padding-top: 6px !important;
-        padding-bottom: 10px !important;
+    #page-login.active {
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+        height: calc(100dvh - 66px) !important;
+        padding: 10px 16px 12px !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
     }
     #page-login .auth-container {
-        margin: 8px auto !important;
+        margin: 0 auto !important;
         padding: 28px 38px !important;
+        max-height: 100% !important;
+        box-sizing: border-box !important;
     }
     #page-login .auth-container h2 {
         margin-bottom: 8px !important;
         font-size: 1.5rem !important;
     }
     #page-login #total-user-count {
-        margin-bottom: 12px !important;
+        margin-bottom: 14px !important;
         font-size: 0.82rem !important;
         min-height: 16px !important;
     }
     #page-login .auth-tabs {
-        margin-bottom: 14px !important;
+        margin-bottom: 16px !important;
     }
     #page-login .tab-btn {
         padding: 9px 14px !important;
         font-size: 0.95rem !important;
     }
     #page-login .auth-form {
-        gap: 11px !important;
+        gap: 12px !important;
     }
     #page-login .auth-form input,
     #page-login .auth-form select {
-        padding: 10px 14px !important;
+        padding: 11px 15px !important;
         font-size: 0.95rem !important;
     }
     #page-login .captcha-container {
@@ -10788,6 +10798,36 @@ select option,
     #page-login #login-device-guide-btn {
         padding: 6px 14px !important;
         font-size: 0.76rem !important;
+    }
+}
+
+/* Shorter laptop screens (<= 760px viewport height): slightly tighter gaps so nothing clips */
+@media (min-width: 901px) and (max-height: 760px) {
+    #page-login.active {
+        padding: 6px 16px 8px !important;
+    }
+    #page-login .auth-container {
+        padding: 20px 34px !important;
+    }
+    #page-login .auth-container h2 {
+        margin-bottom: 6px !important;
+        font-size: 1.4rem !important;
+    }
+    #page-login #total-user-count {
+        margin-bottom: 10px !important;
+    }
+    #page-login .auth-tabs {
+        margin-bottom: 12px !important;
+    }
+    #page-login .auth-form {
+        gap: 9px !important;
+    }
+    #page-login .auth-form input,
+    #page-login .auth-form select {
+        padding: 9px 13px !important;
+    }
+    #page-login .auth-form button {
+        padding: 10px 14px !important;
     }
 }
 
