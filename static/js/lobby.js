@@ -1970,10 +1970,11 @@ function renderLobbyState(data) {
             let html = '';
             players.forEach(p => {
                 const uname = p.username || 'Player';
+                const isGuest = String(uname).startsWith('Guest_') || Boolean(p.is_guest);
                 const flagHtml = (window.getFlagHtml && p.country_flag) ? window.getFlagHtml(p.country_flag) : (p.country_flag || '');
-                const ratingVal = (p.rating !== undefined && p.rating !== null && p.rating > 0) ? Math.round(p.rating) : 1200;
-                const ratingColor = (window.getRatingColor) ? window.getRatingColor(ratingVal) : '#0044ff';
-                const shineClass = (window.getRatingShineClass) ? window.getRatingShineClass(ratingVal) : '';
+                const ratingVal = (!isGuest && p.rating !== undefined && p.rating !== null && p.rating > 0) ? Math.round(p.rating) : 0;
+                const ratingColor = (isGuest || ratingVal <= 0) ? '#ffffff' : ((window.getRatingColor) ? window.getRatingColor(ratingVal) : '#ffffff');
+                const shineClass = (!isGuest && ratingVal > 0 && window.getRatingShineClass) ? window.getRatingShineClass(ratingVal) : '';
                 
                 html += `
                     <div class="lobby-player-row" onclick="if (window.showMiniProfile) window.showMiniProfile('${uname}'); if (window.getSelection) window.getSelection().removeAllRanges(); event.preventDefault(); event.stopPropagation();" onmousedown="event.preventDefault();" ontouchend="if (window.getSelection) window.getSelection().removeAllRanges();" title="View ${uname}'s Profile">
@@ -2000,7 +2001,8 @@ function renderLobbyState(data) {
             const timeStr = formatLobbyMessageTime(msgTs);
             const text = (m.message || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const flagHtml = (window.getFlagHtml && m.country_flag) ? window.getFlagHtml(m.country_flag) : (m.country_flag || '');
-            const ratingSquareHtml = window.renderRatingSquareHtml ? window.renderRatingSquareHtml(m.rating, 'lobby-chat-rating-square') : '';
+            const isGuestAuthor = String(author).startsWith('Guest_') || Boolean(m.is_guest);
+            const ratingSquareHtml = window.renderRatingSquareHtml ? window.renderRatingSquareHtml(isGuestAuthor ? 0 : m.rating, 'lobby-chat-rating-square', isGuestAuthor) : '';
             
             msgHtml += `
                 <div class="lobby-chat-msg">

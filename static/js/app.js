@@ -3789,10 +3789,11 @@ window.getRatingShineClass = function (rating) {
     return '';
 };
 
-window.renderRatingSquareHtml = function (rating, extraClass = '') {
-    const r = (rating !== undefined && rating !== null && rating > 0) ? Math.round(rating) : 1200;
-    const color = window.getRatingColor ? window.getRatingColor(r) : '#0044ff';
-    const shineClass = window.getRatingShineClass ? window.getRatingShineClass(r) : '';
+window.renderRatingSquareHtml = function (rating, extraClass = '', isGuest = false) {
+    const isUnrated = isGuest || rating === undefined || rating === null || rating === 'Unrated' || rating === 'unrated' || Number(rating) <= 0 || Number.isNaN(Number(rating));
+    const r = isUnrated ? 0 : Math.round(Number(rating));
+    const color = isUnrated ? '#ffffff' : (window.getRatingColor ? window.getRatingColor(r) : '#ffffff');
+    const shineClass = (!isUnrated && window.getRatingShineClass) ? window.getRatingShineClass(r) : '';
     const cls = ['rating-square', 'inline-rating-square', extraClass, shineClass].filter(Boolean).join(' ');
     return `<span class="${cls}" style="background-color: ${color};"></span>`;
 };
