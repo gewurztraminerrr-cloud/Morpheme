@@ -5700,8 +5700,14 @@ function renderPlayers(players, currentUser = null, state = null) {
                         (Array.isArray(curGameState.your_words) && curGameState.your_words.length > 0)
                     );
                     if (enteredWord) {
-                        const myRank = Math.min(myIdx + 1, totalCount);
-                        const pct = Math.max(1, Math.min(100, Math.round((myRank / totalCount) * 100)));
+                        const playedCount = sortedPlayers.filter(pl =>
+                            (pl.words_count > 0) ||
+                            (pl.score > 0) ||
+                            (pl.invalid_words && pl.invalid_words.length > 0) ||
+                            (pl.submitted_words && pl.submitted_words.length > 0)
+                        ).length || 1;
+                        const myRank = Math.min(myIdx + 1, playedCount);
+                        const pct = Math.max(1, Math.min(100, Math.round((myRank / playedCount) * 100)));
                         headingEl.textContent = `Players [${totalCount}] ${pct}%`;
                     }
                 }
