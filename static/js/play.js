@@ -5611,7 +5611,10 @@ function renderPlayers(players, currentUser = null, state = null) {
                 // Active: Count all active players currently in the room (excluding spectators)
                 activePlayerCount = players ? players.length : 0;
             }
-            if (headingEl) headingEl.textContent = `Players [${activePlayerCount}]`;
+            if (headingEl) {
+                headingEl.textContent = `Players [${activePlayerCount}]`;
+                headingEl._activePlayerCount = activePlayerCount;
+            }
             const gameState = state || window.lastGameState;
             const gt = (gameState && gameState.game_type) ? String(gameState.game_type).toLowerCase() : '';
             const dims = (gameState && gameState.board_dimensions) ? String(gameState.board_dimensions).toLowerCase() : '';
@@ -5677,6 +5680,33 @@ function renderPlayers(players, currentUser = null, state = null) {
 
         // Sort players by score (Highest First), placing users with "0 pts" first ahead of "DNP" users, break ties with Rating
         const sortedPlayers = [...uniquePlayers].sort((a, b) => compareGameRoomPlayers(a, b, curGameState));
+
+        // Show placement percentage next to player count in Accumulative and Multiplayer Subanagrams
+        if (!isTournament && headingEl) {
+            const gt = (curGameState && curGameState.game_type) ? String(curGameState.game_type).toLowerCase() : '';
+            const isAccumOrMultiSub = (gt === 'accumulative' || gt === 'subanagrams') && !curGameState.is_solo && !gt.startsWith('solo_');
+            const totalCount = headingEl._activePlayerCount || 0;
+            if (isAccumOrMultiSub && totalCount > 0) {
+                const cu = currentUser || curGameState.your_username || window.currentUser || localStorage.getItem('morpheme_username');
+                const cuLower = cu ? String(cu).toLowerCase().trim() : '';
+                const myIdx = cuLower ? sortedPlayers.findIndex(p => p.username && p.username.toLowerCase().trim() === cuLower) : -1;
+                if (myIdx !== -1) {
+                    const myP = sortedPlayers[myIdx];
+                    const enteredWord = Boolean(
+                        (myP.words_count > 0) ||
+                        (myP.score > 0) ||
+                        (myP.invalid_words && myP.invalid_words.length > 0) ||
+                        (myP.submitted_words && myP.submitted_words.length > 0) ||
+                        (Array.isArray(curGameState.your_words) && curGameState.your_words.length > 0)
+                    );
+                    if (enteredWord) {
+                        const myRank = Math.min(myIdx + 1, totalCount);
+                        const pct = Math.max(1, Math.min(100, Math.round((myRank / totalCount) * 100)));
+                        headingEl.textContent = `Players [${totalCount}] ${pct}%`;
+                    }
+                }
+            }
+        }
 
         // Attach click handler via event delegation parent or recreate list
         // Recreating list is fine here
