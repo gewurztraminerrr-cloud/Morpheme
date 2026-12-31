@@ -3138,6 +3138,21 @@ body.is-mobile #forum-view-create #forum-cancel-create {
     border-radius: 8px !important;
 }
 
+/* Hide image attachments & bottom actions while typing in Start a New Thread on mobile */
+body.forum-create-keyboard-open #forum-view-create .forum-view-scroll-body {
+    overflow-y: auto !important;
+}
+body.forum-create-keyboard-open #forum-view-create #forum-image-upload-section,
+body.forum-create-keyboard-open #forum-view-create .forum-upload-group,
+body.forum-create-keyboard-open #forum-view-create .form-actions,
+body.forum-create-keyboard-open #forum-view-create .forum-bottom-bar,
+body.forum-create-keyboard-open #forum-view-create .forum-create-card h2#forum-create-title {
+    display: none !important;
+}
+body.forum-create-keyboard-open #forum-view-create textarea#forum-post-content {
+    min-height: 90px !important;
+}
+
 /* Mobile Readability Improvements */
 @media (max-width: 600px) {
     .forum-post-card {

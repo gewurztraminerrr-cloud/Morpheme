@@ -722,6 +722,42 @@ const Forum = {
             window.visualViewport.addEventListener('scroll', updateMobileCommentKeyboardPosition);
         }
 
+        // Start a New Thread mobile keyboard mode: hide image upload & bottom actions
+        // while typing so ATTACH IMAGES (UP TO 6) never blocks the textboxes.
+        const postTitleInput = document.getElementById('forum-post-title');
+        const postContentInput = document.getElementById('forum-post-content');
+        const syncForumCreateKeyboardClass = () => {
+            const isMobile = (window.innerWidth <= 900) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || document.body.classList.contains('is-mobile');
+            const active = document.activeElement;
+            const isCreateInput = active && (active === postTitleInput || active === postContentInput);
+            if (isMobile && isCreateInput) {
+                document.body.classList.add('forum-create-keyboard-open');
+                requestAnimationFrame(() => {
+                    try { active.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+                });
+            } else {
+                document.body.classList.remove('forum-create-keyboard-open');
+            }
+        };
+        [postTitleInput, postContentInput].forEach(el => {
+            if (!el) return;
+            el.addEventListener('focus', () => {
+                syncForumCreateKeyboardClass();
+                setTimeout(syncForumCreateKeyboardClass, 80);
+                setTimeout(syncForumCreateKeyboardClass, 250);
+            });
+            el.addEventListener('blur', () => {
+                setTimeout(syncForumCreateKeyboardClass, 80);
+            });
+        });
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', () => {
+                if (document.body.classList.contains('forum-create-keyboard-open')) {
+                    syncForumCreateKeyboardClass();
+                }
+            });
+        }
+
         // Image wrappers and inputs
         const postImageInput = document.getElementById('forum-post-image');
         const postImageWrapper = document.getElementById('forum-post-image-wrapper');
