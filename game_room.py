@@ -11819,12 +11819,13 @@ class LobbyManager:
                 if getattr(p, 'is_ai', False):
                     continue
                 if str(getattr(p, 'user_id', '')) == uid_str:
-                    timeout = 60 if is_daily else 25
-                    if (now - getattr(p, 'last_active', 0)) < timeout:
+                    # Only treat user as actively inside a room if they polled it very recently (<= 6s),
+                    # so returning to Lobby (especially from 24h rooms) immediately shows them in Lobby.
+                    if (now - getattr(p, 'last_active', 0)) < 6:
                         return True
             for s in getattr(r, 'spectators', []):
                 if str(getattr(s, 'user_id', '')) == uid_str:
-                    if (now - getattr(s, 'last_active', 0)) < 25:
+                    if (now - getattr(s, 'last_active', 0)) < 6:
                         return True
         return False
 
@@ -11862,7 +11863,7 @@ class LobbyManager:
             active_users = []
             stale_keys = []
             for uid_str, data in list(self.lobby_users.items()):
-                if (now - data['last_seen']) > 15 or self.is_user_in_any_room(data['user_id']):
+                if (now - data['last_seen']) > 30 or self.is_user_in_any_room(data['user_id']):
                     stale_keys.append(uid_str)
                 else:
                     active_users.append({
