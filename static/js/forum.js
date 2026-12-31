@@ -1585,18 +1585,21 @@ const Forum = {
             listEl.innerHTML = respondersHtml + categoriesHtml;
         }
 
-        // Attach listeners
-        listEl.querySelectorAll('.forum-cat-item').forEach(item => {
-            item.addEventListener('click', () => {
+        // Delegated listener bound once so 30s background refreshes never drop category taps
+        if (!listEl._catClickBound) {
+            listEl._catClickBound = true;
+            listEl.addEventListener('click', (e) => {
+                const item = e.target.closest('.forum-cat-item');
+                if (!item || !listEl.contains(item)) return;
                 const idAttr = item.getAttribute('data-id');
                 if (idAttr === 'responders') {
                     this.selectRespondersCategory();
                 } else {
                     const catId = parseInt(idAttr, 10);
-                    this.selectCategory(catId);
+                    if (!isNaN(catId)) this.selectCategory(catId);
                 }
             });
-        });
+        }
     },
 
     selectRespondersCategory: async function () {
@@ -1644,16 +1647,8 @@ const Forum = {
         this.updateRespondersSubtabUI('responses');
         this.showListView();
 
-        // Notify server that user viewed responders
-        try {
-            await fetch('/api/forum/responders/view', { method: 'POST' });
-        } catch (e) {
-            console.error('[Forum] View responders error:', e);
-        }
-
-        await this.loadRespondersFeed();
-
-        const isMobile = (window.innerWidth <= 820) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        // Slide over immediately on mobile before network requests complete
+        const isMobile = (window.innerWidth <= 820) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || document.body.classList.contains('is-mobile');
         if (isMobile) {
             const container = document.querySelector('#page-forums .forum-container');
             const forumMain = document.querySelector('.forum-main');
@@ -1661,6 +1656,13 @@ const Forum = {
                 container.scrollTo({ left: forumMain.offsetLeft, behavior: 'smooth' });
             }
         }
+
+        // Notify server that user viewed responders without blocking UI
+        fetch('/api/forum/responders/view', { method: 'POST' }).catch(e => {
+            console.error('[Forum] View responders error:', e);
+        });
+
+        await this.loadRespondersFeed();
     },
 
     bindRespondersSubtabs: function () {
@@ -1957,16 +1959,15 @@ const Forum = {
         let hideNewPost = isGuest;
         
         // Restriction: Only moderators can post in the News category
-        if (category.name === "News" && !window.currentUserIsMod) {
+        if (category && category.name === "News" && !window.currentUserIsMod) {
             hideNewPost = true;
         }
         
         document.getElementById('forum-new-post-btn').classList.toggle('hidden', hideNewPost);
 
-        await this.loadPosts(catId);
+        // Show list view and slide over immediately on mobile before awaiting network
         this.showListView();
-
-        const isMobile = (window.innerWidth <= 820) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const isMobile = (window.innerWidth <= 820) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || document.body.classList.contains('is-mobile');
         if (isMobile) {
             const container = document.querySelector('#page-forums .forum-container');
             const forumMain = document.querySelector('.forum-main');
@@ -1974,6 +1975,8 @@ const Forum = {
                 container.scrollTo({ left: forumMain.offsetLeft, behavior: 'smooth' });
             }
         }
+
+        await this.loadPosts(catId);
     },
 
     loadPosts: async function (catId) {
@@ -2159,8 +2162,16 @@ const Forum = {
     loadPostDetail: async function (postId, options = null) {
         this.saveListScrollPosition();
         this.currentPostId = postId;
+        this.showPostView();
+        const detailEl = document.getElementById('forum-post-detail');
+        if (detailEl) {
+            detailEl.innerHTML = '<div class="forum-loading" style="padding: 24px; text-align: center; opacity: 0.75;">Loading thread...</div>';
+        }
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => { try { controller.abort(); } catch (e) {} }, 10000);
         try {
-            const response = await fetch(`/api/forum/post/${postId}`, { cache: 'no-store' });
+            const response = await fetch(`/api/forum/post/${postId}`, { cache: 'no-store', signal: controller.signal });
+            clearTimeout(timeoutId);
             const data = await response.json();
             this.currentPostLookup = data.post_lookup || {};
             this.renderPostDetail(data.post, data.comments, false, data.user_bookmark);

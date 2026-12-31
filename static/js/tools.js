@@ -2608,12 +2608,38 @@ window.showMiniProfile = async function (username) {
     if (window._miniProfileAbortController) {
         try { window._miniProfileAbortController.abort(); } catch (e) {}
     }
-    window._miniProfileAbortController = new AbortController();
-    const signal = window._miniProfileAbortController.signal;
+    const controller = new AbortController();
+    window._miniProfileAbortController = controller;
+    const signal = controller.signal;
+    const timeoutId = setTimeout(() => { try { controller.abort(); } catch (e) {} }, 10000);
+
+    // Show modal immediately with cached data (if fresh) or loading state for instant tap feedback
+    const cacheKey = String(username).toLowerCase();
+    window._miniProfileCache = window._miniProfileCache || {};
+    const cachedEntry = window._miniProfileCache[cacheKey];
+    const hasFreshCache = cachedEntry && (Date.now() - cachedEntry.ts < 15000);
+    const nameElQuick = document.getElementById('mini-profile-username');
+    if (!hasFreshCache) {
+        if (nameElQuick) nameElQuick.innerText = username;
+        const quoteQuick = document.getElementById('mini-profile-quote');
+        if (quoteQuick) quoteQuick.innerText = 'Loading...';
+        modal.classList.add('forced-show');
+        modal.classList.remove('hidden');
+    }
 
     try {
-        const response = await fetch(`/api/profile/mini/${encodeURIComponent(username)}`, { signal });
-        const data = await response.json();
+        let data;
+        if (hasFreshCache) {
+            data = cachedEntry.data;
+            clearTimeout(timeoutId);
+        } else {
+            const response = await fetch(`/api/profile/mini/${encodeURIComponent(username)}`, { signal });
+            clearTimeout(timeoutId);
+            data = await response.json();
+            if (data && !data.error) {
+                window._miniProfileCache[cacheKey] = { data, ts: Date.now() };
+            }
+        }
         console.log('[showMiniProfile] Data received:', data);
 
         if (data.error) {
@@ -2952,7 +2978,13 @@ window.showMiniProfile = async function (username) {
         }
 
     } catch (err) {
+        clearTimeout(timeoutId);
+        if (err && err.name === 'AbortError') return;
         console.error("Mini profile fetch error:", err);
+        const quoteQuick = document.getElementById('mini-profile-quote');
+        if (quoteQuick && quoteQuick.innerText === 'Loading...') {
+            quoteQuick.innerText = 'Could not load profile. Please try again.';
+        }
     }
 };
 

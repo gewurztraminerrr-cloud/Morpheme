@@ -7029,13 +7029,15 @@ def touch_user_last_visited(user_id):
 _PROFILE_CACHE = {}
 _PROFILE_CACHE_TTL = 120.0  # 120s cache TTL for heavy full profile calculations
 
+_HEAVY_MINI_PROFILE_KEYS = ('recent_rounds', 'best_words_rounds', 'best_words', 'exceptional_rounds', 'config_ratings')
+
 @app.route('/api/profile/mini/<username>', methods=['GET'])
 def get_mini_profile(username):
-    """Mini profile endpoint returning canonical public profile data (skips synchronous DB presence writes)."""
-    return get_public_profile(username, skip_presence_writes=True)
+    """Mini profile endpoint returning lightweight public profile data (skips synchronous DB presence writes and heavy arrays)."""
+    return get_public_profile(username, skip_presence_writes=True, mini_only=True)
 
 @app.route('/api/profile/<username>', methods=['GET'])
-def get_public_profile(username, skip_presence_writes=False):
+def get_public_profile(username, skip_presence_writes=False, mini_only=False):
     period = request.args.get('period', 'all').lower()
     cache_key = (username.lower(), period)
     now_ts = time.time()
@@ -7049,6 +7051,8 @@ def get_public_profile(username, skip_presence_writes=False):
                 'current_room': session_info['room_id'] if session_info else None,
                 'session': session_info
             }
+            if mini_only:
+                return jsonify({k: v for k, v in cached_data.items() if k not in _HEAVY_MINI_PROFILE_KEYS})
             return jsonify(cached_data)
 
     if 'user_id' in session and not skip_presence_writes:
@@ -7491,6 +7495,8 @@ def get_public_profile(username, skip_presence_writes=False):
         }
     }
     _PROFILE_CACHE[cache_key] = (result_data, now_ts)
+    if mini_only:
+        return jsonify({k: v for k, v in result_data.items() if k not in _HEAVY_MINI_PROFILE_KEYS})
     return jsonify(result_data)
 
 @app.route('/api/profile/<username>/achievements/<game_type>/<board_dimensions>/<int:time_limit>', methods=['GET'])
