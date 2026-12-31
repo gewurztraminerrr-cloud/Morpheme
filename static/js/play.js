@@ -5707,7 +5707,7 @@ function renderPlayers(players, currentUser = null, state = null) {
                             (pl.submitted_words && pl.submitted_words.length > 0)
                         ).length || 1;
                         const myRank = Math.min(myIdx + 1, playedCount);
-                        const pct = Math.max(1, Math.min(100, Math.round((myRank / playedCount) * 100)));
+                        const pct = Math.max(1, Math.min(100, Math.round(((playedCount - myRank + 1) / playedCount) * 100)));
                         headingEl.textContent = `Players [${totalCount}] ${pct}%`;
                     }
                 }
