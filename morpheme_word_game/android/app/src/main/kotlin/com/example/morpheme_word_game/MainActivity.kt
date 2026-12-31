@@ -104,10 +104,18 @@ class MainActivity: FlutterActivity() {
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
 
-        window.decorView.setOnApplyWindowInsetsListener { _, insets ->
+        window.decorView.setOnApplyWindowInsetsListener { view, insets ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val imeBottom = insets.getInsets(WindowInsets.Type.ime()).bottom
+                view.setPadding(0, 0, 0, imeBottom)
                 WindowInsets.CONSUMED
             } else {
+                @Suppress("DEPRECATION")
+                val bottom = insets.systemWindowInsetBottom
+                // Only apply bottom padding when the soft keyboard is open (ignore nav bar inset in immersive mode)
+                val density = view.resources.displayMetrics.density
+                val imeBottom = if (bottom > (100 * density)) bottom else 0
+                view.setPadding(0, 0, 0, imeBottom)
                 @Suppress("DEPRECATION")
                 insets.consumeSystemWindowInsets()
             }
