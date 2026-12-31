@@ -9998,6 +9998,25 @@ function checkBoardOverflow() {
 
     let cellSize = savedSettingSize;
 
+    // On mobile viewports, clamp cellSize so the entire grid fits cleanly between
+    // the top game info/timer bar and the bottom RADAR/UNSCRAMBLE tabs even when
+    // mobile browser chrome (URL bar / nav bar) reduces available height.
+    const isMobileBoard = window.innerWidth <= 992 || document.body.classList.contains('is-mobile');
+    if (isMobileBoard && boardPanel.clientHeight > 0 && boardPanel.clientWidth > 0) {
+        const panelRect = boardPanel.getBoundingClientRect();
+        const boardRect = boardEl.getBoundingClientRect();
+        const topUsed = Math.max(0, boardRect.top - panelRect.top);
+        const drawerEl = document.getElementById('board-bottom-drawer');
+        const tabsEl = drawerEl ? drawerEl.querySelector('.board-bottom-tabs') : null;
+        const bottomReserved = (tabsEl && tabsEl.offsetHeight > 0 ? tabsEl.offsetHeight : 24) + 18;
+        const availH = Math.max(120, boardPanel.clientHeight - topUsed - bottomReserved);
+        const availW = Math.max(120, boardPanel.clientWidth - 16);
+        const gapPx = 3;
+        const maxByH = Math.floor((availH - gapPx * (rows - 1)) / rows);
+        const maxByW = Math.floor((availW - gapPx * (cols - 1)) / cols);
+        cellSize = Math.max(28, Math.min(cellSize, maxByH, maxByW));
+    }
+
     document.documentElement.style.setProperty('--cell-size', `${cellSize}px`);
     playPage.style.setProperty('--cell-size', `${cellSize}px`);
     boardEl.style.setProperty('--cell-size', `${cellSize}px`);

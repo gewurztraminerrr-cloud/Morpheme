@@ -4496,6 +4496,25 @@ document.addEventListener('visibilitychange', () => {
         }, { passive: true, capture: true });
     });
 
+    // In mobile browsers (e.g. Chrome), if fullscreen was lost (Back button, page reload,
+    // returning from background, or closing Full List modal), re-request fullscreen on the
+    // next user tap so the status bar and browser chrome stay hidden.
+    document.addEventListener('click', () => {
+        if (!isMobileDevice()) return;
+        if (window.MorphemeAudioBridge || window.MorphemeFilePicker) return;
+        if (!window._gatewayPassed) return;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            attemptFullscreen(true);
+        }
+    }, { passive: true, capture: true });
+
+    document.addEventListener('fullscreenchange', () => {
+        if (typeof window.checkBoardOverflow === 'function') {
+            requestAnimationFrame(() => window.checkBoardOverflow());
+            setTimeout(() => window.checkBoardOverflow(), 150);
+        }
+    });
+
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
             handleResumeFullscreen();
