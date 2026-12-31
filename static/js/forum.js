@@ -724,8 +724,6 @@ const Forum = {
 
         // Start a New Thread mobile keyboard mode: hide image upload & bottom actions
         // while typing so ATTACH IMAGES (UP TO 6) never blocks the textboxes.
-        const postTitleInput = document.getElementById('forum-post-title');
-        const postContentInput = document.getElementById('forum-post-content');
         const syncForumCreateKeyboardClass = () => {
             const isMobile = (window.innerWidth <= 900) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || document.body.classList.contains('is-mobile');
             const active = document.activeElement;
