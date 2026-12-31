@@ -10734,34 +10734,34 @@ select option,
 }
 
 
-/* PC/Desktop Login Layout — fit entire auth panel including bottom install link on screen */
+/* PC/Desktop Login Layout — balanced vertical padding across desktops & laptops */
 @media (min-width: 901px) {
     #page-login {
-        padding-top: 12px !important;
-        padding-bottom: 12px !important;
+        padding-top: 28px !important;
+        padding-bottom: 28px !important;
     }
     #page-login .auth-container {
-        margin: 12px auto !important;
-        padding: 26px 36px !important;
+        margin: 20px auto !important;
+        padding: 36px 40px !important;
     }
     #page-login .auth-container h2 {
-        margin-bottom: 8px !important;
+        margin-bottom: 12px !important;
         font-size: 1.5rem !important;
     }
     #page-login #total-user-count {
-        margin-bottom: 14px !important;
+        margin-bottom: 18px !important;
         font-size: 0.82rem !important;
         min-height: 16px !important;
     }
     #page-login .auth-tabs {
-        margin-bottom: 16px !important;
+        margin-bottom: 22px !important;
     }
     #page-login .tab-btn {
         padding: 9px 14px !important;
         font-size: 0.95rem !important;
     }
     #page-login .auth-form {
-        gap: 12px !important;
+        gap: 16px !important;
     }
     #page-login .auth-form input,
     #page-login .auth-form select {
@@ -10769,7 +10769,7 @@ select option,
         font-size: 0.95rem !important;
     }
     #page-login .captcha-container {
-        margin-bottom: 6px !important;
+        margin-bottom: 10px !important;
     }
     #page-login .auth-form .error-message {
         min-height: 0 !important;
