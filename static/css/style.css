@@ -3375,6 +3375,15 @@ body.theme-white .header {
     display: none;
 }
 
+#profile-meta-location .custom-dropdown-container {
+    margin-left: 8px;
+}
+
+#profile-meta-location .flag-name-label {
+    margin-left: -2px;
+    margin-right: 0;
+}
+
 .dropdown-menu {
     position: absolute;
     top: calc(100% + 15px);
