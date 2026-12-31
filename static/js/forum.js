@@ -723,7 +723,8 @@ const Forum = {
         }
 
         // Start a New Thread mobile keyboard mode: hide image upload & bottom actions
-        // while typing so ATTACH IMAGES (UP TO 6) never blocks the textboxes.
+        // while typing so ATTACH IMAGES (UP TO 6) never blocks the textboxes,
+        // and restore them as soon as the keyboard is retracted.
         const syncForumCreateKeyboardClass = () => {
             const isMobile = (window.innerWidth <= 900) || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || document.body.classList.contains('is-mobile');
             const active = document.activeElement;
@@ -737,24 +738,46 @@ const Forum = {
                 document.body.classList.remove('forum-create-keyboard-open');
             }
         };
+        let forumCreateBaselineH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        let forumCreateKbObservedOpen = false;
         [postTitleInput, postContentInput].forEach(el => {
             if (!el) return;
             el.addEventListener('focus', () => {
+                forumCreateKbObservedOpen = false;
+                const curH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+                if (curH > forumCreateBaselineH) forumCreateBaselineH = curH;
                 syncForumCreateKeyboardClass();
                 setTimeout(syncForumCreateKeyboardClass, 80);
                 setTimeout(syncForumCreateKeyboardClass, 250);
             });
             el.addEventListener('blur', () => {
+                forumCreateKbObservedOpen = false;
                 setTimeout(syncForumCreateKeyboardClass, 80);
             });
         });
-        if (window.visualViewport) {
-            window.visualViewport.addEventListener('resize', () => {
-                if (document.body.classList.contains('forum-create-keyboard-open')) {
-                    syncForumCreateKeyboardClass();
+        const onForumCreateViewportResize = () => {
+            const curH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+            if (!document.body.classList.contains('forum-create-keyboard-open')) {
+                if (curH > forumCreateBaselineH) forumCreateBaselineH = curH;
+                return;
+            }
+            if (curH < forumCreateBaselineH - 80) {
+                forumCreateKbObservedOpen = true;
+                syncForumCreateKeyboardClass();
+            } else if (forumCreateKbObservedOpen && curH >= forumCreateBaselineH - 80) {
+                // Keyboard was retracted while input still held focus (common on Android)
+                forumCreateKbObservedOpen = false;
+                document.body.classList.remove('forum-create-keyboard-open');
+                const active = document.activeElement;
+                if (active && (active === postTitleInput || active === postContentInput)) {
+                    try { active.blur(); } catch (e) {}
                 }
-            });
+            }
+        };
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', onForumCreateViewportResize);
         }
+        window.addEventListener('resize', onForumCreateViewportResize);
 
         // Image wrappers and inputs
         const postImageInput = document.getElementById('forum-post-image');
