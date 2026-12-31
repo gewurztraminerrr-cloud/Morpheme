@@ -3466,7 +3466,7 @@ function setupAuth() {
         });
     });
 
-    // Keep CAPTCHA input + image visible above mobile virtual keyboard on focus
+    // Keep CAPTCHA input + image visible above mobile virtual keyboard on focus/tap
     const isMobileViewport = () => window.innerWidth <= 900 || 'ontouchstart' in window || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     const scrollCaptchaContainerNow = (inputEl) => {
         if (!inputEl) return;
@@ -3477,11 +3477,20 @@ function setupAuth() {
             const vvTop = vv ? vv.offsetTop : 0;
             const vvHeight = vv ? vv.height : window.innerHeight;
             const topBar = document.getElementById('top-menu-bar') || document.querySelector('.header');
-            const headerOffset = (topBar && topBar.offsetHeight > 0) ? (topBar.offsetHeight + 12) : 16;
-            const availHeight = Math.max(80, vvHeight - headerOffset);
-            // Keep CAPTCHA comfortably visible between the top bar and the mobile virtual keyboard
-            const topMargin = headerOffset + Math.max(8, Math.min(28, Math.round((availHeight - rect.height) * 0.25)));
-            const targetY = window.scrollY + rect.top - vvTop - topMargin;
+            let headerOffset = 14;
+            if (topBar && topBar.offsetHeight > 0) {
+                const pos = window.getComputedStyle(topBar).position;
+                if (pos === 'fixed' || pos === 'sticky') {
+                    headerOffset = topBar.offsetHeight + 10;
+                }
+            }
+            // Place CAPTCHA near the top of the visual viewport so both the CAPTCHA
+            // image/input and the submit button below remain comfortably above the keyboard.
+            let desiredTopInVV = headerOffset + 14;
+            if (desiredTopInVV + rect.height + 24 > vvHeight) {
+                desiredTopInVV = Math.max(8, vvHeight - rect.height - 24);
+            }
+            const targetY = window.scrollY + rect.top - vvTop - desiredTopInVV;
             window.scrollTo({
                 top: Math.max(0, targetY),
                 behavior: 'auto'
@@ -3496,15 +3505,20 @@ function setupAuth() {
         if (!inputEl) return;
         const doScroll = () => scrollCaptchaContainerNow(inputEl);
         requestAnimationFrame(doScroll);
-        setTimeout(doScroll, 100);
-        setTimeout(doScroll, 250);
-        setTimeout(doScroll, 450);
-        setTimeout(doScroll, 750);
+        setTimeout(doScroll, 80);
+        setTimeout(doScroll, 200);
+        setTimeout(doScroll, 400);
+        setTimeout(doScroll, 700);
     };
     ['signin-captcha', 'signup-captcha'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
             el.addEventListener('focus', () => {
+                if (isMobileViewport()) {
+                    window.scrollCaptchaIntoView(el);
+                }
+            });
+            el.addEventListener('click', () => {
                 if (isMobileViewport()) {
                     window.scrollCaptchaIntoView(el);
                 }
