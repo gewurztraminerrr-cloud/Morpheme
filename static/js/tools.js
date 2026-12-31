@@ -10873,6 +10873,7 @@ function closePrivateChat() {
     setPMState(pmState);
 }
 
+window.openPrivateChat = openPrivateChat;
 async function openPrivateChat(username, clearHistory = false) {
     // Check if current user is timed out before opening private chat
     try {
@@ -11094,20 +11095,36 @@ async function fetchAndRenderFriends() {
 
         if (data.error) return;
 
+        const unreadSenders = Array.isArray(window._unreadPMSenders) ? window._unreadPMSenders : [];
+        const unreadBannerHtml = unreadSenders.length > 0
+            ? `<div class="unread-pm-banner" style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; margin-bottom: 6px; border-radius: 10px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45);">
+                <span style="font-weight: 700; font-size: 0.85rem; color: #fca5a5;">Unread Private Messages:</span>
+                ${unreadSenders.map(s => {
+                    const safeS = String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, "\\'");
+                    return `<button type="button" onclick="window.openPrivateChat('${safeS}')" style="padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(239,68,68,0.6); background: rgba(239,68,68,0.25); color: #fff; font-weight: 600; font-size: 0.82rem; cursor: pointer;">💬 ${String(s).replace(/</g, '&lt;')}</button>`;
+                }).join('')}
+            </div>`
+            : '';
+
         if (data.friends.length === 0) {
-            friendsList.innerHTML = '<p class="placeholder">You haven\'t added any friends yet.</p>';
+            friendsList.innerHTML = unreadBannerHtml + '<p class="placeholder">You haven\'t added any friends yet.</p>';
             return;
         }
 
-        friendsList.innerHTML = data.friends.map(friend => {
+        const unreadSet = new Set(unreadSenders.map(s => String(s).toLowerCase()));
+        friendsList.innerHTML = unreadBannerHtml + data.friends.map(friend => {
             const ratingColor = getRatingColor(friend.rating);
             const isOnline = friend.is_online;
+            const hasUnread = unreadSet.has(String(friend.username).toLowerCase());
             const avatarHtml = friend.avatar_url
                 ? `<div class="friend-avatar-mini" style="background-image: url('${friend.avatar_url}')"></div>`
                 : `<div class="friend-avatar-mini" style="background-color: ${ratingColor}">${friend.username[0].toUpperCase()}</div>`;
             const canFollow = Boolean(isOnline && friend.room_id);
             const followBtnHtml = canFollow
                 ? `<button type="button" class="follow-btn friend-follow-btn" onclick="event.stopPropagation(); if (window.followUserToRoom) window.followUserToRoom('${String(friend.room_id).replace(/'/g, "\\'")}');" title="Follow ${friend.username} to their room">Follow</button>`
+                : '';
+            const unreadBtnHtml = hasUnread
+                ? `<button type="button" onclick="event.stopPropagation(); window.openPrivateChat('${String(friend.username).replace(/'/g, "\\'")}');" style="margin-top: 4px; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(239,68,68,0.7); background: #ef4444; color: #fff; font-size: 0.72rem; font-weight: 700; cursor: pointer;">Unread Message</button>`
                 : '';
 
             return `
@@ -11118,6 +11135,7 @@ async function fetchAndRenderFriends() {
                     </div>
                     <div class="friend-flag-mini">${window.getFlagHtml ? window.getFlagHtml(friend.country_flag) : (friend.country_flag || '🏳️')}</div>
                     ${followBtnHtml}
+                    ${unreadBtnHtml}
                 </div>
             `;
         }).join('');
@@ -11135,6 +11153,11 @@ async function checkForUnreadPMs() {
 
         const count = data.count || 0;
         const senders = data.senders || [];
+        const prevSendersKey = JSON.stringify(window._unreadPMSenders || []);
+        window._unreadPMSenders = count > 0 && Array.isArray(senders) ? senders : [];
+        if (JSON.stringify(window._unreadPMSenders) !== prevSendersKey && document.getElementById('profile-tab-friends')?.classList.contains('active')) {
+            fetchAndRenderFriends();
+        }
         const latestTimestamp = data.latest_timestamp;
         const pmState = getPMState();
 
