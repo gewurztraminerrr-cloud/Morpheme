@@ -10734,48 +10734,52 @@ select option,
 }
 
 
-/* PC/Desktop Login Layout — balanced vertical padding across desktops & laptops */
+/* PC/Desktop Login Layout — sit higher up and fit cleanly without vertical scrolling */
 @media (min-width: 901px) {
+    .pages:has(#page-login.active) {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
     #page-login {
-        padding-top: 28px !important;
-        padding-bottom: 28px !important;
+        padding-top: 6px !important;
+        padding-bottom: 10px !important;
     }
     #page-login .auth-container {
-        margin: 20px auto !important;
-        padding: 36px 40px !important;
+        margin: 8px auto !important;
+        padding: 28px 38px !important;
     }
     #page-login .auth-container h2 {
-        margin-bottom: 12px !important;
+        margin-bottom: 8px !important;
         font-size: 1.5rem !important;
     }
     #page-login #total-user-count {
-        margin-bottom: 18px !important;
+        margin-bottom: 12px !important;
         font-size: 0.82rem !important;
         min-height: 16px !important;
     }
     #page-login .auth-tabs {
-        margin-bottom: 22px !important;
+        margin-bottom: 14px !important;
     }
     #page-login .tab-btn {
         padding: 9px 14px !important;
         font-size: 0.95rem !important;
     }
     #page-login .auth-form {
-        gap: 16px !important;
+        gap: 11px !important;
     }
     #page-login .auth-form input,
     #page-login .auth-form select {
-        padding: 12px 15px !important;
+        padding: 10px 14px !important;
         font-size: 0.95rem !important;
     }
     #page-login .captcha-container {
-        margin-bottom: 10px !important;
+        margin-bottom: 4px !important;
     }
     #page-login .auth-form .error-message {
         min-height: 0 !important;
     }
     #page-login .auth-form button {
-        padding: 12px 16px !important;
+        padding: 11px 16px !important;
         font-size: 1rem !important;
     }
     #page-login #guest-login-btn {
@@ -10795,8 +10799,8 @@ select option,
     }
     #page-login .auth-container {
         max-width: 600px !important;
-        margin: 14px auto !important;
-        padding: 32px 48px !important;
+        margin: 8px auto !important;
+        padding: 30px 48px !important;
     }
 }
 
