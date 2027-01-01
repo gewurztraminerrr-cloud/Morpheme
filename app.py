@@ -14782,6 +14782,9 @@ def _explain_directed_pair(source, target, exact_mp=None, maneuver='all', maneuv
 
         rep_pairs = []
         rep_mp = 0
+        grouped_switch_descs = []
+        grouped_rem_s = set()
+        grouped_ins_t = set()
         if best_mp == 1 and s_len == t_len and ((pairs[0] == (1, 1) and min_s == 1) or (pairs[-1] == (s_len - 2, t_len - 2) and max_s == s_len - 2)):
             idx_r = 0 if min_s == 1 else s_len - 1
             rep_pairs.append(f"{source[idx_r]}→{target[idx_r]}")
@@ -14791,11 +14794,16 @@ def _explain_directed_pair(source, target, exact_mp=None, maneuver='all', maneuv
                 s_a, t_a = pairs[k]
                 s_b, t_b = pairs[k + 1]
                 if s_b - s_a > 1 and t_b - t_a > 1:
-                    s_gaps = [source[s] for s in range(s_a + 1, s_b) if s not in matched_s]
-                    t_gaps = [target[t] for t in range(t_a + 1, t_b) if t not in matched_t]
-                    if s_gaps and t_gaps:
-                        rep_pairs.append(f"{''.join(s_gaps)}→{''.join(t_gaps)}")
+                    s_gap_idxs = [s for s in range(s_a + 1, s_b) if s not in matched_s]
+                    t_gap_idxs = [t for t in range(t_a + 1, t_b) if t not in matched_t]
+                    if s_gap_idxs and t_gap_idxs:
+                        s_gaps_str = ''.join(source[s] for s in s_gap_idxs)
+                        t_gaps_str = ''.join(target[t] for t in t_gap_idxs)
+                        rep_pairs.append(f"{s_gaps_str}→{t_gaps_str}")
                         rep_mp += 2
+                        grouped_rem_s.update(s_gap_idxs)
+                        grouped_ins_t.update(t_gap_idxs)
+                        grouped_switch_descs.append(f"letter switch {s_gaps_str}→{t_gaps_str} (remove {s_gaps_str}, insert {t_gaps_str})")
 
         op_counts = {}
         if ins > 0:
@@ -14816,12 +14824,16 @@ def _explain_directed_pair(source, target, exact_mp=None, maneuver='all', maneuv
                 continue
 
         parts = []
-        if ins > 0:
-            ins_letters = [target[t] for t in range(t_len) if t not in matched_t]
-            parts.append(f"{ins} insertion{'s' if ins != 1 else ''} ({', '.join(ins_letters)})")
-        if pdel > 0:
-            rem_letters = [source[s] for s in range(min_s, max_s + 1) if s not in matched_s]
-            parts.append(f"{pdel} removal{'s' if pdel != 1 else ''} ({', '.join(rem_letters)})")
+        if grouped_switch_descs:
+            parts.extend(grouped_switch_descs)
+        rem_ins_letters = [target[t] for t in range(t_len) if t not in matched_t and t not in grouped_ins_t]
+        if rem_ins_letters:
+            n_ins = len(rem_ins_letters)
+            parts.append(f"{n_ins} insertion{'s' if n_ins != 1 else ''} ({', '.join(rem_ins_letters)})")
+        rem_del_letters = [source[s] for s in range(min_s, max_s + 1) if s not in matched_s and s not in grouped_rem_s]
+        if rem_del_letters:
+            n_del = len(rem_del_letters)
+            parts.append(f"{n_del} removal{'s' if n_del != 1 else ''} ({', '.join(rem_del_letters)})")
         if adj_swaps > 0:
             parts.append(f"{adj_swaps} adjacent switch{'es' if adj_swaps != 1 else ''} ({', '.join(adj_pairs)})")
         if non_adj_rel > 0:
