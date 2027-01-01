@@ -6631,6 +6631,27 @@ function updateProfileFieldCounter(key, text) {
 window.updateProfileFieldCounter = updateProfileFieldCounter;
 
 function setupProfileEditing(isOwner) {
+    const saveBar = document.getElementById('profile-save-bar');
+    const saveBtn = document.getElementById('profile-save-btn');
+    if (saveBar) {
+        saveBar.classList.toggle('hidden', !isOwner);
+    }
+    if (saveBtn && !saveBtn._boundProfileSave) {
+        saveBtn._boundProfileSave = true;
+        saveBtn.addEventListener('click', () => {
+            if (typeof window._flushPendingProfileSaves === 'function') {
+                window._flushPendingProfileSaves();
+            }
+            saveBtn.textContent = 'Saved ✓';
+            saveBtn.classList.add('is-saved');
+            clearTimeout(saveBtn._savedTimer);
+            saveBtn._savedTimer = setTimeout(() => {
+                saveBtn.textContent = 'Save';
+                saveBtn.classList.remove('is-saved');
+            }, 1500);
+        });
+    }
+
     const quoteCounter = document.getElementById('profile-quote-counter');
     const descCounter = document.getElementById('profile-desc-counter');
 

@@ -15095,6 +15095,40 @@ body.native-kb-open .page.active {
     padding-bottom: var(--native-kb-inset, 0px) !important;
 }
 
+.profile-save-bar {
+    display: flex;
+    justify-content: center;
+    margin-top: 6px;
+}
+
+.profile-save-bar.hidden {
+    display: none !important;
+}
+
+.profile-save-btn {
+    height: 28px;
+    padding: 0 16px;
+    border-radius: 7px;
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    transition: opacity 0.15s ease, transform 0.12s ease, background 0.15s ease;
+}
+
+.profile-save-btn:hover {
+    opacity: 0.92;
+}
+
+.profile-save-btn.is-saved {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    border-color: rgba(16, 185, 129, 0.7);
+}
+
 
 
 
