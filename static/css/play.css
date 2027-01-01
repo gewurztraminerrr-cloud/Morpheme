@@ -11653,6 +11653,7 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
         font-size: 16px !important;
         line-height: 24px !important;
         box-sizing: border-box !important;
+        transition: none !important;
     }
     #page-profile #profile-search-btn,
     #page-profile #profile-my-profile-btn {
