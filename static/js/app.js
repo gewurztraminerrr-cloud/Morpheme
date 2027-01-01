@@ -2303,6 +2303,10 @@ window.showPage = showPage;
         }
     }
 
+    if (pageId !== 'page-profile' && typeof window._flushPendingProfileSaves === 'function') {
+        window._flushPendingProfileSaves();
+    }
+
     // Prevent Google Password Manager / Android Autofill from offering saved passwords
     // on non-auth textboxes by keeping hidden password inputs as type="text" outside Login/Settings
     // and disabling native Android Autofill on all non-auth pages.

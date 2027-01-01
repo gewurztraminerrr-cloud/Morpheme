@@ -6678,6 +6678,28 @@ function setupProfileEditing(isOwner) {
             };
             checkEmptyState();
 
+            let _saveTimer = null;
+            let _lastSavedVal = (() => {
+                const initRaw = newEl.innerText.trim();
+                return (initRaw === field.placeholder ? '' : cleanProfileText(initRaw)).slice(0, field.max);
+            })();
+
+            const flushFieldSave = () => {
+                if (_saveTimer) {
+                    clearTimeout(_saveTimer);
+                    _saveTimer = null;
+                }
+                const raw = newEl.innerText.trim();
+                const cleaned = (raw === field.placeholder ? '' : cleanProfileText(raw)).slice(0, field.max);
+                if (cleaned !== _lastSavedVal) {
+                    _lastSavedVal = cleaned;
+                    saveProfileField(field.key, cleaned);
+                }
+                return cleaned;
+            };
+            window._pendingProfileSaveFlushers = window._pendingProfileSaveFlushers || {};
+            window._pendingProfileSaveFlushers[field.key] = flushFieldSave;
+
             newEl.addEventListener('focus', () => {
                 if (newEl.innerText.trim() === field.placeholder) {
                     newEl.innerText = '';
@@ -6686,9 +6708,7 @@ function setupProfileEditing(isOwner) {
             });
 
             newEl.addEventListener('blur', () => {
-                const raw = newEl.innerText.trim();
-                const cleaned = (raw === field.placeholder ? '' : cleanProfileText(raw)).slice(0, field.max);
-                saveProfileField(field.key, cleaned);
+                const cleaned = flushFieldSave();
                 if (!cleaned && (field.key === 'quote' || field.key === 'description')) {
                     newEl.innerText = field.placeholder;
                 }
@@ -6715,6 +6735,8 @@ function setupProfileEditing(isOwner) {
                 if (field.key === 'description' && typeof initCustomScrollbarForElement === 'function') {
                     initCustomScrollbarForElement('profile-description-val', 'profile-desc-scrollbar-track', 'profile-desc-scrollbar-thumb');
                 }
+                if (_saveTimer) clearTimeout(_saveTimer);
+                _saveTimer = setTimeout(flushFieldSave, 350);
             });
 
             newEl.addEventListener('keydown', (e) => {
@@ -6772,6 +6794,13 @@ function setupProfileEditing(isOwner) {
     });
 }
 
+window._flushPendingProfileSaves = function() {
+    if (!window._pendingProfileSaveFlushers) return;
+    Object.values(window._pendingProfileSaveFlushers).forEach(fn => {
+        try { if (typeof fn === 'function') fn(); } catch (e) {}
+    });
+};
+
 async function saveProfileField(key, value) {
     let maxLen = 100;
     if (key === 'full_name') maxLen = 50;
@@ -6784,6 +6813,7 @@ async function saveProfileField(key, value) {
         const response = await fetch('/api/profile/update', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
             body: JSON.stringify({ [key]: safeVal })
         });
         const data = await response.json();
