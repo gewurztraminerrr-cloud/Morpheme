@@ -15865,6 +15865,7 @@ async function initTournamentPlay() {
             spinner_params: data.params,
             bonus_word: data.bonus_word,
             all_words: data.all_words || [],
+            word_points: data.word_points || {},
             csw_only_words: data.csw_only_words || [],
             added_words: data.added_words || [],
             total_counts_by_len: data.total_counts_by_len || {},
@@ -16141,8 +16142,11 @@ async function handleTournamentWord(word, path = null) {
         return;
     }
 
-    // Use the same scoring rules as public rooms (3 and 4 letter words = 1pt, 5L = 2pts, 6L = 3pts, 7L = 5pts, and 8L+ = 11pts)
-    let pts = calculateWordScoreLocally(word, path);
+    // Prefer authoritative server-calculated word points (includes rarity/division bonuses)
+    const upperW = word.toUpperCase();
+    let pts = (window.lastGameState && window.lastGameState.word_points && typeof window.lastGameState.word_points[upperW] === 'number')
+        ? window.lastGameState.word_points[upperW]
+        : calculateWordScoreLocally(word, path);
 
     // Bonus Word
     let isBonus = false;
@@ -16273,7 +16277,8 @@ async function finishTournamentTurn(targetPage = 'tournaments') {
 
         const res = await response.json();
         if (res.success) {
-            alert(`Turn Complete! You scored ${tournamentScore} points.`);
+            const finalScore = (typeof res.score === 'number') ? res.score : tournamentScore;
+            alert(`Turn Complete! You scored ${finalScore} points.`);
         } else {
             alert("Error submitting score: " + res.error);
         }

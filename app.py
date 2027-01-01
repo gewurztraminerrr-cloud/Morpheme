@@ -19344,14 +19344,28 @@ def get_tournament_game_state():
         **{str(l): sum(1 for w in (all_words or []) if len(w) == l) for l in range(1, 31)}
     }
     
+    t_fmt = board_raw.get('board_format', 'Normal') if isinstance(board_raw, dict) else params.get('board_format', 'Normal')
+    t_bonus_cell = board_raw.get('bonus_cell') if isinstance(board_raw, dict) else None
+    t_word_points = {
+        str(w).upper(): calculate_word_score(
+            word=w,
+            bonus_word=bonus_word,
+            board_format=t_fmt,
+            bonus_cell=t_bonus_cell,
+            board=board
+        )
+        for w in (all_words or [])
+    }
+
     return jsonify({
         'tournament_id': t['id'],
         'round_number': t['current_round'],
         'board': board,
         'bonus_word': bonus_word,
-        'bonus_cell': board_raw.get('bonus_cell') if isinstance(board_raw, dict) else None,
-        'board_format': board_raw.get('board_format', 'Normal') if isinstance(board_raw, dict) else 'Normal',
+        'bonus_cell': t_bonus_cell,
+        'board_format': t_fmt,
         'all_words': all_words,
+        'word_points': t_word_points,
         'csw_only_words': t_csw_only,
         'added_words': t_added,
         'total_counts_by_len': t_counts_by_len,
