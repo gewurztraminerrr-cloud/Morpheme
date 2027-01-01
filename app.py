@@ -14090,6 +14090,17 @@ def _get_del1_map(dict_data, target_len):
     cache[target_len] = dmap
     return dmap
 
+def _get_anagram_map(dict_data, target_len):
+    cache = dict_data.setdefault('_anagram_cache', {})
+    if target_len in cache:
+        return cache[target_len]
+    amap = {}
+    for tw in dict_data['words']:
+        if len(tw) == target_len:
+            amap.setdefault(''.join(sorted(tw)), []).append(tw)
+    cache[target_len] = amap
+    return amap
+
 def _get_del1_sorted_map(dict_data, target_len):
     cache = dict_data.setdefault('_del1_sorted_cache', {})
     if target_len in cache:
@@ -14172,6 +14183,34 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
                         for i in range(sub_len - 1):
                             if sub[i] != sub[i + 1] and _matches(sub[:i] + sub[i + 1] + sub[i] + sub[i + 2:]):
                                 return True
+        if target_mp in (2, 3, 'all'):
+            seen_adj = set()
+            for d in allowed_diffs:
+                sub_len = source_len - d
+                if sub_len >= 5 or (d == 0 and sub_len >= 3):
+                    amap = _get_anagram_map(dict_data, sub_len)
+                    for start in range(source_len - sub_len + 1):
+                        key = ''.join(sorted(w[start:start + sub_len]))
+                        cands = amap.get(key)
+                        if cands:
+                            for cand in cands:
+                                if cand not in seen_adj:
+                                    seen_adj.add(cand)
+                                    if _matches(cand):
+                                        return True
+                    if maneuver_count in (None, 1, 2):
+                        smap = _get_del1_sorted_map(dict_data, sub_len)
+                        for start in range(source_len - sub_len + 1):
+                            sub = w[start:start + sub_len]
+                            for i in range(sub_len):
+                                key = ''.join(sorted(sub[:i] + sub[i + 1:]))
+                                cands = smap.get(key)
+                                if cands:
+                                    for cand in cands:
+                                        if cand not in seen_adj:
+                                            seen_adj.add(cand)
+                                            if _matches(cand):
+                                                return True
         return False
 
     if maneuver == 'switch_replace':
@@ -14185,14 +14224,10 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
                         if target_mp in (1, 'all'):
                             orig0, orig_end = sub[0], sub[-1]
                             for c in common_chars:
-                                if c != orig0:
-                                    cand = c + sub[1:]
-                                    if cand in dict_set and is_valid_candidate(w, cand, target_mp, direction, target_diff, dict_set, c_engine) and maneuver in classify_combo_maneuvers(w, cand, direction):
-                                        return True
-                                if c != orig_end:
-                                    cand = sub[:-1] + c
-                                    if cand in dict_set and is_valid_candidate(w, cand, target_mp, direction, target_diff, dict_set, c_engine) and maneuver in classify_combo_maneuvers(w, cand, direction):
-                                        return True
+                                if c != orig0 and _matches(c + sub[1:]):
+                                    return True
+                                if c != orig_end and _matches(sub[:-1] + c):
+                                    return True
                         if target_mp in (2, 3, 'all') and not (target_mp == 3 and d == 0) and sub_len > 4:
                             for i in range(1, sub_len - 1):
                                 orig = sub[i]
@@ -14267,6 +14302,34 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
                                     cand = rem[:j] + ch + rem[j:]
                                     if _matches(cand):
                                         return True
+        if target_mp in (2, 3, 'all'):
+            seen_rel = set()
+            for d in allowed_diffs:
+                sub_len = source_len - d
+                if sub_len >= 5:
+                    amap = _get_anagram_map(dict_data, sub_len)
+                    for start in range(source_len - sub_len + 1):
+                        key = ''.join(sorted(w[start:start + sub_len]))
+                        cands = amap.get(key)
+                        if cands:
+                            for cand in cands:
+                                if cand not in seen_rel:
+                                    seen_rel.add(cand)
+                                    if _matches(cand):
+                                        return True
+                    if maneuver_count in (None, 1, 2):
+                        smap = _get_del1_sorted_map(dict_data, sub_len)
+                        for start in range(source_len - sub_len + 1):
+                            sub = w[start:start + sub_len]
+                            for i in range(sub_len):
+                                key = ''.join(sorted(sub[:i] + sub[i + 1:]))
+                                cands = smap.get(key)
+                                if cands:
+                                    for cand in cands:
+                                        if cand not in seen_rel:
+                                            seen_rel.add(cand)
+                                            if _matches(cand):
+                                                return True
         return False
 
     if maneuver == 'insertion':
@@ -14353,6 +14416,31 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
                                             rem = sub[:i] + sub[i + 1:]
                                             if rem in d2map and any(_matches(cand) for cand in d2map[rem]):
                                                 return True
+        if target_mp in (2, 3, 'all') and maneuver_count in (None, 1):
+            seen_ins = set()
+            if target_diff is None or target_diff == 1:
+                smap_plus1 = _get_del1_sorted_map(dict_data, source_len + 1)
+                cands = smap_plus1.get(''.join(sorted(w)))
+                if cands:
+                    for cand in cands:
+                        if cand not in seen_ins:
+                            seen_ins.add(cand)
+                            if _matches(cand):
+                                return True
+            for d in allowed_diffs:
+                t_len = source_len - d
+                if t_len >= 5:
+                    smap = _get_del1_sorted_map(dict_data, t_len)
+                    sub_len = t_len - 1
+                    if sub_len >= 4:
+                        for start in range(source_len - sub_len + 1):
+                            cands = smap.get(''.join(sorted(w[start:start + sub_len])))
+                            if cands:
+                                for cand in cands:
+                                    if cand not in seen_ins:
+                                        seen_ins.add(cand)
+                                        if _matches(cand):
+                                            return True
         return False
 
     if maneuver == 'removal':
@@ -14396,6 +14484,25 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
                             for i in range(1, sub_len2 - 2):
                                 for j in range(i + 1, sub_len2 - 1):
                                     if _matches(sub[:i] + sub[i + 1:j] + sub[j + 1:]):
+                                        return True
+                    if t_len >= 5 and maneuver_count in (None, 1):
+                        if d >= 1:
+                            amap = _get_anagram_map(dict_data, t_len)
+                            sub_len = t_len + 1
+                            if sub_len <= source_len:
+                                for start in range(source_len - sub_len + 1):
+                                    sub = w[start:start + sub_len]
+                                    for i in range(1, sub_len - 1):
+                                        cands = amap.get(''.join(sorted(sub[:i] + sub[i + 1:])))
+                                        if cands and any(_matches(cand) for cand in cands):
+                                            return True
+                        if target_mp in (3, 'all'):
+                            smap = _get_del1_sorted_map(dict_data, t_len)
+                            for start in range(source_len - t_len + 1):
+                                sub = w[start:start + t_len]
+                                for i in range(1, t_len - 1):
+                                    cands = smap.get(''.join(sorted(sub[:i] + sub[i + 1:])))
+                                    if cands and any(_matches(cand) for cand in cands):
                                         return True
         return False
 
@@ -14548,7 +14655,7 @@ def tools_combo_explorer():
         disk_cache_dir = '/tmp/morpheme_combo_explorer_cache'
         disk_cache_file = os.path.join(
             disk_cache_dir,
-            f"v3_{dict_name}_{len(dict_data['words'])}_{length}_{target_mp}_{direction}_{target_diff}_{maneuver}_{maneuver_count}.json"
+            f"v4_{dict_name}_{len(dict_data['words'])}_{length}_{target_mp}_{direction}_{target_diff}_{maneuver}_{maneuver_count}.json"
         )
         if cache_key in COMBO_EXPLORER_CACHE:
             input_words = COMBO_EXPLORER_CACHE[cache_key]
