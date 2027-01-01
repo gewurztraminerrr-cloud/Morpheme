@@ -3325,12 +3325,28 @@ function setupProfileTool() {
         const positionDropdown = () => {
             if (!input) return;
             const rect = input.getBoundingClientRect();
-            profileDropdown.style.position = 'fixed';
-            profileDropdown.style.top = (rect.bottom + 6) + 'px';
-            profileDropdown.style.left = rect.left + 'px';
-            profileDropdown.style.width = rect.width + 'px';
-            profileDropdown.style.minWidth = Math.min(260, rect.width) + 'px';
-            profileDropdown.style.zIndex = '99999';
+            const isMobile = window.innerWidth <= 900 || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            const vw = window.innerWidth || document.documentElement.clientWidth;
+            const vh = (typeof window.getEffectiveViewportHeight === 'function')
+                ? window.getEffectiveViewportHeight()
+                : (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+            const topPx = Math.max(8, rect.bottom + 6);
+            let leftPx = rect.left;
+            let widthPx = rect.width;
+            if (isMobile) {
+                const maxMobileW = Math.max(200, vw - 16);
+                widthPx = Math.min(maxMobileW, Math.max(rect.width, Math.min(320, maxMobileW)));
+                leftPx = Math.max(8, Math.min(rect.left, vw - widthPx - 8));
+            }
+            const maxH = Math.max(110, Math.min(250, vh - topPx - 12));
+            profileDropdown.style.setProperty('position', 'fixed', 'important');
+            profileDropdown.style.setProperty('top', topPx + 'px', 'important');
+            profileDropdown.style.setProperty('left', leftPx + 'px', 'important');
+            profileDropdown.style.setProperty('width', widthPx + 'px', 'important');
+            profileDropdown.style.setProperty('min-width', widthPx + 'px', 'important');
+            profileDropdown.style.setProperty('max-width', (vw - 16) + 'px', 'important');
+            profileDropdown.style.setProperty('max-height', maxH + 'px', 'important');
+            profileDropdown.style.setProperty('z-index', '99999', 'important');
         };
         if (friends === null) {
             profileDropdown.innerHTML = `<div class="friends-dropdown-empty">Please log in to view your friends list.</div>`;
@@ -3387,15 +3403,7 @@ function setupProfileTool() {
             <div class="friends-dropdown-header"><span>Friends (${friends.length})</span></div>
             <div class="friends-dropdown-list">${itemsHtml}</div>
         `;
-        if (input) {
-            const rect = input.getBoundingClientRect();
-            profileDropdown.style.position = 'fixed';
-            profileDropdown.style.top = (rect.bottom + 6) + 'px';
-            profileDropdown.style.left = rect.left + 'px';
-            profileDropdown.style.width = rect.width + 'px';
-            profileDropdown.style.minWidth = Math.min(260, rect.width) + 'px';
-            profileDropdown.style.zIndex = '99999';
-        }
+        positionDropdown();
         profileDropdown.classList.remove('hidden');
     }
 
