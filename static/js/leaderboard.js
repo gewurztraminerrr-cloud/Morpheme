@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 <div class="lb-search">
                     <div class="lb-search-input-wrap">
-                        <input type="text" id="lb-search-input" placeholder="Search Username..." autocomplete="off">
+                        <input type="search" id="lb-search-input" name="lb_player_q" placeholder="Search Player..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-autocomplete="none">
                         <div id="lb-friends-dropdown" class="friends-invite-dropdown hidden" role="listbox"></div>
                     </div>
                     <button type="button" id="lb-find-user-btn" class="lb-search-btn">FIND USER</button>

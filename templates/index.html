@@ -3713,7 +3713,7 @@
                             <div class="friends-invite-header">
                                 <div class="friends-invite-input-wrap">
                                     <input type="text" id="friends-invite-input"
-                                        placeholder="Enter Username(s)..." autocomplete="off" spellcheck="false">
+                                        placeholder="Enter Player(s)..." autocomplete="off" spellcheck="false">
                                     <div id="friends-invite-dropdown" class="friends-invite-dropdown hidden" role="listbox"></div>
                                 </div>
                                 <button id="invite-friends-btn" class="sf-action-btn">Send
@@ -4257,7 +4257,7 @@
                                 <h3>Score Sum</h3>
                             </div>
                             <div class="score-sum-controls" style="display: flex; gap: 8px; margin-bottom: 10px; padding: 0 5px; align-items: center;">
-                                <input type="text" id="score-sum-search" placeholder="Search Username..." style="flex: 1; min-width: 100px; padding: 6px 10px; font-size: 0.8rem; border-radius: 6px; background: var(--input-bg); color: var(--text-primary); border: 1px solid var(--input-border); outline: none;">
+                                <input type="text" id="score-sum-search" placeholder="Search Player..." style="flex: 1; min-width: 100px; padding: 6px 10px; font-size: 0.8rem; border-radius: 6px; background: var(--input-bg); color: var(--text-primary); border: 1px solid var(--input-border); outline: none;">
                                 <button id="score-sum-find-me-btn" style="padding: 6px 10px; font-size: 0.8rem; border-radius: 6px; background: var(--input-bg); color: var(--text-primary); border: 1px solid var(--input-border); cursor: pointer; font-weight: 500; transition: all 0.2s;">Find Me</button>
                                 <span id="score-sum-player-count" style="font-size: 0.75rem; opacity: 0.7; white-space: nowrap;">Players: 0</span>
                             </div>
@@ -4433,7 +4433,7 @@
                             <span id="forum-viewers-badge" class="forum-cat-today-badge has-posts" title="1 person viewing the Forums">1 viewing</span>
                         </div>
                         <div class="forum-search-box">
-                            <input type="text" id="forum-user-search-input" placeholder="Enter Username To Show Their Posts..."
+                            <input type="text" id="forum-user-search-input" placeholder="Enter Player To Show Their Posts..."
                                 autocomplete="off">
                             <button id="forum-user-search-btn">🔍</button>
                         </div>
@@ -6464,7 +6464,7 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                                 Kicks user from their current room and blocks them from playing in all rooms. Offense timeouts start at <strong>10 minutes</strong> and increase exponentially for repeat offenses (20m, 40m, 80m...). Decay restores timeout duration back towards 10 minutes over offense-free time. <strong>(Note: .1 hour = 6 minutes, 1 = 1 hour, 24 = 1 day)</strong>
                             </p>
                             <div class="timeout-actions-row" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; align-items: center;">
-                                <input type="text" id="timeout-username-input" placeholder="Enter Username To Timeout..." style="flex: 1; min-width: 180px;">
+                                <input type="text" id="timeout-username-input" placeholder="Enter Player To Timeout..." style="flex: 1; min-width: 180px;">
                                 <div class="timeout-duration-box" style="display: inline-flex; align-items: center; gap: 6px; background: var(--bg-surface); padding: 4px 10px; border-radius: 6px; border: 1px solid var(--input-border);">
                                     <label for="timeout-hours-input" style="font-size: 0.85rem; color: var(--text-secondary); white-space: nowrap; margin: 0;">Duration (Hours): <span style="font-size: 0.78rem; color: #f59e0b; font-weight: 600;">(.1 = 6 min)</span></label>
                                     <input type="number" id="timeout-hours-input" placeholder="Auto" min="0.1" max="168" step="0.1" style="width: 70px; padding: 4px 6px; text-align: center;" title="Note: .1 = 6 minutes, 1 = 1 hour, 24 = 1 day">
@@ -6486,7 +6486,7 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                             </div>
                             <p style="font-size: 0.85rem; color: #f43f5e; margin-bottom: 12px;"><strong>CRITICAL WARNING:</strong> This will permanently delete the user account, erase all stats/posts/ratings, and <strong>automatically blacklist their associated IP address(es)</strong> to block new registrations and reconnects.</p>
                             <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
-                                <input type="text" id="ban-username-input" placeholder="Enter Username To Permanently Ban..." style="flex: 1; min-width: 200px;">
+                                <input type="text" id="ban-username-input" placeholder="Enter Player To Permanently Ban..." style="flex: 1; min-width: 200px;">
                                 <button id="ban-user-btn" class="mod-full-btn remove" style="min-width: 160px;">Ban & Erase User</button>
                             </div>
                             <div>
@@ -6884,7 +6884,7 @@ LIC (Letters In Common): The letters are there, but are they arranged in such a 
                         </div>
                         <div id="mod-status-area" style="min-height: 25px; margin-bottom: 10px; font-weight: 600; font-size: 0.9rem;"></div>
                         <div class="mod-add-section" style="width: 100%; box-sizing: border-box;">
-                            <input type="text" id="new-mod-username" placeholder="Enter Username To Add...">
+                            <input type="text" id="new-mod-username" placeholder="Enter Player To Add...">
                             <button id="add-mod-btn" class="add-mod-btn">Add Moderator</button>
                         </div>
                         <div class="mod-list-title" style="margin-top: 15px; margin-bottom: 10px;">Current Moderators</div>
@@ -11474,7 +11474,7 @@ Achievements Tables (Top to Bottom):
     <script src="/js/lobby.js?v=1796250008"></script>
     <script src="/js/play.js?v=1796250029"></script>
     <script src="/js/tournaments.js?v=1795770012"></script>
-    <script src="/js/leaderboard.js?v=1793464011"></script>
+    <script src="/js/leaderboard.js?v=1793464012"></script>
     <script src="/js/mobile_scroller.js?v=1794073000"></script>
     <script src="/js/tools.js?v=1795770104"></script>
     <script src="/js/store.js?v=1794019003"></script>
