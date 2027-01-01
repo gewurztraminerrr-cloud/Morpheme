@@ -6634,7 +6634,8 @@ function syncProfileSaveBarPosition() {
     const saveBar = document.getElementById('profile-save-bar');
     if (!saveBar || saveBar.classList.contains('hidden')) return;
     const hdr = document.querySelector('.header');
-    const hdrBottom = hdr ? Math.max(0, Math.round(hdr.getBoundingClientRect().bottom)) : 0;
+    const hdrRectBottom = hdr ? hdr.getBoundingClientRect().bottom : 0;
+    const hdrBottom = hdrRectBottom > 0 ? Math.ceil(hdrRectBottom) + 3 : 0;
     saveBar.style.top = hdrBottom + 'px';
 }
 if (!window._profileSaveBarScrollBound) {
