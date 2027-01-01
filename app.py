@@ -14046,13 +14046,6 @@ def _classify_pair_maneuvers(source, target, limit=3, exact_mp=None, return_coun
                     counts.setdefault('switch_replace', set()).add(1)
             else:
                 rep_mp = 0
-                if s_len == t_len:
-                    if pairs[0] == (1, 1) and min(matched_s) == 1:
-                        types.add('switch_replace')
-                        rep_mp += 1
-                    if pairs[-1] == (s_len - 2, t_len - 2) and max(matched_s) == s_len - 2:
-                        types.add('switch_replace')
-                        rep_mp += 1
                 for k in range(len(pairs) - 1):
                     s_a, t_a = pairs[k]
                     s_b, t_b = pairs[k + 1]
@@ -14554,7 +14547,7 @@ def tools_combo_explorer():
         disk_cache_dir = '/tmp/morpheme_combo_explorer_cache'
         disk_cache_file = os.path.join(
             disk_cache_dir,
-            f"v2_{dict_name}_{len(dict_data['words'])}_{length}_{target_mp}_{direction}_{target_diff}_{maneuver}_{maneuver_count}.json"
+            f"v3_{dict_name}_{len(dict_data['words'])}_{length}_{target_mp}_{direction}_{target_diff}_{maneuver}_{maneuver_count}.json"
         )
         if cache_key in COMBO_EXPLORER_CACHE:
             input_words = COMBO_EXPLORER_CACHE[cache_key]
@@ -14686,13 +14679,6 @@ def _explain_directed_pair(source, target, exact_mp=None, maneuver='all', maneuv
             rep_pairs.append(f"{source[idx_r]}→{target[idx_r]}")
             rep_mp = 1
         else:
-            if s_len == t_len:
-                if pairs[0] == (1, 1) and min_s == 1:
-                    rep_pairs.append(f"{source[0]}→{target[0]}")
-                    rep_mp += 1
-                if pairs[-1] == (s_len - 2, t_len - 2) and max_s == s_len - 2:
-                    rep_pairs.append(f"{source[s_len - 1]}→{target[t_len - 1]}")
-                    rep_mp += 1
             for k in range(len(pairs) - 1):
                 s_a, t_a = pairs[k]
                 s_b, t_b = pairs[k + 1]
