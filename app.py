@@ -19352,8 +19352,7 @@ def get_tournament_game_state():
             bonus_word=bonus_word,
             board_format=t_fmt,
             bonus_cell=t_bonus_cell,
-            board=board,
-            apply_divisions=False
+            board=board
         )
         for w in (all_words or [])
     }
@@ -19467,14 +19466,13 @@ def submit_tournament_score():
             fmt = params.get('board_format', 'Normal')
             bonus_cell = board_raw.get('bonus_cell') if isinstance(board_raw, dict) else None
             
-            # Authoritative scoring calculation from scoring.py (standard Boggle scoring without divisions)
+            # Authoritative scoring calculation from scoring.py
             pts = calculate_word_score(
                 word=word,
                 bonus_word=target_bonus_word,
                 board_format=fmt,
                 bonus_cell=bonus_cell,
-                board=board,
-                apply_divisions=False
+                board=board
             )
             
             valid_words.append({
@@ -19581,14 +19579,13 @@ def save_tournament_draft():
             fmt = params.get('board_format', 'Normal')
             bonus_cell = board_raw.get('bonus_cell') if isinstance(board_raw, dict) else None
             
-            # Authoritative scoring calculation from scoring.py (standard Boggle scoring without divisions)
+            # Authoritative scoring calculation from scoring.py
             pts = calculate_word_score(
                 word=word,
                 bonus_word=target_bonus_word,
                 board_format=fmt,
                 bonus_cell=bonus_cell,
-                board=board,
-                apply_divisions=False
+                board=board
             )
             
             valid_words.append({
