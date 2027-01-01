@@ -4499,8 +4499,7 @@ document.addEventListener('visibilitychange', () => {
     }
 
     ['pointerdown', 'touchstart'].forEach(evt => {
-        document.addEventListener(evt, (e) => {
-            if (e && e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+        document.addEventListener(evt, () => {
             if (window.MorphemeAudioBridge && window.MorphemeAudioBridge.postMessage) {
                 try {
                     window.MorphemeAudioBridge.postMessage(JSON.stringify({ action: 'hideSystemBars' }));
@@ -4512,11 +4511,10 @@ document.addEventListener('visibilitychange', () => {
     // In mobile browsers (e.g. Chrome), if fullscreen was lost (Back button, page reload,
     // returning from background, or closing Full List modal), re-request fullscreen on the
     // next user tap so the status bar and browser chrome stay hidden.
-    document.addEventListener('click', (e) => {
+    document.addEventListener('click', () => {
         if (!isMobileDevice()) return;
         if (window.MorphemeAudioBridge || window.MorphemeFilePicker) return;
         if (!window._gatewayPassed) return;
-        if (e && e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
         if (!document.fullscreenElement && !document.webkitFullscreenElement) {
             attemptFullscreen(true);
         }

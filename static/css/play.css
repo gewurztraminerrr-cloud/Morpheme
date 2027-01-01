@@ -6660,7 +6660,7 @@ body[class*="theme-light-"] #random-words-table-body .suggested-word-cell,
     font-size: 1rem;
     height: 46px;
     box-sizing: border-box;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: all 0.3s ease;
 }
 
 #profile-search-input:focus {
@@ -11653,7 +11653,6 @@ body[class*="theme-light-"] .definitions-panel.winner-flash .intermission-winner
         font-size: 16px !important;
         line-height: 24px !important;
         box-sizing: border-box !important;
-        transition: none !important;
     }
     #page-profile #profile-search-btn,
     #page-profile #profile-my-profile-btn {
