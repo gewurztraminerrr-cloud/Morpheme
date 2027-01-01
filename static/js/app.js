@@ -4498,15 +4498,14 @@ document.addEventListener('visibilitychange', () => {
         }
     }
 
-    ['pointerdown', 'touchstart'].forEach(evt => {
-        document.addEventListener(evt, () => {
-            if (window.MorphemeAudioBridge && window.MorphemeAudioBridge.postMessage) {
-                try {
-                    window.MorphemeAudioBridge.postMessage(JSON.stringify({ action: 'hideSystemBars' }));
-                } catch(e) {}
-            }
-        }, { passive: true, capture: true });
-    });
+    document.addEventListener('pointerdown', (e) => {
+        if (e && e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+        if (window.MorphemeAudioBridge && window.MorphemeAudioBridge.postMessage) {
+            try {
+                window.MorphemeAudioBridge.postMessage(JSON.stringify({ action: 'hideSystemBars' }));
+            } catch(e) {}
+        }
+    }, { passive: true, capture: true });
 
     // In mobile browsers (e.g. Chrome), if fullscreen was lost (Back button, page reload,
     // returning from background, or closing Full List modal), re-request fullscreen on the
