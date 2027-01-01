@@ -3254,14 +3254,264 @@ function setupProfileTool() {
     }
 
     if (input) {
-        input.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') performProfileSearch(input.value);
-        });
         input.addEventListener('input', () => {
             const errorEl = document.getElementById('profile-search-error');
             if (errorEl) {
                 errorEl.style.display = 'none';
                 errorEl.innerText = '';
+            }
+        });
+    }
+
+    // Friends Dropdown for Profile Username Search (matches Leaderboards)
+    const profileDropdown = document.getElementById('profile-friends-dropdown');
+    let profileFriendsCache = null;
+    let isFetchingProfileFriends = false;
+    let profileJustSelected = false;
+    let profileDropdownState = { matches: [], selectedIndex: -1, query: '' };
+
+    function escapeHtmlProfileDd(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    async function fetchProfileFriendsList(force = false) {
+        if (profileFriendsCache !== null && !force) return profileFriendsCache;
+        if (isFetchingProfileFriends) return profileFriendsCache || [];
+        isFetchingProfileFriends = true;
+        try {
+            const res = await fetch('/api/friends/list');
+            if (res.ok) {
+                const data = await res.json();
+                profileFriendsCache = data.friends || [];
+                return profileFriendsCache;
+            } else if (res.status === 401) {
+                profileFriendsCache = null;
+                return null;
+            }
+        } catch (e) {
+            console.warn('[profile] Failed to fetch friends list:', e);
+        } finally {
+            isFetchingProfileFriends = false;
+        }
+        return profileFriendsCache || [];
+    }
+
+    function filterProfileFriends(friends, query) {
+        if (friends === null) return null;
+        if (!Array.isArray(friends)) return [];
+        if (!query) return friends;
+        const qLower = query.toLowerCase();
+        return friends.filter(f => (f.username || '').toLowerCase().startsWith(qLower));
+    }
+
+    function hideProfileFriendsDropdown() {
+        if (profileDropdown) {
+            profileDropdown.classList.add('hidden');
+            profileDropdown.innerHTML = '';
+        }
+        profileDropdownState.matches = [];
+        profileDropdownState.selectedIndex = -1;
+        profileDropdownState.query = '';
+    }
+
+    function renderProfileFriendsDropdown(friends, query, selectedIdx = 0) {
+        if (!profileDropdown) return;
+        if (friends === null) {
+            profileDropdown.innerHTML = `<div class="friends-dropdown-empty">Please log in to view your friends list.</div>`;
+            profileDropdown.classList.remove('hidden');
+            profileDropdownState.matches = [];
+            profileDropdownState.selectedIndex = -1;
+            return;
+        }
+        if (friends.length === 0) {
+            const emptyMessage = query
+                ? `No friends starting with "<strong>${escapeHtmlProfileDd(query)}</strong>"`
+                : 'No friends found on your list.';
+            profileDropdown.innerHTML = `
+                <div class="friends-dropdown-header"><span>Friends (0)</span></div>
+                <div class="friends-dropdown-empty">${emptyMessage}</div>
+            `;
+            profileDropdown.classList.remove('hidden');
+            profileDropdownState.matches = [];
+            profileDropdownState.selectedIndex = -1;
+            return;
+        }
+
+        profileDropdownState.matches = friends;
+        profileDropdownState.selectedIndex = Math.max(0, Math.min(selectedIdx, friends.length - 1));
+        profileDropdownState.query = query;
+
+        const itemsHtml = friends.map((friend, idx) => {
+            const uname = friend.username || '';
+            const qLen = query ? query.length : 0;
+            let nameHtml;
+            if (qLen > 0 && uname.toLowerCase().startsWith(query.toLowerCase())) {
+                nameHtml = `<strong>${escapeHtmlProfileDd(uname.slice(0, qLen))}</strong>${escapeHtmlProfileDd(uname.slice(qLen))}`;
+            } else {
+                nameHtml = escapeHtmlProfileDd(uname);
+            }
+            const initial = uname ? uname[0].toUpperCase() : '?';
+            const avatarStyle = friend.avatar_url ? `style="background-image: url('${friend.avatar_url}');"` : '';
+            const flagHtml = window.getFlagHtml ? window.getFlagHtml(friend.country_flag) : (friend.country_flag || '');
+            const onlineDot = friend.is_online ? '<span class="friends-dropdown-online" title="Online"></span>' : '';
+
+            return `
+                <div class="friends-dropdown-item ${idx === profileDropdownState.selectedIndex ? 'active' : ''}" data-index="${idx}" role="option">
+                    <div class="friends-dropdown-avatar" ${avatarStyle}>${friend.avatar_url ? '' : initial}</div>
+                    ${flagHtml ? `<span class="friends-dropdown-flag">${flagHtml}</span>` : ''}
+                    <span class="friends-dropdown-name">${nameHtml}</span>
+                    ${onlineDot}
+                </div>
+            `;
+        }).join('');
+
+        profileDropdown.innerHTML = `
+            <div class="friends-dropdown-header"><span>Friends (${friends.length})</span></div>
+            <div class="friends-dropdown-list">${itemsHtml}</div>
+        `;
+        profileDropdown.classList.remove('hidden');
+    }
+
+    function updateProfileDropdownSelection(newIdx) {
+        if (!profileDropdown || profileDropdownState.matches.length === 0) return;
+        const count = profileDropdownState.matches.length;
+        const clamped = ((newIdx % count) + count) % count;
+        profileDropdownState.selectedIndex = clamped;
+        const items = profileDropdown.querySelectorAll('.friends-dropdown-item');
+        items.forEach((el, i) => el.classList.toggle('active', i === clamped));
+        const activeItem = items[clamped];
+        if (activeItem) {
+            const itemTop = activeItem.offsetTop;
+            const itemBottom = itemTop + activeItem.offsetHeight;
+            if (itemTop < profileDropdown.scrollTop) {
+                profileDropdown.scrollTop = itemTop;
+            } else if (itemBottom > profileDropdown.scrollTop + profileDropdown.clientHeight) {
+                profileDropdown.scrollTop = itemBottom - profileDropdown.clientHeight;
+            }
+        }
+    }
+
+    function selectProfileFriendItem(friend) {
+        if (!friend || !friend.username || !input) return;
+        profileJustSelected = true;
+        input.value = friend.username;
+        hideProfileFriendsDropdown();
+        performProfileSearch(friend.username);
+    }
+
+    async function showProfileDropdownWithMatches(forceFetch = false) {
+        if (!input) return;
+        const query = input.value.trim();
+        const friends = await fetchProfileFriendsList(forceFetch);
+        const filtered = filterProfileFriends(friends, query);
+        renderProfileFriendsDropdown(filtered, query, 0);
+    }
+
+    if (input && profileDropdown) {
+        input.addEventListener('focus', () => {
+            if (profileJustSelected) {
+                profileJustSelected = false;
+                return;
+            }
+            showProfileDropdownWithMatches(true);
+        });
+        input.addEventListener('click', () => {
+            if (profileJustSelected) {
+                profileJustSelected = false;
+                return;
+            }
+            showProfileDropdownWithMatches(true);
+        });
+        input.addEventListener('input', () => {
+            profileJustSelected = false;
+            showProfileDropdownWithMatches(false);
+        });
+        input.addEventListener('keydown', (e) => {
+            if (profileDropdown.classList.contains('hidden')) {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    showProfileDropdownWithMatches(true);
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    performProfileSearch(input.value);
+                }
+                return;
+            }
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                updateProfileDropdownSelection(profileDropdownState.selectedIndex + 1);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                updateProfileDropdownSelection(profileDropdownState.selectedIndex - 1);
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (profileDropdownState.matches.length > 0 && profileDropdownState.selectedIndex >= 0) {
+                    const sel = profileDropdownState.matches[profileDropdownState.selectedIndex];
+                    if (sel) {
+                        selectProfileFriendItem(sel);
+                        return;
+                    }
+                }
+                hideProfileFriendsDropdown();
+                performProfileSearch(input.value);
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                hideProfileFriendsDropdown();
+            } else if (e.key === 'Tab') {
+                if (profileDropdownState.matches.length > 0 && profileDropdownState.selectedIndex >= 0) {
+                    const sel = profileDropdownState.matches[profileDropdownState.selectedIndex];
+                    if (sel) {
+                        e.preventDefault();
+                        selectProfileFriendItem(sel);
+                    }
+                } else {
+                    hideProfileFriendsDropdown();
+                }
+            }
+        });
+
+        let profTouchStartY = 0;
+        let profIsTouchScroll = false;
+        profileDropdown.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches[0]) {
+                profTouchStartY = e.touches[0].clientY;
+                profIsTouchScroll = false;
+            }
+        }, { passive: true });
+        profileDropdown.addEventListener('touchmove', (e) => {
+            if (e.touches && e.touches[0] && Math.abs(e.touches[0].clientY - profTouchStartY) > 8) {
+                profIsTouchScroll = true;
+            }
+        }, { passive: true });
+        profileDropdown.addEventListener('touchend', (e) => {
+            if (profIsTouchScroll) return;
+            const item = e.target.closest('.friends-dropdown-item');
+            if (item) {
+                const idx = parseInt(item.dataset.index, 10);
+                if (!isNaN(idx) && profileDropdownState.matches[idx]) {
+                    e.preventDefault();
+                    selectProfileFriendItem(profileDropdownState.matches[idx]);
+                }
+            }
+        });
+        profileDropdown.addEventListener('click', (e) => {
+            const item = e.target.closest('.friends-dropdown-item');
+            if (item) {
+                const idx = parseInt(item.dataset.index, 10);
+                if (!isNaN(idx) && profileDropdownState.matches[idx]) {
+                    selectProfileFriendItem(profileDropdownState.matches[idx]);
+                }
+            }
+        });
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.profile-search-input-wrap')) {
+                hideProfileFriendsDropdown();
             }
         });
     }

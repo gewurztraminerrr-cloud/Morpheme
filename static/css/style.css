@@ -15144,6 +15144,23 @@ body.native-kb-open .page.active {
     border-color: rgba(16, 185, 129, 0.7);
 }
 
+#page-profile .combo-control-panel {
+    overflow: visible !important;
+    position: relative;
+    z-index: 30;
+}
+
+.profile-search-input-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+}
+
+.profile-search-input-wrap > input {
+    width: 100%;
+}
+
 
 
 
