@@ -4089,9 +4089,10 @@ body.forum-create-keyboard-open #forum-view-create textarea#forum-post-content {
 }
 
 
-/* Responses to Me / My Threads Sub-tabs */
+/* Responses / Posts / Threads Sub-tabs */
 .forum-responders-subtabs {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     padding: 12px 2px 6px 16px;

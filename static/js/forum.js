@@ -497,6 +497,8 @@ const Forum = {
                 if (this.currentCategoryId === 'responders') {
                     if (this.respondersActiveSubtab === 'my-threads') {
                         await this.loadMyThreadsFeed();
+                    } else if (this.respondersActiveSubtab === 'my-posts') {
+                        await this.loadMyPostsFeed();
                     } else {
                         await this.loadRespondersFeed();
                     }
@@ -1549,9 +1551,9 @@ const Forum = {
             respondersHtml = `
                 <div class="forum-cat-item forum-responders-tab ${isRespActive ? 'active' : ''} ${hasNewResp ? 'has-new' : ''}" data-id="responders">
                     <span class="forum-cat-name">
-                        <span class="forum-cat-name-text">Responses to Me / My Threads</span>
+                        <span class="forum-cat-name-text">Responses / Posts / Threads</span>
                     </span>
-                    <span class="forum-cat-desc">Recent replies to you and threads you created</span>
+                    <span class="forum-cat-desc">Recent replies to you, your posts, and threads you created</span>
                 </div>
             `;
         }
@@ -1638,7 +1640,7 @@ const Forum = {
             }
         };
 
-        setForumHeader('Responses to Me / My Threads', 'Recent replies to your posts and threads you started across the Forum.');
+        setForumHeader('Responses / Posts / Threads', 'Recent replies to your posts, your posts, and threads you started across the Forum.');
 
         const newPostBtn = document.getElementById('forum-new-post-btn');
         if (newPostBtn) newPostBtn.classList.add('hidden');
@@ -1692,8 +1694,41 @@ const Forum = {
         this.updateRespondersSubtabUI(subtab);
         if (subtab === 'my-threads') {
             await this.loadMyThreadsFeed();
+        } else if (subtab === 'my-posts') {
+            await this.loadMyPostsFeed();
         } else {
             await this.loadRespondersFeed();
+        }
+    },
+
+    loadMyPostsFeed: async function () {
+        const postsList = document.getElementById('forum-posts-list');
+        if (!postsList) return;
+        const username = window.currentUser;
+        if (!username || window.currentUserIsGuest) {
+            postsList.innerHTML = `<div class="forum-placeholder"><p>Log in to view your posts.</p></div>`;
+            return;
+        }
+        postsList.innerHTML = '<div class="forum-loading">Loading your posts...</div>';
+        try {
+            const res = await fetch(`/api/forum/posts/user/${encodeURIComponent(username)}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const posts = data.posts || [];
+            if (posts.length === 0) {
+                postsList.innerHTML = `
+                    <div class="forum-placeholder">
+                        <div class="placeholder-icon">💬</div>
+                        <h3>No posts yet</h3>
+                        <p>Posts and replies you make in any Forum thread will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+            this.renderPosts(posts);
+        } catch (err) {
+            console.error('[Forum] Error loading user posts:', err);
+            postsList.innerHTML = `<div class="forum-error">Failed to load your posts.</div>`;
         }
     },
 
