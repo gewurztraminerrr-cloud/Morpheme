@@ -15119,6 +15119,8 @@ body.native-kb-open .page.active {
 }
 
 .profile-save-btn {
+    width: calc(100% - 32px);
+    max-width: 1050px;
     height: 28px;
     padding: 0 16px;
     border-radius: 7px;
