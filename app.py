@@ -14210,7 +14210,7 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
             for s in dirs:
                 for d in allowed_diffs:
                     t_len = source_len - d
-                    if t_len >= 5:
+                    if d > 0 and t_len >= 5:
                         sub_len = t_len - 1
                         if sub_len >= 4:
                             dmap = _get_del1_map(dict_data, t_len)
@@ -14224,7 +14224,7 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
                                             if sw in dmap and any(_matches(cand) for cand in dmap[sw]):
                                                 return True
                     sub_len_rem = t_len + 1
-                    if 5 <= sub_len_rem <= source_len:
+                    if d > 0 and 5 <= sub_len_rem <= source_len:
                         for start in range(source_len - sub_len_rem + 1):
                             sub = s[start:start + sub_len_rem]
                             for j in range(1, sub_len_rem - 1):
