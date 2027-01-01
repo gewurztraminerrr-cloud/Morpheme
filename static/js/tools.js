@@ -6678,17 +6678,12 @@ function setupProfileEditing(isOwner) {
             };
             checkEmptyState();
 
-            let _saveTimer = null;
             let _lastSavedVal = (() => {
                 const initRaw = newEl.innerText.trim();
                 return (initRaw === field.placeholder ? '' : cleanProfileText(initRaw)).slice(0, field.max);
             })();
 
             const flushFieldSave = () => {
-                if (_saveTimer) {
-                    clearTimeout(_saveTimer);
-                    _saveTimer = null;
-                }
                 const raw = newEl.innerText.trim();
                 const cleaned = (raw === field.placeholder ? '' : cleanProfileText(raw)).slice(0, field.max);
                 if (cleaned !== _lastSavedVal) {
@@ -6735,8 +6730,6 @@ function setupProfileEditing(isOwner) {
                 if (field.key === 'description' && typeof initCustomScrollbarForElement === 'function') {
                     initCustomScrollbarForElement('profile-description-val', 'profile-desc-scrollbar-track', 'profile-desc-scrollbar-thumb');
                 }
-                if (_saveTimer) clearTimeout(_saveTimer);
-                _saveTimer = setTimeout(flushFieldSave, 350);
             });
 
             newEl.addEventListener('keydown', (e) => {
