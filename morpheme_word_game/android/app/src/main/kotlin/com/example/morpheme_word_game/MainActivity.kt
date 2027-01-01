@@ -8,6 +8,7 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.view.View
 import android.view.WindowInsets
+import android.view.WindowInsetsAnimation
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.autofill.AutofillManager
@@ -83,6 +84,7 @@ class MainActivity: FlutterActivity() {
     }
 
     private var isKeyboardOpen: Boolean = false
+    private var isImeAnimating: Boolean = false
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
@@ -129,7 +131,7 @@ class MainActivity: FlutterActivity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val imeBottom = insets.getInsets(WindowInsets.Type.ime()).bottom
                 isKeyboardOpen = imeBottom > 0
-                if (view.paddingBottom != imeBottom) {
+                if (!isImeAnimating && view.paddingBottom != imeBottom) {
                     view.setPadding(0, 0, 0, imeBottom)
                 }
                 WindowInsets.CONSUMED
@@ -146,6 +148,51 @@ class MainActivity: FlutterActivity() {
                 @Suppress("DEPRECATION")
                 insets.consumeSystemWindowInsets()
             }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.decorView.setWindowInsetsAnimationCallback(
+                object : WindowInsetsAnimation.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+                    override fun onPrepare(animation: WindowInsetsAnimation) {
+                        if ((animation.typeMask and WindowInsets.Type.ime()) != 0) {
+                            isImeAnimating = true
+                        }
+                    }
+
+                    override fun onStart(
+                        animation: WindowInsetsAnimation,
+                        bounds: WindowInsetsAnimation.Bounds
+                    ): WindowInsetsAnimation.Bounds {
+                        if ((animation.typeMask and WindowInsets.Type.ime()) != 0) {
+                            val isOpening = window.decorView.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
+                            val targetIme = bounds.upperBound.bottom
+                            if (isOpening && targetIme > 0 && window.decorView.paddingBottom != targetIme) {
+                                isKeyboardOpen = true
+                                window.decorView.setPadding(0, 0, 0, targetIme)
+                            }
+                        }
+                        return bounds
+                    }
+
+                    override fun onProgress(
+                        insets: WindowInsets,
+                        runningAnimations: MutableList<WindowInsetsAnimation>
+                    ): WindowInsets {
+                        return insets
+                    }
+
+                    override fun onEnd(animation: WindowInsetsAnimation) {
+                        if ((animation.typeMask and WindowInsets.Type.ime()) != 0) {
+                            isImeAnimating = false
+                            val finalIme = window.decorView.rootWindowInsets?.getInsets(WindowInsets.Type.ime())?.bottom ?: 0
+                            isKeyboardOpen = finalIme > 0
+                            if (window.decorView.paddingBottom != finalIme) {
+                                window.decorView.setPadding(0, 0, 0, finalIme)
+                            }
+                        }
+                    }
+                }
+            )
         }
     }
 
