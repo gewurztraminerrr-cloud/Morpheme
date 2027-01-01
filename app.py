@@ -17975,13 +17975,11 @@ def get_forum_user_posts(username):
         
         print(f"[Forum] User search for '{username}' found {len(posts)} threads and {len(comments)} replies.")
         
-        # Combine and sort by timestamp DESC
+        # Combine and sort by timestamp DESC, keeping only posts/threads still visible in their category
         all_items = posts + comments
         all_items.sort(key=lambda x: x['timestamp'] or '', reverse=True)
-        all_items = all_items[:500]
         visible_ids = get_visible_category_post_ids(conn, [it.get('category_id') for it in all_items])
-        for it in all_items:
-            it['is_category_visible'] = (it.get('post_id') in visible_ids)
+        all_items = [it for it in all_items if it.get('post_id') in visible_ids][:500]
         
         res = jsonify({'posts': all_items})
         res.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
@@ -18714,25 +18712,25 @@ def get_forum_responders():
 
         visible_ids = get_visible_category_post_ids(conn, [r['post_category_id'] for r in rows if r['post_category_id'] is not None])
 
-        cur = conn.execute("SELECT setting_value FROM user_settings WHERE user_id = ? AND setting_key = 'forum_responders_last_viewed'", (user_id,))
-        last_view_row = cur.fetchone()
-        last_viewed = last_view_row[0] if last_view_row else '1970-01-01 00:00:00'
-
-        unseen_count = conn.execute('''
-            SELECT COUNT(*) FROM forum_responders
-            WHERE recipient_id = ? AND (timestamp > ? OR is_clicked = 0)
-        ''', (user_id, last_viewed)).fetchone()[0]
-
         resp_list = []
         for r in rows:
             d = dict(r)
-            d['is_category_visible'] = (d.get('post_id') in visible_ids)
-            resp_list.append(d)
+            if d.get('post_id') in visible_ids:
+                resp_list.append(d)
+
+        has_unseen = any(
+            (r.get('timestamp') or '') > last_viewed or (r.get('is_clicked') in (0, '0', None, False))
+            for r in resp_list
+        )
+        unseen_visible_count = sum(
+            1 for r in resp_list
+            if (r.get('timestamp') or '') > last_viewed or (r.get('is_clicked') in (0, '0', None, False))
+        )
 
         return jsonify({
             'responders': resp_list,
-            'has_unseen': (unseen_count > 0),
-            'unseen_count': unseen_count
+            'has_unseen': has_unseen,
+            'unseen_count': unseen_visible_count
         })
     finally:
         conn.close()
