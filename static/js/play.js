@@ -5356,7 +5356,10 @@ window.handleUnscrambleGuessSubmit = handleUnscrambleGuessSubmit;
         drawer.style.setProperty('right', '0px', 'important');
         drawer.style.setProperty('width', '100%', 'important');
         drawer.style.setProperty('z-index', '9999', 'important');
-        if (window.visualViewport) {
+        const nativeKb = window._nativeKeyboardInset || 0;
+        if (nativeKb > 50) {
+            drawer.style.setProperty('bottom', nativeKb + 'px', 'important');
+        } else if (window.visualViewport) {
             const vv = window.visualViewport;
             const rawDiff = Math.round(window.innerHeight - (vv.height + vv.offsetTop));
             const kbBottom = rawDiff > 100 ? rawDiff : 0;
@@ -5369,6 +5372,7 @@ window.handleUnscrambleGuessSubmit = handleUnscrambleGuessSubmit;
         window.visualViewport.addEventListener('resize', syncDrawerBottom, { passive: true });
         window.visualViewport.addEventListener('scroll', syncDrawerBottom, { passive: true });
     }
+    window.addEventListener('nativekeyboardchange', syncDrawerBottom, { passive: true });
     document.addEventListener('focusin', (e) => {
         if (e.target && e.target.id === 'unscramble-guess-input') {
             if (blurTimer) { clearTimeout(blurTimer); blurTimer = null; }
@@ -6449,7 +6453,7 @@ function initPlayDOMElements() {
     let playKeyboardWasShown = false;
     let playBaselineH = 0;
 
-    const curPlayViewportH = () => (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+    const curPlayViewportH = () => (typeof window.getEffectiveViewportHeight === 'function' ? window.getEffectiveViewportHeight() : (window.visualViewport ? window.visualViewport.height : window.innerHeight));
     const recordPlayBaseline = () => {
         if (document.activeElement !== chatInput) playBaselineH = Math.max(curPlayViewportH(), window.innerHeight);
     };
@@ -6468,7 +6472,8 @@ function initPlayDOMElements() {
         const isInputFocused = document.activeElement === chatInput;
         const vv = window.visualViewport;
         const shrink = playBaselineH ? Math.max(0, playBaselineH - curPlayViewportH()) : 0;
-        const kbHeight = vv ? Math.max(0, window.innerHeight - vv.height - (vv.offsetTop || 0)) : 0;
+        const vvKbHeight = vv ? Math.max(0, window.innerHeight - vv.height - (vv.offsetTop || 0)) : 0;
+        const kbHeight = Math.max(vvKbHeight, window._nativeKeyboardInset || 0);
 
         if (isInputFocused && (shrink > 100 || kbHeight > 50)) {
             playKeyboardWasShown = true;
@@ -6547,6 +6552,7 @@ function initPlayDOMElements() {
         window.visualViewport.addEventListener('resize', updatePlayChatKeyboardPosition);
         window.visualViewport.addEventListener('scroll', updatePlayChatKeyboardPosition);
     }
+    window.addEventListener('nativekeyboardchange', updatePlayChatKeyboardPosition);
 
     if (chatSend) {
         chatSend.addEventListener('pointerdown', (e) => {

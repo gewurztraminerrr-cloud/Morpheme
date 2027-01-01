@@ -2146,7 +2146,7 @@ function setupLobbyMobileKeyboardSupport() {
 
     let lobbyKeyboardWasShown = false;
     let lobbyBaselineH = 0;
-    const curViewportH = () => (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+    const curViewportH = () => (typeof window.getEffectiveViewportHeight === 'function' ? window.getEffectiveViewportHeight() : (window.visualViewport ? window.visualViewport.height : window.innerHeight));
     // Remember the full (keyboard-closed) viewport height whenever the input is not focused.
     const recordBaseline = () => {
         if (document.activeElement !== input) lobbyBaselineH = Math.max(curViewportH(), window.innerHeight);
@@ -2160,7 +2160,8 @@ function setupLobbyMobileKeyboardSupport() {
         const vv = window.visualViewport;
         // Works whether the browser resizes only the visual viewport (iOS) or the layout viewport too (Android).
         const shrink = lobbyBaselineH ? Math.max(0, lobbyBaselineH - curViewportH()) : 0;
-        const kbHeight = vv ? Math.max(0, window.innerHeight - vv.height - (vv.offsetTop || 0)) : 0;
+        const vvKbHeight = vv ? Math.max(0, window.innerHeight - vv.height - (vv.offsetTop || 0)) : 0;
+        const kbHeight = Math.max(vvKbHeight, window._nativeKeyboardInset || 0);
 
         if (isInputFocused && shrink > 100) {
             lobbyKeyboardWasShown = true;
@@ -2207,6 +2208,7 @@ function setupLobbyMobileKeyboardSupport() {
         window.visualViewport.addEventListener('resize', updateLobbyKeyboardPosition);
         window.visualViewport.addEventListener('scroll', updateLobbyKeyboardPosition);
     }
+    window.addEventListener('nativekeyboardchange', updateLobbyKeyboardPosition);
 }
 window.setupLobbyMobileKeyboardSupport = setupLobbyMobileKeyboardSupport;
 

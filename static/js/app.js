@@ -3495,7 +3495,9 @@ function setupAuth() {
             const rect = container.getBoundingClientRect();
             const vv = window.visualViewport;
             const vvTop = vv ? vv.offsetTop : 0;
-            const vvHeight = vv ? vv.height : window.innerHeight;
+            const vvHeight = (typeof window.getEffectiveViewportHeight === 'function')
+                ? window.getEffectiveViewportHeight()
+                : (vv ? vv.height : window.innerHeight);
             const topBar = document.getElementById('top-menu-bar') || document.querySelector('.header');
             let headerOffset = 14;
             if (topBar && topBar.offsetHeight > 0) {
@@ -3558,6 +3560,7 @@ function setupAuth() {
             window.visualViewport.addEventListener('resize', onViewportResize, { passive: true });
         }
         window.addEventListener('resize', onViewportResize, { passive: true });
+        window.addEventListener('nativekeyboardchange', onViewportResize, { passive: true });
     }
 
     // Initial CAPTCHA population
@@ -5256,6 +5259,40 @@ function fallbackCopy(text, cb) {
     document.addEventListener('focusin', (e) => {
         suppressAutofillOnInput(e.target);
     }, { passive: true, capture: true });
+
+    // Native Android WebView keyboard inset bridge (avoids resizing SurfaceView/decorView)
+    window._nativeKeyboardInset = 0;
+    window.getEffectiveViewportHeight = function() {
+        const baseH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        const kb = window._nativeKeyboardInset || 0;
+        return kb > 0 ? Math.max(200, Math.min(baseH, window.innerHeight - kb)) : baseH;
+    };
+    window._setNativeKeyboardInset = function(px) {
+        const kb = Math.max(0, Number(px) || 0);
+        window._nativeKeyboardInset = kb;
+        document.documentElement.style.setProperty('--native-kb-inset', kb + 'px');
+        document.body.classList.toggle('native-kb-open', kb > 0);
+        window.dispatchEvent(new CustomEvent('nativekeyboardchange', { detail: { height: kb } }));
+        if (kb > 0) {
+            const active = document.activeElement;
+            const fixedBottomIds = new Set([
+                'unscramble-guess-input', 'chat-input', 'lobby-chat-input',
+                'forum-comment-input', 'forum-reply-popup-input',
+                'signin-captcha', 'signup-captcha'
+            ]);
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA') && !fixedBottomIds.has(active.id)) {
+                requestAnimationFrame(() => {
+                    try {
+                        const rect = active.getBoundingClientRect();
+                        const visibleBottom = window.innerHeight - kb - 16;
+                        if (rect.bottom > visibleBottom) {
+                            active.scrollIntoView({ behavior: 'auto', block: 'center' });
+                        }
+                    } catch (e) {}
+                });
+            }
+        }
+    };
 })();
 
 console.log('app.js fully loaded - version with UI optimizations');

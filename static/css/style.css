@@ -15090,6 +15090,11 @@ textarea::-webkit-input-placeholder {
     text-transform: none !important;
 }
 
+/* Native Android WebView keyboard padding (avoids resizing SurfaceView/decorView) */
+body.native-kb-open .page.active {
+    padding-bottom: var(--native-kb-inset, 0px) !important;
+}
+
 
 
 

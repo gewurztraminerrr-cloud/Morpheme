@@ -694,9 +694,9 @@ const Forum = {
                 return;
             }
             const vv = window.visualViewport;
-            if (!vv) return;
             const isInputFocused = document.activeElement === input;
-            const kbHeight = Math.max(0, window.innerHeight - vv.height - (vv.offsetTop || 0));
+            const vvKbHeight = vv ? Math.max(0, window.innerHeight - vv.height - (vv.offsetTop || 0)) : 0;
+            const kbHeight = Math.max(vvKbHeight, window._nativeKeyboardInset || 0);
             if (isInputFocused && kbHeight > 60) {
                 popup.style.bottom = (kbHeight + 10) + 'px';
             } else if (!isInputFocused) {
@@ -717,6 +717,7 @@ const Forum = {
         }
 
         window.addEventListener('resize', updateMobileCommentKeyboardPosition);
+        window.addEventListener('nativekeyboardchange', updateMobileCommentKeyboardPosition);
         if (window.visualViewport) {
             window.visualViewport.addEventListener('resize', updateMobileCommentKeyboardPosition);
             window.visualViewport.addEventListener('scroll', updateMobileCommentKeyboardPosition);

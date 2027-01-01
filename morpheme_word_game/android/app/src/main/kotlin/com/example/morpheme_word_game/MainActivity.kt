@@ -18,10 +18,12 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity: FlutterActivity() {
     private val CHANNEL = "com.example.morpheme_word_game/vibrate"
+    private var methodChannel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
+        methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+        methodChannel?.setMethodCallHandler { call, result ->
             if (call.method == "vibrate") {
                 val duration = (call.argument<Int>("duration") ?: 500).toLong()
                 vibrateDevice(duration)
@@ -85,6 +87,15 @@ class MainActivity: FlutterActivity() {
 
     private var isKeyboardOpen: Boolean = false
     private var isImeAnimating: Boolean = false
+    private var lastReportedKbDp: Double = -1.0
+
+    private fun notifyKeyboardHeight(imeBottomPx: Int) {
+        val density = resources.displayMetrics.density
+        val kbDp = if (imeBottomPx > 0 && density > 0f) (imeBottomPx / density).toDouble() else 0.0
+        if (kotlin.math.abs(kbDp - lastReportedKbDp) < 0.5) return
+        lastReportedKbDp = kbDp
+        methodChannel?.invokeMethod("keyboardHeightChanged", kbDp)
+    }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
@@ -131,20 +142,17 @@ class MainActivity: FlutterActivity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val imeBottom = insets.getInsets(WindowInsets.Type.ime()).bottom
                 isKeyboardOpen = imeBottom > 0
-                if (!isImeAnimating && view.paddingBottom != imeBottom) {
-                    view.setPadding(0, 0, 0, imeBottom)
+                if (!isImeAnimating) {
+                    notifyKeyboardHeight(imeBottom)
                 }
                 WindowInsets.CONSUMED
             } else {
                 @Suppress("DEPRECATION")
                 val bottom = insets.systemWindowInsetBottom
-                // Only apply bottom padding when the soft keyboard is open (ignore nav bar inset in immersive mode)
                 val density = view.resources.displayMetrics.density
                 val imeBottom = if (bottom > (100 * density)) bottom else 0
                 isKeyboardOpen = imeBottom > 0
-                if (view.paddingBottom != imeBottom) {
-                    view.setPadding(0, 0, 0, imeBottom)
-                }
+                notifyKeyboardHeight(imeBottom)
                 @Suppress("DEPRECATION")
                 insets.consumeSystemWindowInsets()
             }
@@ -166,9 +174,9 @@ class MainActivity: FlutterActivity() {
                         if ((animation.typeMask and WindowInsets.Type.ime()) != 0) {
                             val isOpening = window.decorView.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
                             val targetIme = bounds.upperBound.bottom
-                            if (isOpening && targetIme > 0 && window.decorView.paddingBottom != targetIme) {
+                            if (isOpening && targetIme > 0) {
                                 isKeyboardOpen = true
-                                window.decorView.setPadding(0, 0, 0, targetIme)
+                                notifyKeyboardHeight(targetIme)
                             }
                         }
                         return bounds
@@ -186,9 +194,7 @@ class MainActivity: FlutterActivity() {
                             isImeAnimating = false
                             val finalIme = window.decorView.rootWindowInsets?.getInsets(WindowInsets.Type.ime())?.bottom ?: 0
                             isKeyboardOpen = finalIme > 0
-                            if (window.decorView.paddingBottom != finalIme) {
-                                window.decorView.setPadding(0, 0, 0, finalIme)
-                            }
+                            notifyKeyboardHeight(finalIme)
                         }
                     }
                 }

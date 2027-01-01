@@ -224,6 +224,17 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _initAudio();
 
+    _vibrateChannel.setMethodCallHandler((call) async {
+      if (call.method == 'keyboardHeightChanged') {
+        final double kbDp = (call.arguments as num?)?.toDouble() ?? 0.0;
+        try {
+          await controller.runJavaScript(
+            "if (window._setNativeKeyboardInset) window._setNativeKeyboardInset(${kbDp.toStringAsFixed(1)});",
+          );
+        } catch (_) {}
+      }
+    });
+
     controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0xFF0D1117))
