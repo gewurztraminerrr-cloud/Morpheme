@@ -15146,19 +15146,25 @@ body.native-kb-open .page.active {
 
 #page-profile .combo-control-panel {
     overflow: visible !important;
-    position: relative;
-    z-index: 30;
+    position: relative !important;
+    z-index: 1200 !important;
 }
 
 .profile-search-input-wrap {
     position: relative;
-    flex: 1;
+    flex: 1 1 auto !important;
     min-width: 0;
     display: flex;
 }
 
-.profile-search-input-wrap > input {
-    width: 100%;
+.profile-search-input-wrap > #profile-search-input {
+    width: 100% !important;
+    max-width: none !important;
+    flex: 1 1 auto !important;
+}
+
+#profile-friends-dropdown {
+    z-index: 1250 !important;
 }
 
 
