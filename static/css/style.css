@@ -5403,13 +5403,19 @@ body.is-mobile #mini-profile-ban-btn {
 
 @media (max-width: 900px) {
     .replay-timeline-heading {
-        font-size: clamp(0.72rem, 3.4vw, 0.96rem) !important;
+        font-size: clamp(0.64rem, 2.95vw, 0.88rem) !important;
         white-space: nowrap !important;
+    }
+    #replay-timeline-word-count {
+        font-size: 0.9em !important;
     }
 }
 body.is-mobile .replay-timeline-heading {
-    font-size: clamp(0.72rem, 3.4vw, 0.96rem) !important;
+    font-size: clamp(0.64rem, 2.95vw, 0.88rem) !important;
     white-space: nowrap !important;
+}
+body.is-mobile #replay-timeline-word-count {
+    font-size: 0.9em !important;
 }
 
 @media (min-width: 769px) {
