@@ -2351,7 +2351,7 @@ window.showPage = showPage;
         const el = document.getElementById(id);
         if (el) {
             el.type = (pageId === 'page-settings') ? 'password' : 'text';
-            el.setAttribute('autocomplete', 'one-time-code');
+            el.setAttribute('autocomplete', 'off');
         }
     });
     if (window.MorphemeAudioBridge && window.MorphemeAudioBridge.postMessage) {
@@ -5287,7 +5287,7 @@ function fallbackCopy(text, cb) {
         if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
         const type = (el.getAttribute('type') || '').toLowerCase();
         if (type === 'password' || type === 'email' || type === 'hidden' || type === 'checkbox' || type === 'radio' || type === 'file' || AUTH_AUTOFILL_IDS.has(el.id)) return;
-        if (el.getAttribute('autocomplete') !== 'one-time-code') el.setAttribute('autocomplete', 'one-time-code');
+        if (el.getAttribute('autocomplete') !== 'off') el.setAttribute('autocomplete', 'off');
         if (!el.hasAttribute('data-lpignore')) el.setAttribute('data-lpignore', 'true');
         if (!el.hasAttribute('data-1p-ignore')) el.setAttribute('data-1p-ignore', 'true');
         if (!el.hasAttribute('data-form-type')) el.setAttribute('data-form-type', 'other');
