@@ -3322,8 +3322,19 @@ function setupProfileTool() {
 
     function renderProfileFriendsDropdown(friends, query, selectedIdx = 0) {
         if (!profileDropdown) return;
+        const positionDropdown = () => {
+            if (!input) return;
+            const rect = input.getBoundingClientRect();
+            profileDropdown.style.position = 'fixed';
+            profileDropdown.style.top = (rect.bottom + 6) + 'px';
+            profileDropdown.style.left = rect.left + 'px';
+            profileDropdown.style.width = rect.width + 'px';
+            profileDropdown.style.minWidth = Math.min(260, rect.width) + 'px';
+            profileDropdown.style.zIndex = '99999';
+        };
         if (friends === null) {
             profileDropdown.innerHTML = `<div class="friends-dropdown-empty">Please log in to view your friends list.</div>`;
+            positionDropdown();
             profileDropdown.classList.remove('hidden');
             profileDropdownState.matches = [];
             profileDropdownState.selectedIndex = -1;
@@ -3337,6 +3348,7 @@ function setupProfileTool() {
                 <div class="friends-dropdown-header"><span>Friends (0)</span></div>
                 <div class="friends-dropdown-empty">${emptyMessage}</div>
             `;
+            positionDropdown();
             profileDropdown.classList.remove('hidden');
             profileDropdownState.matches = [];
             profileDropdownState.selectedIndex = -1;
@@ -3375,6 +3387,15 @@ function setupProfileTool() {
             <div class="friends-dropdown-header"><span>Friends (${friends.length})</span></div>
             <div class="friends-dropdown-list">${itemsHtml}</div>
         `;
+        if (input) {
+            const rect = input.getBoundingClientRect();
+            profileDropdown.style.position = 'fixed';
+            profileDropdown.style.top = (rect.bottom + 6) + 'px';
+            profileDropdown.style.left = rect.left + 'px';
+            profileDropdown.style.width = rect.width + 'px';
+            profileDropdown.style.minWidth = Math.min(260, rect.width) + 'px';
+            profileDropdown.style.zIndex = '99999';
+        }
         profileDropdown.classList.remove('hidden');
     }
 
