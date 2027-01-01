@@ -14200,7 +14200,7 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
                                     cand = sub[:-1] + c
                                     if cand in dict_set and is_valid_candidate(w, cand, target_mp, direction, target_diff, dict_set, c_engine) and maneuver in classify_combo_maneuvers(w, cand, direction):
                                         return True
-                        if target_mp in (2, 3, 'all') and sub_len > 4:
+                        if target_mp in (2, 3, 'all') and not (target_mp == 3 and d == 0) and sub_len > 4:
                             for i in range(1, sub_len - 1):
                                 orig = sub[i]
                                 for c in common_chars:
@@ -14235,13 +14235,24 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
                                         if c != orig and _matches(rem[:i] + c + rem[i + 1:]):
                                             return True
                     if t_len >= 5 or (d == 0 and t_len >= 3):
-                        smap = _get_del1_sorted_map(dict_data, t_len)
-                        for start in range(source_len - t_len + 1):
-                            sub = s[start:start + t_len]
-                            for i in range(t_len):
-                                key = ''.join(sorted(sub[:i] + sub[i + 1:]))
-                                if key in smap and any(_matches(cand) for cand in smap[key]):
-                                    return True
+                        pass
+        if target_mp in (3, 'all'):
+            seen_smap_cands = set()
+            for d in allowed_diffs:
+                t_len = source_len - d
+                if t_len >= 5 or (d == 0 and t_len >= 3):
+                    smap = _get_del1_sorted_map(dict_data, t_len)
+                    for start in range(source_len - t_len + 1):
+                        sub = w[start:start + t_len]
+                        for i in range(t_len):
+                            key = ''.join(sorted(sub[:i] + sub[i + 1:]))
+                            cands = smap.get(key)
+                            if cands:
+                                for cand in cands:
+                                    if cand not in seen_smap_cands:
+                                        seen_smap_cands.add(cand)
+                                        if _matches(cand):
+                                            return True
         return False
 
     if maneuver == 'relocation':
@@ -14540,9 +14551,24 @@ def tools_combo_explorer():
         input_words = verified_words
     else:
         cache_key = (dict_name, length, target_mp, direction, target_diff, maneuver, maneuver_count)
+        disk_cache_dir = '/tmp/morpheme_combo_explorer_cache'
+        disk_cache_file = os.path.join(
+            disk_cache_dir,
+            f"v2_{dict_name}_{len(dict_data['words'])}_{length}_{target_mp}_{direction}_{target_diff}_{maneuver}_{maneuver_count}.json"
+        )
         if cache_key in COMBO_EXPLORER_CACHE:
             input_words = COMBO_EXPLORER_CACHE[cache_key]
+        elif os.path.exists(disk_cache_file):
+            try:
+                with open(disk_cache_file, 'r', encoding='utf-8') as f:
+                    input_words = json.load(f)
+                COMBO_EXPLORER_CACHE[cache_key] = input_words
+            except Exception:
+                input_words = None
         else:
+            input_words = None
+
+        if input_words is None:
             import numpy as np
             words_of_len = [w for w in dict_data['words'] if len(w) == length]
             verified_words = []
@@ -14559,6 +14585,12 @@ def tools_combo_explorer():
                     
             COMBO_EXPLORER_CACHE[cache_key] = verified_words
             input_words = verified_words
+            try:
+                os.makedirs(disk_cache_dir, exist_ok=True)
+                with open(disk_cache_file, 'w', encoding='utf-8') as f:
+                    json.dump(verified_words, f)
+            except Exception:
+                pass
 
     res_words = list(input_words)
     if random_order:
