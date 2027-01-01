@@ -5397,6 +5397,21 @@ body.is-mobile #mini-profile-ban-btn {
     margin-left: auto;
 }
 
+.replay-timeline-heading {
+    white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+    .replay-timeline-heading {
+        font-size: clamp(0.72rem, 3.4vw, 0.96rem) !important;
+        white-space: nowrap !important;
+    }
+}
+body.is-mobile .replay-timeline-heading {
+    font-size: clamp(0.72rem, 3.4vw, 0.96rem) !important;
+    white-space: nowrap !important;
+}
+
 @media (min-width: 769px) {
     .replay-tab-group,
     .history-walkthrough-section .replay-tab-group,

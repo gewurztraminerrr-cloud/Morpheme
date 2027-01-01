@@ -5201,6 +5201,20 @@ window.watchRoundHistory = async function (roomId, roundNum, isSnapshot = false,
         if (currentScoreEl) currentScoreEl.innerText = `${round.total_score} pts`;
     };
 
+    const updateTimelineWordCountHeading = () => {
+        const wcEl = document.getElementById('replay-timeline-word-count');
+        if (!wcEl) return;
+        const foundCount = (rawWords || []).filter(w => {
+            if (!w || typeof w !== 'object') return !!w;
+            return !(w.is_penalty || (w.points !== undefined && w.points < 0));
+        }).length || Number(round.num_words || 0);
+        const totalAvail = Number(round.total_words_avail || (Array.isArray(round.all_words) ? round.all_words.length : 0) || 0);
+        wcEl.textContent = totalAvail > 0
+            ? `(${foundCount} of ${totalAvail} words)`
+            : `(${foundCount} words)`;
+    };
+    updateTimelineWordCountHeading();
+
     const showAllTabWords = async () => {
         if (!walkthroughList) return;
 
@@ -5220,6 +5234,7 @@ window.watchRoundHistory = async function (roomId, roundNum, isSnapshot = false,
                     if (data && data.round && data.round.all_words) {
                         round.all_words = data.round.all_words;
                         allWords = round.all_words;
+                        updateTimelineWordCountHeading();
                     }
                 }
             } catch (e) {
