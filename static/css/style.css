@@ -4647,13 +4647,15 @@ body.is-mobile #profile-meta-input-method {
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
-    justify-content: center !important;
-    text-align: center !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
     flex-wrap: wrap !important;
     padding: 6px 10px !important;
 }
 body.is-mobile #profile-proof-container {
     order: 10 !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
 }
 
 body.is-mobile[class*="theme-white"] .mini-meta-text,
@@ -10541,8 +10543,8 @@ select option,
         width: 100% !important;
         max-width: 100% !important;
         box-sizing: border-box !important;
-        justify-content: center !important;
-        text-align: center !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
         flex-wrap: wrap !important;
         padding: 6px 10px !important;
     }
@@ -10551,19 +10553,25 @@ select option,
         width: 100% !important;
         max-width: 100% !important;
         box-sizing: border-box !important;
-        justify-content: center !important;
-        text-align: center !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
         flex-wrap: wrap !important;
         padding: 6px 10px !important;
     }
     #profile-timezone-val,
-    #profile-timezone-owner-time,
+    #profile-timezone-owner-time {
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+        white-space: normal !important;
+        text-align: center !important;
+        max-width: 100% !important;
+    }
     #profile-proof-link,
     #profile-proof-placeholder {
         word-break: break-word !important;
         overflow-wrap: break-word !important;
         white-space: normal !important;
-        text-align: center !important;
+        text-align: left !important;
         max-width: 100% !important;
     }
     #profile-timezone-select {
@@ -11108,8 +11116,8 @@ select option,
         width: 100% !important;
         max-width: 100% !important;
         box-sizing: border-box !important;
-        justify-content: center !important;
-        text-align: center !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
         flex-wrap: wrap !important;
         padding: 6px 10px !important;
     }
@@ -11118,19 +11126,25 @@ select option,
         width: 100% !important;
         max-width: 100% !important;
         box-sizing: border-box !important;
-        justify-content: center !important;
-        text-align: center !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
         flex-wrap: wrap !important;
         padding: 6px 10px !important;
     }
     #profile-timezone-val,
-    #profile-timezone-owner-time,
+    #profile-timezone-owner-time {
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+        white-space: normal !important;
+        text-align: center !important;
+        max-width: 100% !important;
+    }
     #profile-proof-link,
     #profile-proof-placeholder {
         word-break: break-word !important;
         overflow-wrap: break-word !important;
         white-space: normal !important;
-        text-align: center !important;
+        text-align: left !important;
         max-width: 100% !important;
     }
     #profile-timezone-select {
