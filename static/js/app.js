@@ -2303,6 +2303,17 @@ window.showPage = showPage;
         }
     }
 
+    // Prevent Google Password Manager / Android Autofill from offering saved passwords
+    // on non-auth textboxes by keeping hidden password inputs as type="text" outside Login/Settings.
+    ['signin-password', 'signup-password', 'signup-password-confirm'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.type = (pageId === 'page-login') ? 'password' : 'text';
+    });
+    ['pwd-current', 'pwd-new', 'pwd-confirm'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.type = (pageId === 'page-settings') ? 'password' : 'text';
+    });
+
     if (pageId === 'page-login') {
         const loginInputs = document.querySelectorAll('#page-login input, #page-login select, #page-login button');
         loginInputs.forEach(el => {
