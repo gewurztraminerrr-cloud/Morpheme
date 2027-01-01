@@ -2308,21 +2308,30 @@ window.showPage = showPage;
     }
 
     // Prevent Google Password Manager / Android Autofill from offering saved passwords
-    // on non-auth textboxes by keeping hidden password inputs as type="text" outside Login/Settings
-    // and disabling native Android Autofill on all non-auth pages.
+    // on non-auth textboxes by keeping hidden password inputs as type="text" outside Login
+    // and disabling native Android Autofill on all non-login pages.
+    const isLogin = (pageId === 'page-login');
+    const signinUser = document.getElementById('signin-username');
+    if (signinUser) signinUser.setAttribute('autocomplete', isLogin ? 'username' : 'off');
     ['signin-password', 'signup-password', 'signup-password-confirm'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.type = (pageId === 'page-login') ? 'password' : 'text';
+        if (el) {
+            el.type = isLogin ? 'password' : 'text';
+            el.setAttribute('autocomplete', isLogin ? (id === 'signin-password' ? 'current-password' : 'new-password') : 'off');
+        }
     });
     ['pwd-current', 'pwd-new', 'pwd-confirm'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.type = (pageId === 'page-settings') ? 'password' : 'text';
+        if (el) {
+            el.type = (pageId === 'page-settings') ? 'password' : 'text';
+            el.setAttribute('autocomplete', 'off');
+        }
     });
     if (window.MorphemeAudioBridge && window.MorphemeAudioBridge.postMessage) {
         try {
             window.MorphemeAudioBridge.postMessage(JSON.stringify({
                 action: 'setAutofillEnabled',
-                enabled: (pageId === 'page-login' || pageId === 'page-settings')
+                enabled: isLogin
             }));
         } catch (e) {}
     }
