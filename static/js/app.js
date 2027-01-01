@@ -5213,6 +5213,24 @@ function fallbackCopy(text, cb) {
             }
         }
     });
+
+    // Prevent Android / Password Manager Autofill from suggesting saved logins on non-auth inputs
+    const AUTH_AUTOFILL_IDS = new Set([
+        'signin-username', 'signin-password',
+        'signup-username', 'signup-password', 'signup-confirm-password',
+        'signup-email', 'signup-verification-code'
+    ]);
+    document.addEventListener('focusin', (e) => {
+        const el = e.target;
+        if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
+        const type = (el.getAttribute('type') || '').toLowerCase();
+        if (type === 'password' || type === 'email' || AUTH_AUTOFILL_IDS.has(el.id)) return;
+        if (el.getAttribute('autocomplete') !== 'off') el.setAttribute('autocomplete', 'off');
+        if (!el.hasAttribute('data-lpignore')) el.setAttribute('data-lpignore', 'true');
+        if (!el.hasAttribute('data-1p-ignore')) el.setAttribute('data-1p-ignore', 'true');
+        if (!el.hasAttribute('data-form-type')) el.setAttribute('data-form-type', 'other');
+        if (!el.hasAttribute('aria-autocomplete')) el.setAttribute('aria-autocomplete', 'none');
+    }, { passive: true, capture: true });
 })();
 
 console.log('app.js fully loaded - version with UI optimizations');
