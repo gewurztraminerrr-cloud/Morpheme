@@ -5317,9 +5317,7 @@ def update_setting():
         ''', (session['user_id'], key, str(value)))
         if key == 'timezone':
             conn.execute('UPDATE users SET timezone = ? WHERE id = ?', (str(value), session['user_id']))
-            username = session.get('username')
-            if username and username.lower() in _PROFILE_CACHE:
-                del _PROFILE_CACHE[username.lower()]
+            invalidate_profile_cache(session.get('username'))
         conn.commit()
         return jsonify({'success': True})
     except Exception as e:
@@ -6785,6 +6783,7 @@ def update_flag():
         conn.execute('UPDATE users SET country_flag = ? WHERE id = ?', (flag, session['user_id']))
         conn.commit()
         conn.close()
+        invalidate_profile_cache(session.get('username'))
         return jsonify({'success': True})
     except Exception as e:
         print(f"Flag update error: {e}")
@@ -6864,9 +6863,7 @@ def update_profile():
             ''', (session['user_id'], str(updates['timezone'])))
         conn.commit()
         conn.close()
-        username = session.get('username')
-        if username and username.lower() in _PROFILE_CACHE:
-            del _PROFILE_CACHE[username.lower()]
+        invalidate_profile_cache(session.get('username'))
         return jsonify({'success': True})
     except Exception as e:
         print(f"Profile update error: {e}")
@@ -7028,6 +7025,14 @@ def touch_user_last_visited(user_id):
 
 _PROFILE_CACHE = {}
 _PROFILE_CACHE_TTL = 120.0  # 120s cache TTL for heavy full profile calculations
+
+def invalidate_profile_cache(username):
+    """Remove all cached period entries for username from _PROFILE_CACHE."""
+    if not username:
+        return
+    uname_l = username.lower()
+    for k in [k for k in list(_PROFILE_CACHE.keys()) if isinstance(k, tuple) and k[0] == uname_l]:
+        _PROFILE_CACHE.pop(k, None)
 
 _HEAVY_MINI_PROFILE_KEYS = ('recent_rounds', 'best_words_rounds', 'best_words', 'exceptional_rounds', 'config_ratings')
 
@@ -7956,6 +7961,7 @@ def upload_avatar():
             conn.execute('UPDATE users SET avatar_url = ? WHERE id = ?', (avatar_url, session['user_id']))
             conn.commit()
             conn.close()
+            invalidate_profile_cache(session.get('username'))
             
             return jsonify({'success': True, 'avatar_url': avatar_url})
             
