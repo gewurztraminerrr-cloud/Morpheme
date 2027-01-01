@@ -762,6 +762,26 @@ window.toolsGoBack = function() {
                 restoreSetting();
                 requestAnimationFrame(restoreSetting);
                 setTimeout(restoreSetting, 60);
+            } else if (navEntry.originPage === 'page-profile') {
+                if (navEntry.profileUsername) {
+                    const curProfEl = document.getElementById('profile-username');
+                    const curProfName = curProfEl ? curProfEl.textContent.trim() : '';
+                    if (curProfName.toLowerCase() !== String(navEntry.profileUsername).toLowerCase() && typeof window.performProfileSearch === 'function') {
+                        window.performProfileSearch(navEntry.profileUsername, navEntry.wasHistoryReviewOpen ? 'history' : null);
+                    }
+                }
+                if (navEntry.wasHistoryReviewOpen) {
+                    const overlay = document.getElementById('history-review-overlay');
+                    if (overlay) {
+                        overlay.classList.add('forced-show');
+                        overlay.classList.remove('hidden');
+                        document.body.classList.add('replay-overlay-open');
+                        document.documentElement.classList.add('replay-overlay-open');
+                        if (typeof window.updateReplayScroller === 'function') {
+                            requestAnimationFrame(() => window.updateReplayScroller());
+                        }
+                    }
+                }
             }
             setTimeout(() => {
                 window._navigatingViaDefPopup = false;
@@ -888,6 +908,26 @@ window.toolsGoBack = function() {
                 restoreSetting();
                 requestAnimationFrame(restoreSetting);
                 setTimeout(restoreSetting, 60);
+            } else if (navEntry.originPage === 'page-profile') {
+                if (navEntry.profileUsername) {
+                    const curProfEl = document.getElementById('profile-username');
+                    const curProfName = curProfEl ? curProfEl.textContent.trim() : '';
+                    if (curProfName.toLowerCase() !== String(navEntry.profileUsername).toLowerCase() && typeof window.performProfileSearch === 'function') {
+                        window.performProfileSearch(navEntry.profileUsername, navEntry.wasHistoryReviewOpen ? 'history' : null);
+                    }
+                }
+                if (navEntry.wasHistoryReviewOpen) {
+                    const overlay = document.getElementById('history-review-overlay');
+                    if (overlay) {
+                        overlay.classList.add('forced-show');
+                        overlay.classList.remove('hidden');
+                        document.body.classList.add('replay-overlay-open');
+                        document.documentElement.classList.add('replay-overlay-open');
+                        if (typeof window.updateReplayScroller === 'function') {
+                            requestAnimationFrame(() => window.updateReplayScroller());
+                        }
+                    }
+                }
             }
             setTimeout(() => {
                 window._navigatingViaDefPopup = false;
@@ -12763,11 +12803,16 @@ window.searchWordInComboChecker = function (word, dictionary = null, originPage 
     if (!Array.isArray(window._defPopupNavStack)) {
         window._defPopupNavStack = [];
     }
+    const _replayOverlayCC = document.getElementById('history-review-overlay');
+    const _wasHistoryReviewOpenCC = !!(_replayOverlayCC && !_replayOverlayCC.classList.contains('hidden'));
+    const _profNameCC = (originPageId === 'page-profile') ? (document.getElementById('profile-username')?.textContent?.trim() || null) : null;
     window._defPopupNavStack.push({
         originPage: originPageId,
         originTool: curId,
         originSubtab: originSubtab,
         savedSubtabScrollTop: savedSubtabScrollTop,
+        wasHistoryReviewOpen: _wasHistoryReviewOpenCC,
+        profileUsername: _profNameCC,
         wasFullListModalOpen: !!window._wasFullListModalOpen,
         savedListsScrollTop: (typeof window._savedListsScrollTop === 'number') ? window._savedListsScrollTop : 0,
         savedWorkOnScrollTop: (typeof window._savedWorkOnScrollTop === 'number') ? window._savedWorkOnScrollTop : 0,
@@ -12792,6 +12837,12 @@ window.searchWordInComboChecker = function (word, dictionary = null, originPage 
 
     if (typeof window.hideWordDefinitionPopup === 'function') {
         window.hideWordDefinitionPopup();
+    }
+    if (_wasHistoryReviewOpenCC && _replayOverlayCC) {
+        _replayOverlayCC.classList.add('hidden');
+        _replayOverlayCC.classList.remove('forced-show');
+        document.body.classList.remove('replay-overlay-open');
+        document.documentElement.classList.remove('replay-overlay-open');
     }
     if (typeof window.closeFullListModal === 'function') {
         window.closeFullListModal();
@@ -12931,11 +12982,16 @@ window.navigateToFindCount = function (word, originPage = null) {
     if (!Array.isArray(window._defPopupNavStack)) {
         window._defPopupNavStack = [];
     }
+    const _replayOverlayCC = document.getElementById('history-review-overlay');
+    const _wasHistoryReviewOpenCC = !!(_replayOverlayCC && !_replayOverlayCC.classList.contains('hidden'));
+    const _profNameCC = (originPageId === 'page-profile') ? (document.getElementById('profile-username')?.textContent?.trim() || null) : null;
     window._defPopupNavStack.push({
         originPage: originPageId,
         originTool: curId,
         originSubtab: originSubtab,
         savedSubtabScrollTop: savedSubtabScrollTop,
+        wasHistoryReviewOpen: _wasHistoryReviewOpenCC,
+        profileUsername: _profNameCC,
         wasFullListModalOpen: !!window._wasFullListModalOpen,
         savedListsScrollTop: (typeof window._savedListsScrollTop === 'number') ? window._savedListsScrollTop : 0,
         savedWorkOnScrollTop: (typeof window._savedWorkOnScrollTop === 'number') ? window._savedWorkOnScrollTop : 0,
@@ -12960,6 +13016,12 @@ window.navigateToFindCount = function (word, originPage = null) {
 
     if (typeof window.hideWordDefinitionPopup === 'function') {
         window.hideWordDefinitionPopup();
+    }
+    if (_wasHistoryReviewOpenCC && _replayOverlayCC) {
+        _replayOverlayCC.classList.add('hidden');
+        _replayOverlayCC.classList.remove('forced-show');
+        document.body.classList.remove('replay-overlay-open');
+        document.documentElement.classList.remove('replay-overlay-open');
     }
     if (typeof window.closeFullListModal === 'function') {
         window.closeFullListModal();
