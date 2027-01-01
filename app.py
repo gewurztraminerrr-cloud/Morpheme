@@ -14726,9 +14726,6 @@ def _explain_directed_pair(source, target, exact_mp=None, maneuver='all', maneuv
                 parts.append(f"{non_adj_rel} relocation{'s' if non_adj_rel != 1 else ''} ({', '.join(rel_letters)})")
             else:
                 parts.append(f"{non_adj_rel} relocation{'s' if non_adj_rel != 1 else ''}")
-        if rep_pairs and maneuver == 'switch_replace':
-            parts.append(f"{rep_mp} MP letter switch ({', '.join(rep_pairs)})")
-
         dropped_ext = [source[s] for s in range(s_len) if (s < min_s or s > max_s) and s not in matched_s]
         if dropped_ext:
             parts.append(f"drop extremity {''.join(dropped_ext)}")
