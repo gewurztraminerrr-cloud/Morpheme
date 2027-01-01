@@ -14045,15 +14045,22 @@ def _classify_pair_maneuvers(source, target, limit=3, exact_mp=None, return_coun
                 if return_counts:
                     counts.setdefault('switch_replace', set()).add(1)
             else:
-                rep_cnt = 0
+                rep_mp = 0
+                if s_len == t_len:
+                    if pairs[0] == (1, 1) and min(matched_s) == 1:
+                        types.add('switch_replace')
+                        rep_mp += 1
+                    if pairs[-1] == (s_len - 2, t_len - 2) and max(matched_s) == s_len - 2:
+                        types.add('switch_replace')
+                        rep_mp += 1
                 for k in range(len(pairs) - 1):
                     s_a, t_a = pairs[k]
                     s_b, t_b = pairs[k + 1]
                     if s_b - s_a > 1 and t_b - t_a > 1 and any(s not in matched_s for s in range(s_a + 1, s_b)):
                         types.add('switch_replace')
-                        rep_cnt += 1
-                if return_counts and rep_cnt > 0:
-                    counts.setdefault('switch_replace', set()).add(rep_cnt)
+                        rep_mp += 2
+                if return_counts and rep_mp > 0:
+                    counts.setdefault('switch_replace', set()).add(rep_mp)
     return counts if return_counts else types
 
 
@@ -14086,6 +14093,19 @@ def _get_del1_map(dict_data, target_len):
         if len(tw) == target_len:
             for j in range(target_len):
                 key = tw[:j] + tw[j+1:]
+                dmap.setdefault(key, []).append(tw)
+    cache[target_len] = dmap
+    return dmap
+
+def _get_del1_sorted_map(dict_data, target_len):
+    cache = dict_data.setdefault('_del1_sorted_cache', {})
+    if target_len in cache:
+        return cache[target_len]
+    dmap = {}
+    for tw in dict_data['words']:
+        if len(tw) == target_len:
+            for j in range(target_len):
+                key = ''.join(sorted(tw[:j] + tw[j+1:]))
                 dmap.setdefault(key, []).append(tw)
     cache[target_len] = dmap
     return dmap
@@ -14214,6 +14234,14 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
                                     for c in common_chars:
                                         if c != orig and _matches(rem[:i] + c + rem[i + 1:]):
                                             return True
+                    if t_len >= 5 or (d == 0 and t_len >= 3):
+                        smap = _get_del1_sorted_map(dict_data, t_len)
+                        for start in range(source_len - t_len + 1):
+                            sub = s[start:start + t_len]
+                            for i in range(t_len):
+                                key = ''.join(sorted(sub[:i] + sub[i + 1:]))
+                                if key in smap and any(_matches(cand) for cand in smap[key]):
+                                    return True
         return False
 
     if maneuver == 'relocation':
