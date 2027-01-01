@@ -4499,7 +4499,8 @@ document.addEventListener('visibilitychange', () => {
     }
 
     ['pointerdown', 'touchstart'].forEach(evt => {
-        document.addEventListener(evt, () => {
+        document.addEventListener(evt, (e) => {
+            if (e && e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
             if (window.MorphemeAudioBridge && window.MorphemeAudioBridge.postMessage) {
                 try {
                     window.MorphemeAudioBridge.postMessage(JSON.stringify({ action: 'hideSystemBars' }));

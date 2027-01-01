@@ -2620,7 +2620,7 @@
 
                 <form id="signin-form" class="auth-form active">
                     <input type="text" id="signin-username" name="username" placeholder="Username" autocomplete="username" disabled required>
-                    <input type="password" id="signin-password" name="password" placeholder="Password" autocomplete="current-password" disabled required>
+                    <input type="text" id="signin-password" name="password" placeholder="Password" autocomplete="current-password" disabled required>
                     
                     <div style="font-size: 0.82rem; opacity: 0.8; color: var(--accent-color); font-weight: 600; margin-top: -5px; margin-bottom: 10px; text-align: left; padding-left: 5px;">
                         * Only the password is case sensitive.
@@ -2665,8 +2665,8 @@
                         <input type="text" id="signup-verification-code" placeholder="Enter 6-Digit Verification Code..." maxlength="6" pattern="[0-9]*" inputmode="numeric" autocomplete="one-time-code" disabled style="letter-spacing: 4px; font-weight: 800; text-align: center; font-size: 1.2rem; background: rgba(0,0,0,0.3); border: 2px solid #ff007f; border-radius: 8px; color: #fff; height: 42px; margin-bottom: 0 !important;">
                     </div>
 
-                    <input type="password" id="signup-password" name="new-password" placeholder="Password (6+ Characters)" autocomplete="new-password" disabled required>
-                    <input type="password" id="signup-password-confirm" name="confirm-password" placeholder="Confirm Password" autocomplete="new-password" disabled required>
+                    <input type="text" id="signup-password" name="new-password" placeholder="Password (6+ Characters)" autocomplete="new-password" disabled required>
+                    <input type="text" id="signup-password-confirm" name="confirm-password" placeholder="Confirm Password" autocomplete="new-password" disabled required>
 
                     <div style="font-size: 0.82rem; opacity: 0.8; color: var(--accent-color); font-weight: 600; margin-top: -5px; margin-bottom: 10px; text-align: left; padding-left: 5px;">
                         * Only the password is case sensitive.
@@ -5175,19 +5175,19 @@
                                 <form id="form-change-password" onsubmit="return false;" style="display: flex; flex-direction: column; gap: 14px;">
                                     <div class="form-group" style="display: flex; flex-direction: column; gap: 6px;">
                                         <label for="pwd-current" style="font-size: 0.85rem; font-weight: 600; color: rgba(255, 255, 255, 0.8);">Current Password</label>
-                                        <input type="password" id="pwd-current" placeholder="Enter Current Password..." autocomplete="current-password" disabled required
+                                        <input type="text" id="pwd-current" placeholder="Enter Current Password..." autocomplete="current-password" disabled required
                                             style="width: 100%; padding: 12px 14px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(0, 0, 0, 0.35); color: #fff; font-size: 0.95rem; box-sizing: border-box; outline: none; transition: border-color 0.2s;">
                                     </div>
 
                                     <div class="form-group" style="display: flex; flex-direction: column; gap: 6px;">
                                         <label for="pwd-new" style="font-size: 0.85rem; font-weight: 600; color: rgba(255, 255, 255, 0.8);">New Password</label>
-                                        <input type="password" id="pwd-new" placeholder="Enter New Password..." autocomplete="new-password" disabled required
+                                        <input type="text" id="pwd-new" placeholder="Enter New Password..." autocomplete="new-password" disabled required
                                             style="width: 100%; padding: 12px 14px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(0, 0, 0, 0.35); color: #fff; font-size: 0.95rem; box-sizing: border-box; outline: none; transition: border-color 0.2s;">
                                     </div>
 
                                     <div class="form-group" style="display: flex; flex-direction: column; gap: 6px;">
                                         <label for="pwd-confirm" style="font-size: 0.85rem; font-weight: 600; color: rgba(255, 255, 255, 0.8);">Confirm New Password</label>
-                                        <input type="password" id="pwd-confirm" placeholder="Re-Enter New Password..." autocomplete="new-password" disabled required
+                                        <input type="text" id="pwd-confirm" placeholder="Re-Enter New Password..." autocomplete="new-password" disabled required
                                             style="width: 100%; padding: 12px 14px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(0, 0, 0, 0.35); color: #fff; font-size: 0.95rem; box-sizing: border-box; outline: none; transition: border-color 0.2s;">
                                     </div>
 
@@ -11464,7 +11464,7 @@ Achievements Tables (Top to Bottom):
     <!-- Core Scripts -->
     <script src="/js/settings.js?v=1795700001"></script>
     <script src="/js/forum.js?v=1795770050"></script>
-    <script src="/js/app.js?v=1796250021"></script>
+    <script src="/js/app.js?v=1796250022"></script>
     <script src="/js/lobby.js?v=1796250007"></script>
     <script src="/js/play.js?v=1796250028"></script>
     <script src="/js/tournaments.js?v=1795770012"></script>
