@@ -15096,9 +15096,16 @@ body.native-kb-open .page.active {
 }
 
 .profile-save-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    width: 100%;
     display: flex;
     justify-content: center;
-    margin-top: 6px;
+    padding: 5px 0;
+    margin-bottom: 6px;
+    background: var(--bg-primary, #0f172a);
+    border-bottom: 1px solid rgba(var(--text-primary-rgb, 255, 255, 255), 0.12);
 }
 
 .profile-save-bar.hidden {
