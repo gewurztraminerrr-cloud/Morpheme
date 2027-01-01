@@ -4140,6 +4140,17 @@ body.forum-create-keyboard-open #forum-view-create textarea#forum-post-content {
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 
+.forum-post-card.forum-card-archived {
+    opacity: 0.52;
+    cursor: not-allowed !important;
+}
+
+.forum-post-card.forum-card-archived:hover {
+    transform: none !important;
+    box-shadow: none !important;
+    border-color: inherit !important;
+}
+
 [class*="theme-white"] .forum-responders-subtab-btn:hover,
 [class*="theme-light-"] .forum-responders-subtab-btn:hover {
     background: #e2e8f0;

@@ -17871,6 +17871,22 @@ def get_next_category_post_number(category_id, conn):
     ''', (category_id, category_id)).fetchone()
     return row[0] if row and row[0] else 1
 
+def get_visible_category_post_ids(conn, category_ids):
+    """Return set of post IDs currently visible (top 200) in each of the given categories."""
+    visible_ids = set()
+    for cid in set(c for c in category_ids if c is not None):
+        rows = conn.execute('''
+            SELECT p.id,
+                   COALESCE((SELECT MAX(timestamp) FROM forum_comments WHERE post_id = p.id), p.timestamp) as last_activity
+            FROM forum_posts p
+            WHERE p.category_id = ?
+            ORDER BY COALESCE(p.is_pinned, 0) DESC, last_activity DESC
+            LIMIT 200
+        ''', (cid,)).fetchall()
+        for r in rows:
+            visible_ids.add(r[0])
+    return visible_ids
+
 @app.route('/api/forum/posts/<int:category_id>', methods=['GET'])
 def get_forum_posts(category_id):
     conn = sqlite3.connect(DB_PATH, timeout=30)
@@ -17910,7 +17926,7 @@ def get_forum_user_posts(username):
     try:
         # Fetch posts created by user
         posts_rows = conn.execute('''
-            SELECT 'post' as type, p.id as id, p.id as post_id, p.title, p.content, p.image_url, p.timestamp, p.post_number,
+            SELECT 'post' as type, p.id as id, p.id as post_id, p.category_id, p.title, p.content, p.image_url, p.timestamp, p.post_number,
             (SELECT COUNT(*) FROM forum_comments WHERE post_id = p.id) as comment_count,
             (SELECT COUNT(*) FROM forum_reactions WHERE post_id = p.id AND comment_id = 0 AND reaction_type = 'like') as likes,
             (SELECT COUNT(*) FROM forum_reactions WHERE post_id = p.id AND comment_id = 0 AND reaction_type = 'dislike') as dislikes,
@@ -17924,7 +17940,7 @@ def get_forum_user_posts(username):
 
         # Fetch comments made by user
         comments_rows = conn.execute('''
-            SELECT 'comment' as type, c.id as id, c.post_id as post_id, p.title, c.content, c.image_url, c.timestamp, c.post_number,
+            SELECT 'comment' as type, c.id as id, c.post_id as post_id, p.category_id, p.title, c.content, c.image_url, c.timestamp, c.post_number,
             0 as comment_count,
             (SELECT COUNT(*) FROM forum_reactions WHERE post_id = c.post_id AND comment_id = c.id AND reaction_type = 'like') as likes,
             (SELECT COUNT(*) FROM forum_reactions WHERE post_id = c.post_id AND comment_id = c.id AND reaction_type = 'dislike') as dislikes,
@@ -17963,6 +17979,9 @@ def get_forum_user_posts(username):
         all_items = posts + comments
         all_items.sort(key=lambda x: x['timestamp'] or '', reverse=True)
         all_items = all_items[:500]
+        visible_ids = get_visible_category_post_ids(conn, [it.get('category_id') for it in all_items])
+        for it in all_items:
+            it['is_category_visible'] = (it.get('post_id') in visible_ids)
         
         res = jsonify({'posts': all_items})
         res.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
@@ -17988,6 +18007,9 @@ def get_forum_post_detail(post_id):
         
         if not post:
             return jsonify({'error': 'Post not found'}), 404
+
+        if post['id'] not in get_visible_category_post_ids(conn, [post['category_id']]):
+            return jsonify({'error': 'This thread is no longer visible in its category.'}), 403
             
         comments = conn.execute('''
             SELECT c.*, u.username, u.avatar_url, u.country_flag, COALESCE(u.rating, 1200) as rating
@@ -18680,13 +18702,17 @@ def get_forum_responders():
     conn.row_factory = sqlite3.Row
     try:
         rows = conn.execute('''
-            SELECT r.*, u.avatar_url as responder_avatar, u.country_flag as responder_flag
+            SELECT r.*, u.avatar_url as responder_avatar, u.country_flag as responder_flag,
+                   p.category_id as post_category_id
             FROM forum_responders r
             JOIN users u ON r.responder_id = u.id
+            LEFT JOIN forum_posts p ON r.post_id = p.id
             WHERE r.recipient_id = ?
             ORDER BY r.timestamp DESC
             LIMIT 100
         ''', (user_id,)).fetchall()
+
+        visible_ids = get_visible_category_post_ids(conn, [r['post_category_id'] for r in rows if r['post_category_id'] is not None])
 
         cur = conn.execute("SELECT setting_value FROM user_settings WHERE user_id = ? AND setting_key = 'forum_responders_last_viewed'", (user_id,))
         last_view_row = cur.fetchone()
@@ -18697,8 +18723,14 @@ def get_forum_responders():
             WHERE recipient_id = ? AND (timestamp > ? OR is_clicked = 0)
         ''', (user_id, last_viewed)).fetchone()[0]
 
+        resp_list = []
+        for r in rows:
+            d = dict(r)
+            d['is_category_visible'] = (d.get('post_id') in visible_ids)
+            resp_list.append(d)
+
         return jsonify({
-            'responders': [dict(r) for r in rows],
+            'responders': resp_list,
             'has_unseen': (unseen_count > 0),
             'unseen_count': unseen_count
         })

@@ -1849,9 +1849,10 @@ const Forum = {
                     const dateStr = typeof window.formatAppDate === 'function' ? window.formatAppDate(r.timestamp, true) : r.timestamp;
                     const flagHtml = window.getFlagHtml ? window.getFlagHtml(r.responder_flag) : (r.responder_flag || '');
                     const isUnclicked = (r.is_clicked === 0 || r.is_clicked === '0' || !r.is_clicked);
+                    const isArchived = (r.is_category_visible === false);
 
                     return `
-                        <div class="forum-post-card responder-card ${isUnclicked ? 'responder-card-gold' : ''}" data-responder-id="${r.id}" data-post-id="${r.post_id}" data-comment-id="${r.comment_id || ''}" data-post-number="${r.post_number}">
+                        <div class="forum-post-card responder-card ${isUnclicked ? 'responder-card-gold' : ''} ${isArchived ? 'forum-card-archived' : ''}" data-responder-id="${r.id}" data-post-id="${r.post_id}" data-comment-id="${r.comment_id || ''}" data-post-number="${r.post_number}" ${isArchived ? 'aria-disabled="true" title="No longer visible in category"' : ''}>
                             <div class="post-card-header">
                                 <span class="post-card-title responder-title">
                                     ${this.escapeHtml(r.category_name)} 
@@ -1893,8 +1894,9 @@ const Forum = {
             // Attach listeners to responder cards
             postsList.querySelectorAll('.responder-card').forEach(card => {
                 card.addEventListener('click', async (e) => {
-                    // Ignore clicks on user links
+                    // Ignore clicks on user links or archived/restricted threads
                     if (e.target.closest('.forum-user-clickable')) return;
+                    if (card.classList.contains('forum-card-archived')) return;
 
                     const responderId = card.getAttribute('data-responder-id');
                     const postId = parseInt(card.getAttribute('data-post-id'), 10);
@@ -2118,17 +2120,19 @@ const Forum = {
             const pinnedBadge = post.is_pinned ? `<span class="forum-pinned-badge">📌 PINNED</span>` : '';
             const isClosed = Boolean(post.is_closed || (!isComment && (1 + (post.comment_count || 0)) >= 500));
             const closedBadge = isClosed ? `<span class="forum-closed-badge">🔒 CLOSED</span>` : '';
+            const isArchived = (post.is_category_visible === false);
             
             const rawContent = (post.content || '');
             const excerpt = rawContent.length > 100 ? (rawContent.slice(0, 100).trimEnd() + '...') : rawContent;
             
             return `
-                <div class="forum-post-card ${post.is_pinned ? 'is-pinned' : ''}" 
+                <div class="forum-post-card ${post.is_pinned ? 'is-pinned' : ''} ${isArchived ? 'forum-card-archived' : ''}" 
                      data-id="${postId}" 
                      data-type="${post.type || ''}" 
                      data-comment-id="${isComment ? (post.id || '') : ''}" 
                      data-post-number="${post.post_number || ''}" 
-                     data-is-user-search="${this.isUserSearch ? 'true' : 'false'}">
+                     data-is-user-search="${this.isUserSearch ? 'true' : 'false'}"
+                     ${isArchived ? 'aria-disabled="true" title="No longer visible in category"' : ''}>
                     <div class="post-card-header">
                         <span class="post-card-title">${pinnedBadge}${closedBadge}${numBadge}${isComment ? 'Re: ' : ''}${this.escapeHtml(post.title)}</span>
                         <span class="post-card-meta">
@@ -2164,8 +2168,9 @@ const Forum = {
         // Attach listeners
         postsList.querySelectorAll('.forum-post-card').forEach(card => {
             card.addEventListener('click', (e) => {
-                // Ignore clicks on user links
+                // Ignore clicks on user links or archived/restricted threads
                 if (e.target.closest('.forum-user-clickable')) return;
+                if (card.classList.contains('forum-card-archived')) return;
                 const postId = parseInt(card.getAttribute('data-id'), 10);
                 const isUserSearchCard = (card.getAttribute('data-is-user-search') === 'true') || Boolean(card.getAttribute('data-type'));
                 const postType = card.getAttribute('data-type');
@@ -2209,6 +2214,12 @@ const Forum = {
             const response = await fetch(`/api/forum/post/${postId}`, { cache: 'no-store', signal: controller.signal });
             clearTimeout(timeoutId);
             const data = await response.json();
+            if (!response.ok || !data.post) {
+                if (detailEl) {
+                    detailEl.innerHTML = `<div class="forum-placeholder"><h3>Access Restricted</h3><p>${this.escapeHtml(data.error || 'This thread is no longer visible in its category.')}</p></div>`;
+                }
+                return;
+            }
             this.currentPostLookup = data.post_lookup || {};
             this.renderPostDetail(data.post, data.comments, false, data.user_bookmark);
             this.showPostView();
