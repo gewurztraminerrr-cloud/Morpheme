@@ -6,11 +6,11 @@ import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.view.autofill.AutofillManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -26,8 +26,14 @@ class MainActivity: FlutterActivity() {
                 vibrateDevice(duration)
                 result.success(null)
             } else if (call.method == "hideSystemBars") {
-                hideSystemBars()
-                scheduleHideSystemBars()
+                if (!isKeyboardOpen) {
+                    hideSystemBars()
+                    scheduleHideSystemBars()
+                }
+                result.success(null)
+            } else if (call.method == "setAutofillEnabled") {
+                val enabled = call.argument<Boolean>("enabled") ?: false
+                setAutofillEnabled(enabled)
                 result.success(null)
             } else {
                 result.notImplemented()
@@ -59,6 +65,7 @@ class MainActivity: FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         configureEdgeToEdge()
+        setAutofillEnabled(false)
         hideSystemBars()
         scheduleHideSystemBars()
     }
@@ -76,7 +83,6 @@ class MainActivity: FlutterActivity() {
     }
 
     private var isKeyboardOpen: Boolean = false
-    private var lastHideBarsAt: Long = 0L
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
@@ -85,25 +91,33 @@ class MainActivity: FlutterActivity() {
         }
     }
 
-    override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
-        if (ev?.action == MotionEvent.ACTION_UP && !isKeyboardOpen) {
-            val now = android.os.SystemClock.uptimeMillis()
-            if (now - lastHideBarsAt > 1500L) {
-                hideSystemBars()
+    private fun setAutofillEnabled(enabled: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            window.decorView.importantForAutofill = if (enabled) {
+                View.IMPORTANT_FOR_AUTOFILL_YES
+            } else {
+                View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+            }
+            if (!enabled) {
+                try {
+                    getSystemService(AutofillManager::class.java)?.cancel()
+                } catch (_: Exception) {}
             }
         }
-        return super.dispatchTouchEvent(ev)
     }
 
     private fun scheduleHideSystemBars() {
         val delays = longArrayOf(50, 150, 300, 500, 800, 1200)
         for (d in delays) {
-            window.decorView.postDelayed({ hideSystemBars() }, d)
+            window.decorView.postDelayed({
+                if (!isKeyboardOpen) hideSystemBars()
+            }, d)
         }
     }
 
     private fun configureEdgeToEdge() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false)
             window.attributes.layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -115,7 +129,9 @@ class MainActivity: FlutterActivity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val imeBottom = insets.getInsets(WindowInsets.Type.ime()).bottom
                 isKeyboardOpen = imeBottom > 0
-                view.setPadding(0, 0, 0, imeBottom)
+                if (view.paddingBottom != imeBottom) {
+                    view.setPadding(0, 0, 0, imeBottom)
+                }
                 WindowInsets.CONSUMED
             } else {
                 @Suppress("DEPRECATION")
@@ -124,7 +140,9 @@ class MainActivity: FlutterActivity() {
                 val density = view.resources.displayMetrics.density
                 val imeBottom = if (bottom > (100 * density)) bottom else 0
                 isKeyboardOpen = imeBottom > 0
-                view.setPadding(0, 0, 0, imeBottom)
+                if (view.paddingBottom != imeBottom) {
+                    view.setPadding(0, 0, 0, imeBottom)
+                }
                 @Suppress("DEPRECATION")
                 insets.consumeSystemWindowInsets()
             }
@@ -132,9 +150,8 @@ class MainActivity: FlutterActivity() {
     }
 
     private fun hideSystemBars() {
-        lastHideBarsAt = android.os.SystemClock.uptimeMillis()
+        if (isKeyboardOpen) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.setDecorFitsSystemWindows(false)
             window.insetsController?.let { controller ->
                 controller.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
                 controller.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE

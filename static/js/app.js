@@ -2304,7 +2304,8 @@ window.showPage = showPage;
     }
 
     // Prevent Google Password Manager / Android Autofill from offering saved passwords
-    // on non-auth textboxes by keeping hidden password inputs as type="text" outside Login/Settings.
+    // on non-auth textboxes by keeping hidden password inputs as type="text" outside Login/Settings
+    // and disabling native Android Autofill on all non-auth pages.
     ['signin-password', 'signup-password', 'signup-password-confirm'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.type = (pageId === 'page-login') ? 'password' : 'text';
@@ -2313,6 +2314,14 @@ window.showPage = showPage;
         const el = document.getElementById(id);
         if (el) el.type = (pageId === 'page-settings') ? 'password' : 'text';
     });
+    if (window.MorphemeAudioBridge && window.MorphemeAudioBridge.postMessage) {
+        try {
+            window.MorphemeAudioBridge.postMessage(JSON.stringify({
+                action: 'setAutofillEnabled',
+                enabled: (pageId === 'page-login' || pageId === 'page-settings')
+            }));
+        } catch (e) {}
+    }
 
     if (pageId === 'page-login') {
         const loginInputs = document.querySelectorAll('#page-login input, #page-login select, #page-login button');
@@ -5227,19 +5236,25 @@ function fallbackCopy(text, cb) {
     // Prevent Android / Password Manager Autofill from suggesting saved logins on non-auth inputs
     const AUTH_AUTOFILL_IDS = new Set([
         'signin-username', 'signin-password',
-        'signup-username', 'signup-password', 'signup-confirm-password',
-        'signup-email', 'signup-verification-code'
+        'signup-username', 'signup-password', 'signup-confirm-password', 'signup-password-confirm',
+        'signup-email', 'signup-verification-code',
+        'pwd-current', 'pwd-new', 'pwd-confirm'
     ]);
-    document.addEventListener('focusin', (e) => {
-        const el = e.target;
+    function suppressAutofillOnInput(el) {
         if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
         const type = (el.getAttribute('type') || '').toLowerCase();
-        if (type === 'password' || type === 'email' || AUTH_AUTOFILL_IDS.has(el.id)) return;
+        if (type === 'password' || type === 'email' || type === 'hidden' || type === 'checkbox' || type === 'radio' || type === 'file' || AUTH_AUTOFILL_IDS.has(el.id)) return;
         if (el.getAttribute('autocomplete') !== 'off') el.setAttribute('autocomplete', 'off');
         if (!el.hasAttribute('data-lpignore')) el.setAttribute('data-lpignore', 'true');
         if (!el.hasAttribute('data-1p-ignore')) el.setAttribute('data-1p-ignore', 'true');
         if (!el.hasAttribute('data-form-type')) el.setAttribute('data-form-type', 'other');
         if (!el.hasAttribute('aria-autocomplete')) el.setAttribute('aria-autocomplete', 'none');
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('input, textarea').forEach(suppressAutofillOnInput);
+    });
+    document.addEventListener('focusin', (e) => {
+        suppressAutofillOnInput(e.target);
     }, { passive: true, capture: true });
 })();
 

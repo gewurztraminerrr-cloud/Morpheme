@@ -268,6 +268,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               try {
                 _vibrateChannel.invokeMethod('hideSystemBars');
               } catch (_) {}
+            } else if (action == 'setAutofillEnabled') {
+              final bool enabled = data['enabled'] == true;
+              try {
+                _vibrateChannel.invokeMethod('setAutofillEnabled', {'enabled': enabled});
+              } catch (_) {}
             } else if (sound == 'tile') {
               int pathLen = data['pathLen'] ?? 1;
               if (pathLen < 1) pathLen = 1;
