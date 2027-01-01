@@ -2308,9 +2308,36 @@ window.showPage = showPage;
     }
 
     // Prevent Google Password Manager / Android Autofill from offering saved passwords
-    // on non-auth textboxes by keeping hidden password inputs as type="text" outside Login
+    // on non-auth textboxes by detaching the login/signup forms from the DOM outside Login
     // and disabling native Android Autofill on all non-login pages.
     const isLogin = (pageId === 'page-login');
+    window._detachedAuthForms = window._detachedAuthForms || [];
+    if (isLogin) {
+        if (window._detachedAuthForms.length > 0) {
+            window._detachedAuthForms.forEach(entry => {
+                if (entry.node && entry.parent && !entry.node.parentNode) {
+                    if (entry.nextSibling && entry.nextSibling.parentNode === entry.parent) {
+                        entry.parent.insertBefore(entry.node, entry.nextSibling);
+                    } else {
+                        entry.parent.appendChild(entry.node);
+                    }
+                }
+            });
+            window._detachedAuthForms = [];
+        }
+    } else {
+        ['signin-form', 'signup-form'].forEach(formId => {
+            const formEl = document.getElementById(formId);
+            if (formEl && formEl.parentNode) {
+                window._detachedAuthForms.push({
+                    node: formEl,
+                    parent: formEl.parentNode,
+                    nextSibling: formEl.nextSibling
+                });
+                formEl.parentNode.removeChild(formEl);
+            }
+        });
+    }
     const signinUser = document.getElementById('signin-username');
     if (signinUser) signinUser.setAttribute('autocomplete', isLogin ? 'username' : 'off');
     ['signin-password', 'signup-password', 'signup-password-confirm'].forEach(id => {
@@ -2324,7 +2351,7 @@ window.showPage = showPage;
         const el = document.getElementById(id);
         if (el) {
             el.type = (pageId === 'page-settings') ? 'password' : 'text';
-            el.setAttribute('autocomplete', 'off');
+            el.setAttribute('autocomplete', 'one-time-code');
         }
     });
     if (window.MorphemeAudioBridge && window.MorphemeAudioBridge.postMessage) {
@@ -5260,7 +5287,7 @@ function fallbackCopy(text, cb) {
         if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
         const type = (el.getAttribute('type') || '').toLowerCase();
         if (type === 'password' || type === 'email' || type === 'hidden' || type === 'checkbox' || type === 'radio' || type === 'file' || AUTH_AUTOFILL_IDS.has(el.id)) return;
-        if (el.getAttribute('autocomplete') !== 'off') el.setAttribute('autocomplete', 'off');
+        if (el.getAttribute('autocomplete') !== 'one-time-code') el.setAttribute('autocomplete', 'one-time-code');
         if (!el.hasAttribute('data-lpignore')) el.setAttribute('data-lpignore', 'true');
         if (!el.hasAttribute('data-1p-ignore')) el.setAttribute('data-1p-ignore', 'true');
         if (!el.hasAttribute('data-form-type')) el.setAttribute('data-form-type', 'other');
