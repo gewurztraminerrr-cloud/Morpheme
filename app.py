@@ -14648,10 +14648,19 @@ def _explain_directed_pair(source, target, exact_mp=None, maneuver='all', maneuv
         non_adj_rel = max(0, rel - adj_swaps)
 
         rep_pairs = []
+        rep_mp = 0
         if best_mp == 1 and s_len == t_len and ((pairs[0] == (1, 1) and min_s == 1) or (pairs[-1] == (s_len - 2, t_len - 2) and max_s == s_len - 2)):
             idx_r = 0 if min_s == 1 else s_len - 1
             rep_pairs.append(f"{source[idx_r]}→{target[idx_r]}")
+            rep_mp = 1
         else:
+            if s_len == t_len:
+                if pairs[0] == (1, 1) and min_s == 1:
+                    rep_pairs.append(f"{source[0]}→{target[0]}")
+                    rep_mp += 1
+                if pairs[-1] == (s_len - 2, t_len - 2) and max_s == s_len - 2:
+                    rep_pairs.append(f"{source[s_len - 1]}→{target[t_len - 1]}")
+                    rep_mp += 1
             for k in range(len(pairs) - 1):
                 s_a, t_a = pairs[k]
                 s_b, t_b = pairs[k + 1]
@@ -14660,6 +14669,7 @@ def _explain_directed_pair(source, target, exact_mp=None, maneuver='all', maneuv
                     t_gaps = [target[t] for t in range(t_a + 1, t_b) if t not in matched_t]
                     if s_gaps and t_gaps:
                         rep_pairs.append(f"{''.join(s_gaps)}→{''.join(t_gaps)}")
+                        rep_mp += 2
 
         op_counts = {}
         if ins > 0:
@@ -14670,8 +14680,8 @@ def _explain_directed_pair(source, target, exact_mp=None, maneuver='all', maneuv
             op_counts['switch_adjacent'] = adj_swaps
         if non_adj_rel > 0 and not (rel == 1 and pdel == 0 and ins == 0 and adj_swaps > 0):
             op_counts['relocation'] = non_adj_rel
-        if rep_pairs:
-            op_counts['switch_replace'] = len(rep_pairs)
+        if rep_mp > 0:
+            op_counts['switch_replace'] = rep_mp
 
         if maneuver != 'all':
             if maneuver not in op_counts:
@@ -14717,7 +14727,7 @@ def _explain_directed_pair(source, target, exact_mp=None, maneuver='all', maneuv
             else:
                 parts.append(f"{non_adj_rel} relocation{'s' if non_adj_rel != 1 else ''}")
         if rep_pairs and maneuver == 'switch_replace':
-            parts.append(f"{len(rep_pairs)} letter switch{'es' if len(rep_pairs) != 1 else ''} ({', '.join(rep_pairs)})")
+            parts.append(f"{rep_mp} MP letter switch ({', '.join(rep_pairs)})")
 
         dropped_ext = [source[s] for s in range(s_len) if (s < min_s or s > max_s) and s not in matched_s]
         if dropped_ext:
