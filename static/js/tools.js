@@ -4865,13 +4865,13 @@ window.watchRoundHistory = async function (roomId, roundNum, isSnapshot = false,
 
             const is3D = rows === 6 && (Array.isArray(round.board[0]) && Array.isArray(round.board[0][0]) || Array.isArray(round.board[0]) && round.board[0].length === 3);
             if (is3D) {
-                // On mobile: 2 columns × 3 rows of faces. On desktop: 3 columns × 2 rows.
+                // Always lay out 3 columns × 2 rows of faces (3 faces on top of 3 faces)
                 const isMobile3D = window.innerWidth <= 900;
-                const faceCols = isMobile3D ? 2 : 3;
-                const faceGap = isMobile3D ? 10 : 20;
-                const cellGap = 4;
-                const pad = isMobile3D ? 12 : 20;
-                const faceRows = isMobile3D ? 3 : 2;
+                const faceCols = 3;
+                const faceGap = isMobile3D ? 8 : 20;
+                const cellGap = isMobile3D ? 3 : 4;
+                const pad = isMobile3D ? 10 : 20;
+                const faceRows = 2;
 
                 // Calculate non-cell overhead for accurate cell size
                 // Horizontal: faceCols faces × 3 cells; faceGap between faces; cellGap within faces; pad on sides
@@ -4882,7 +4882,7 @@ window.watchRoundHistory = async function (roomId, roundNum, isSnapshot = false,
                 const nonCellH = (faceRows - 1) * faceGap + faceRows * 2 * cellGap + 2 * pad;
                 const maxCellH3D = (availHeight - nonCellH) / (faceRows * 3);
 
-                const cellSize3D = Math.max(22, Math.floor(Math.min(maxCellW3D, maxCellH3D, 50)));
+                const cellSize3D = Math.max(18, Math.floor(Math.min(maxCellW3D, maxCellH3D, 50)));
                 const fontSize3D = Math.floor(cellSize3D * 0.55) + 'px';
 
                 // boardContainer = full-width block centering host (no background here)
