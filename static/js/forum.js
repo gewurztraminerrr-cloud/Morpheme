@@ -1714,7 +1714,7 @@ const Forum = {
             const res = await fetch(`/api/forum/posts/user/${encodeURIComponent(username)}`);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
-            const posts = data.posts || [];
+            const posts = (data.posts || []).slice(0, 100);
             if (posts.length === 0) {
                 postsList.innerHTML = `
                     <div class="forum-placeholder">
