@@ -75,16 +75,23 @@ class MainActivity: FlutterActivity() {
         scheduleHideSystemBars()
     }
 
+    private var isKeyboardOpen: Boolean = false
+    private var lastHideBarsAt: Long = 0L
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) {
+        if (hasFocus && !isKeyboardOpen) {
             hideSystemBars()
-            scheduleHideSystemBars()
         }
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
-        hideSystemBars()
+        if (ev?.action == MotionEvent.ACTION_UP && !isKeyboardOpen) {
+            val now = android.os.SystemClock.uptimeMillis()
+            if (now - lastHideBarsAt > 1500L) {
+                hideSystemBars()
+            }
+        }
         return super.dispatchTouchEvent(ev)
     }
 
@@ -107,6 +114,7 @@ class MainActivity: FlutterActivity() {
         window.decorView.setOnApplyWindowInsetsListener { view, insets ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val imeBottom = insets.getInsets(WindowInsets.Type.ime()).bottom
+                isKeyboardOpen = imeBottom > 0
                 view.setPadding(0, 0, 0, imeBottom)
                 WindowInsets.CONSUMED
             } else {
@@ -115,6 +123,7 @@ class MainActivity: FlutterActivity() {
                 // Only apply bottom padding when the soft keyboard is open (ignore nav bar inset in immersive mode)
                 val density = view.resources.displayMetrics.density
                 val imeBottom = if (bottom > (100 * density)) bottom else 0
+                isKeyboardOpen = imeBottom > 0
                 view.setPadding(0, 0, 0, imeBottom)
                 @Suppress("DEPRECATION")
                 insets.consumeSystemWindowInsets()
@@ -123,6 +132,7 @@ class MainActivity: FlutterActivity() {
     }
 
     private fun hideSystemBars() {
+        lastHideBarsAt = android.os.SystemClock.uptimeMillis()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.setDecorFitsSystemWindows(false)
             window.insetsController?.let { controller ->
@@ -139,11 +149,6 @@ class MainActivity: FlutterActivity() {
                 or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 or View.SYSTEM_UI_FLAG_FULLSCREEN
             )
-        }
-        window.decorView.post {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                window.insetsController?.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
-            }
         }
     }
 }
