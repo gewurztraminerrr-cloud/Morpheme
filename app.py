@@ -14237,7 +14237,8 @@ def check_word_has_maneuver(w, maneuver, target_mp, dict_data, c_engine, dict_ma
                     smap = _get_del1_sorted_map(dict_data, t_len)
                     for start in range(source_len - t_len + 1):
                         sub = w[start:start + t_len]
-                        for i in range(t_len):
+                        idx_range = range(1, t_len - 1) if d == 0 else range(t_len)
+                        for i in idx_range:
                             key = ''.join(sorted(sub[:i] + sub[i + 1:]))
                             cands = smap.get(key)
                             if cands:
