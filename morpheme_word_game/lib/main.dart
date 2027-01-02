@@ -312,6 +312,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
     if (Platform.isAndroid) {
       final androidController = controller.platform as AndroidWebViewController;
+      androidController.clearCache();
       androidController.setOnShowFileSelector((
         FileSelectorParams params,
       ) async {

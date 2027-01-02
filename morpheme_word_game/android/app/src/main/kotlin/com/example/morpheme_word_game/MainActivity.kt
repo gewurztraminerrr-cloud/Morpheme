@@ -75,12 +75,14 @@ class MainActivity: FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
+        setAutofillEnabled(autofillEnabled)
         hideSystemBars()
         scheduleHideSystemBars()
     }
 
     override fun onPostResume() {
         super.onPostResume()
+        setAutofillEnabled(autofillEnabled)
         hideSystemBars()
         scheduleHideSystemBars()
     }
@@ -88,6 +90,7 @@ class MainActivity: FlutterActivity() {
     private var isKeyboardOpen: Boolean = false
     private var isImeAnimating: Boolean = false
     private var lastReportedKbDp: Double = -1.0
+    private var autofillEnabled: Boolean = false
 
     private fun notifyKeyboardHeight(imeBottomPx: Int) {
         val density = resources.displayMetrics.density
@@ -104,13 +107,31 @@ class MainActivity: FlutterActivity() {
         }
     }
 
+    private fun findWebView(view: View): android.webkit.WebView? {
+        if (view is android.webkit.WebView) return view
+        if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) {
+                findWebView(view.getChildAt(i))?.let { return it }
+            }
+        }
+        return null
+    }
+
     private fun setAutofillEnabled(enabled: Boolean) {
+        autofillEnabled = enabled
+        val webView = findWebView(window.decorView)
+        if (webView != null) {
+            @Suppress("DEPRECATION")
+            webView.settings.saveFormData = enabled
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            window.decorView.importantForAutofill = if (enabled) {
+            val mode = if (enabled) {
                 View.IMPORTANT_FOR_AUTOFILL_YES
             } else {
                 View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
             }
+            window.decorView.importantForAutofill = mode
+            webView?.importantForAutofill = mode
             if (!enabled) {
                 try {
                     getSystemService(AutofillManager::class.java)?.cancel()
