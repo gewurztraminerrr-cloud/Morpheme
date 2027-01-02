@@ -12955,23 +12955,16 @@ async function submitWord(wordParam = null, pathParam = null, _quFallback = fals
                                 myPlayer.words_count = myPlayer.submitted_words.length;
                             }
 
-                            if (typeof requestAnimationFrame === 'function') {
-                                requestAnimationFrame(() => {
-                                    if (typeof updateWordLengthRadar === 'function' && window.lastGameState) {
-                                        updateWordLengthRadar(window.lastGameState);
-                                    }
-                                    if (typeof updateGameState === 'function') {
-                                        updateGameState(preState);
-                                    }
-                                });
-                            } else {
+                            // Defer heavy UI/board state re-render until after the 150ms tile/input flash completes
+                            // so blue valid flashes match red invalid flashes identically in appear/hold/disappear timing.
+                            setTimeout(() => {
                                 if (typeof updateWordLengthRadar === 'function' && window.lastGameState) {
                                     updateWordLengthRadar(window.lastGameState);
                                 }
                                 if (typeof updateGameState === 'function') {
                                     updateGameState(preState);
                                 }
-                            }
+                            }, 155);
                         }
                     }
                 } else {
