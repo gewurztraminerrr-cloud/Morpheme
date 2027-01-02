@@ -5293,9 +5293,25 @@ function fallbackCopy(text, cb) {
         if (!el.hasAttribute('data-form-type')) el.setAttribute('data-form-type', 'other');
         if (!el.hasAttribute('aria-autocomplete')) el.setAttribute('aria-autocomplete', 'none');
     }
-    document.addEventListener('DOMContentLoaded', () => {
+    function applyNonAuthAutofillSuppression() {
         document.querySelectorAll('input, textarea').forEach(suppressAutofillOnInput);
+        const isLoginPage = document.getElementById('page-login')?.classList.contains('active');
+        if (!isLoginPage && window.MorphemeAudioBridge && window.MorphemeAudioBridge.postMessage) {
+            try {
+                window.MorphemeAudioBridge.postMessage(JSON.stringify({
+                    action: 'setAutofillEnabled',
+                    enabled: false
+                }));
+            } catch (e) {}
+        }
+    }
+    document.addEventListener('DOMContentLoaded', applyNonAuthAutofillSuppression);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            applyNonAuthAutofillSuppression();
+        }
     });
+    window.addEventListener('pageshow', applyNonAuthAutofillSuppression, { passive: true });
     document.addEventListener('focusin', (e) => {
         suppressAutofillOnInput(e.target);
     }, { passive: true, capture: true });
